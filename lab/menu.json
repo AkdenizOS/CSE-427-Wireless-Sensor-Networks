@@ -1,0 +1,275 @@
+{
+ "lead": "Radio'dan RPL'e kablosuz sensör ağları: etkileşimli dersler, notlar ve deneme vizesi.",
+ "start": {
+  "title": "İlk dersten başla",
+  "page": "?konu=intro-hardware"
+ },
+ "parts": [
+  {
+   "title": "Temeller",
+   "note": "WSN, constraint'ler ve mote anatomy",
+   "items": [
+    {
+     "slug": "intro-hardware",
+     "title": "WSN nedir, constraint'ler ve mote anatomy",
+     "lecture": "W1",
+     "min": 74,
+     "desc": "WSN tanımı ve altı constraint, application taxonomy, greenhouse vakası, mote block diagram, Contiki protothread'leri ve Cooja ile ilk simülasyon.",
+     "tags": [
+      "W1 lab"
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Radio ve link",
+   "note": "Link budget, RSSI, LQI ve PRR",
+   "items": [
+    {
+     "slug": "radio-propagation",
+     "title": "dBm, link budget ve propagation",
+     "lecture": "W2",
+     "min": 67,
+     "desc": "dBm ile dB farkı, link budget, sensitivity ve SNR, free-space ve log-distance path loss, shadowing, multipath ve fading.",
+     "tags": [
+      "Hesap",
+      "Slayt soruları"
+     ]
+    },
+    {
+     "slug": "link-metrics-802154",
+     "title": "RSSI, LQI, PRR ve IEEE 802.15.4 PHY",
+     "lecture": "W2",
+     "min": 83,
+     "desc": "Üç link metric'i ve çeliştikleri durumlar, transitional region, asymmetry, 802.15.4 channel'ları, DSSS ve CCA, Cooja radio medium'ları.",
+     "tags": [
+      "W2 lab"
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Enerji",
+   "note": "Duty cycle, batarya ömrü ve energy harvesting",
+   "items": [
+    {
+     "slug": "energy-accounting",
+     "title": "Energy accounting ve duty cycle",
+     "lecture": "W3",
+     "min": 74,
+     "desc": "Radio state'leri, idle listening, duty cycle ve average current, state-based energy modeli, Energest ve Powertrace satırını okumak.",
+     "tags": [
+      "W3 lab · vize puanı",
+      "Hesap"
+     ]
+    },
+    {
+     "slug": "battery-lifetime-harvesting",
+     "title": "Battery lifetime ve energy harvesting",
+     "lecture": "W3",
+     "min": 70,
+     "desc": "Linear lifetime modeli ve neden yanıldığı, usable capacity, node ve network lifetime, energy harvesting ve energy-neutral operation.",
+     "tags": [
+      "Hesap"
+     ]
+    }
+   ]
+  },
+  {
+   "title": "MAC",
+   "note": "CSMA/CA, duty-cycled MAC'ler, TDMA ve TSCH",
+   "items": [
+    {
+     "slug": "mac-contention-hidden-exposed",
+     "title": "MAC temelleri: CSMA/CA, hidden ve exposed terminal",
+     "lecture": "W4",
+     "min": 76,
+     "desc": "MAC'teki beş enerji israfı, CSMA/CA ve CCA, ACK ve 1/p, hidden ve exposed terminal, RTS/CTS'in WSN'e neden zayıf uyduğu.",
+     "tags": [
+      "Slayt soruları"
+     ]
+    },
+    {
+     "slug": "lpl-mac-protocols",
+     "title": "Duty-cycled MAC'ler: B-MAC, X-MAC, ContikiMAC, RI-MAC",
+     "lecture": "W4",
+     "min": 80,
+     "desc": "Rendezvous problemi, Low-Power Listening, B-MAC, X-MAC, ContikiMAC ve phase lock, wake interval seçimi, receiver-initiated MAC'ler.",
+     "tags": [
+      "W4 lab · vize puanı"
+     ]
+    },
+    {
+     "slug": "tdma-scheduling",
+     "title": "TDMA, slotframe ve graph coloring",
+     "lecture": "W5",
+     "min": 70,
+     "desc": "Timeslot ve slotframe, guard time ve clock drift, waiting delay, multi-hop cell sırası, conflict graph ve graph coloring ile slot sayısı.",
+     "tags": [
+      "Hesap"
+     ]
+    },
+    {
+     "slug": "tsch-6tisch-industrial",
+     "title": "TSCH, channel hopping ve 6TiSCH",
+     "lecture": "W5",
+     "min": 75,
+     "desc": "ASN ve channel offset'ten physical channel'a, channel hopping, Orchestra, 6TiSCH, 6P ve MSF, WirelessHART ve ISA100.11a.",
+     "tags": [
+      "Hesap"
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Ağ katmanı",
+   "note": "6LoWPAN, ETX ve RPL",
+   "items": [
+    {
+     "slug": "naming-6lowpan",
+     "title": "Addressing ve 6LoWPAN",
+     "lecture": "W6",
+     "min": 92,
+     "desc": "Name ve address, data-centric addressing, IPv6'nın 802.15.4'e sığmaması, IPHC header compression, fragmentation, CoAP ve MQTT-SN.",
+     "tags": [
+      "Guide §6 · vize: slayt 1–31"
+     ]
+    },
+    {
+     "slug": "collection-rpl",
+     "title": "Collection tree, ETX ve RPL",
+     "lecture": "W7",
+     "min": 62,
+     "desc": "Collection traffic, hop count tuzağı ve ETX, RPL DODAG ve rank kuralı, Trickle timer, storing ve non-storing downward route.",
+     "tags": [
+      "Vize dışı · final",
+      "Ders kitabı + RFC"
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Finale hazırlık",
+   "note": "Final çalışma dersi",
+   "items": [
+    {
+     "slug": "final-review",
+     "title": "Final çalışma dersi",
+     "lecture": "Final",
+     "min": 63,
+     "desc": "Radyo, enerji, MAC ve yönlendirmeyi aynı sensör ağı üzerinde incele."
+    }
+   ]
+  },
+  {
+   "title": "Haftalık notlar",
+   "note": "Her haftanın hedefleri, kavramları ve okuma listesi (İngilizce)",
+   "items": [
+    {
+     "title": "1 · Introduction & Hardware Anatomy",
+     "file": "weeks/01-introduction-and-hardware-anatomy.md"
+    },
+    {
+     "title": "2 · Radio & Physical Layer",
+     "file": "weeks/02-radio-and-physical-layer.md"
+    },
+    {
+     "title": "3 · Energy",
+     "file": "weeks/03-energy.md"
+    },
+    {
+     "title": "4 · MAC I: Contention-Based",
+     "file": "weeks/04-mac-i-contention-based.md"
+    },
+    {
+     "title": "5 · MAC II: Scheduled & Hybrid",
+     "file": "weeks/05-mac-ii-scheduled-and-hybrid.md"
+    },
+    {
+     "title": "6 · Naming, Addressing & 6LoWPAN",
+     "file": "weeks/06-naming-addressing-and-6lowpan.md"
+    },
+    {
+     "title": "7 · Routing I: Collection & RPL",
+     "file": "weeks/07-routing-i-collection-and-rpl.md"
+    },
+    {
+     "title": "8 · Routing II: Robustness & Mobility",
+     "file": "weeks/08-routing-ii-robustness-and-mobility.md"
+    },
+    {
+     "title": "9 · Transport & Reliability",
+     "file": "weeks/09-transport-and-reliability.md"
+    },
+    {
+     "title": "10 · Time Synchronization",
+     "file": "weeks/10-time-synchronization.md"
+    },
+    {
+     "title": "11 · Security Foundations",
+     "file": "weeks/11-security-foundations.md"
+    },
+    {
+     "title": "12 · Secure WSN Protocols",
+     "file": "weeks/12-secure-wsn-protocols.md"
+    },
+    {
+     "title": "13 · Data Processing & Edge Intelligence",
+     "file": "weeks/13-data-processing-and-edge-intelligence.md"
+    },
+    {
+     "title": "14 · Integration & Project Demo",
+     "file": "weeks/14-integration-and-project-demo.md"
+    }
+   ]
+  },
+  {
+   "title": "Slaytlar",
+   "note": "2026–2027 güz slaytları",
+   "items": [
+    {
+     "title": "W1 · Introduction and hardware",
+     "file": "resources/2026-2027-fall/Week_1_WSN_Introduction_Hardware_Anatomy.pptm"
+    },
+    {
+     "title": "W2 · Radio and PHY",
+     "file": "resources/2026-2027-fall/Week_2_WSN_Radio_PHY_60slides_Contiki3.pptx"
+    },
+    {
+     "title": "W3 · Energy",
+     "file": "resources/2026-2027-fall/Week_3_WSN_Energy_60slides_InstantContiki3_Cooja.pptx"
+    },
+    {
+     "title": "W4 · MAC I",
+     "file": "resources/2026-2027-fall/Week_4_WSN_MAC_I_Contention_theo.pptx"
+    },
+    {
+     "title": "W5 · MAC II",
+     "file": "resources/2026-2027-fall/Week_5_WSN_MAC_II_Self_Study.pptx"
+    },
+    {
+     "title": "How to Read the Powertrace",
+     "file": "resources/2026-2027-fall/How to Read the Powertrace.pdf"
+    }
+   ]
+  },
+  {
+   "title": "Sınav hazırlığı",
+   "note": "Hocanın çalışma rehberi ve deneme vizesi",
+   "items": [
+    {
+     "title": "Exam Study Guide",
+     "page": "https://manolya.github.io/WSNMidtermStudyGuide/"
+    },
+    {
+     "title": "Deneme vizesi",
+     "file": "exams/practice-midterm/practice-midterm.pdf"
+    },
+    {
+     "title": "Deneme vizesi cevapları",
+     "file": "exams/practice-midterm/practice-midterm-answers.pdf"
+    }
+   ]
+  }
+ ]
+}
