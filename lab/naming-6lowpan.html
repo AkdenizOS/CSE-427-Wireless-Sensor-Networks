@@ -38,12 +38,13 @@
     .w-naming-6lowpan-wide { flex: 1 1 240px; min-width: 0; }
   </style>
 <header class="lesson-head">
-          <div class="lesson-head__meta"><span class="chip">L10</span><span class="chip">W6 · 19 Eki</span><span class="chip chip--exam">Vize kapsamı: slayt 1–31</span><span class="src">~92 dk · 12 bölüm</span></div>
+          <div class="lesson-head__meta"><span class="chip">L10</span><span class="chip">W6 · 19 Eki</span><span class="chip chip--vize">Vize kapsamı: slayt 1–31</span><span class="src">~80 dk · 10 bölüm</span></div>
           <h1>Naming, addressing ve 6LoWPAN</h1>
-          <p class="lead">Bir sensor node'unu nasıl adlandırırsın, ona nasıl ulaşırsın ve 40 byte'lık bir IPv6 header'ını 127 byte'lık bir IEEE 802.15.4 frame'ine nasıl sığdırırsın? Bu derste önce K&amp;W'nin addressing anlatımını göreceksin: identifier türleri, uniqueness, address overhead ve data-centric naming. Sonra 6LoWPAN'ın işlerine geçeceğiz: interface ID'yi MAC address'ten türetmek, header compression ve fragmentation. En üstte de iki uygulama protokolü var: CoAP ve MQTT-SN.</p>
-          <p class="src">Not: Bu ders hocanın study guide'ına göre hizalandı (W6 slayt 1–31). Slaytlar repoda yok; naming ve addressing kısmı K&amp;W Bölüm 7 ve §3.3.4 üzerinden anlatıldı. 6LoWPAN, CoAP ve MQTT-SN kısmı ise standartların kendi metinlerine dayanıyor: <a href="https://www.rfc-editor.org/rfc/rfc4944" target="_blank" rel="noopener">RFC 4944</a>, <a href="https://www.rfc-editor.org/rfc/rfc6282" target="_blank" rel="noopener">RFC 6282</a>, <a href="https://www.rfc-editor.org/rfc/rfc7252" target="_blank" rel="noopener">RFC 7252</a>, <a href="https://www.rfc-editor.org/rfc/rfc7641" target="_blank" rel="noopener">RFC 7641</a> ve MQTT-SN v1.2 spesifikasyonu. Bu belgeler repoda değil, iki kitap da bu konulara girmiyor. Çelişki varsa study guide geçerli. Neighbor Discovery, 6LN/6LR/6LBR, CoAP ve MQTT-SN (slayt 32 ve sonrası) vize kapsamı dışında; ilgili bölümler <code>Not:</code> ile işaretli.</p>
+          <p class="lead">Bir sensor node'unu nasıl adlandırırsın, ona nasıl ulaşırsın ve 40 byte'lık bir IPv6 header'ını 127 byte'lık bir IEEE 802.15.4 frame'ine nasıl sığdırırsın? Bu derste önce K&amp;W'nin addressing anlatımını göreceksin: identifier türleri, uniqueness, address overhead ve data-centric naming. Sonra 6LoWPAN'ın işlerine geçeceğiz: interface ID'yi MAC address'ten türetmek, header compression ve fragmentation.</p>
+          <p>Hocanın slaytları: <a href="https://github.com/AkdenizOS/CSE-427-Wireless-Sensor-Networks/blob/main/resources/2026-2027-fall/Week_6_WSN_Naming_Addressing_6LoWPAN_Self_Study.pptx" target="_blank" rel="noopener">W6, slayt 1–31</a> · <a href="https://github.com/AkdenizOS/CSE-427-Wireless-Sensor-Networks/blob/main/resources/2026-2027-fall/Week_6_6LoWPAN_Assignment.html" target="_blank" rel="noopener">6LoWPAN ödevi</a></p>
+          <p class="src">Not: Kapsam W6 slayt 1–31'dir. Naming ve addressing kısmı K&amp;W Bölüm 7 ve §3.3.4, 6LoWPAN kısmı <a href="https://www.rfc-editor.org/rfc/rfc4944" target="_blank" rel="noopener">RFC 4944</a> ve <a href="https://www.rfc-editor.org/rfc/rfc6282" target="_blank" rel="noopener">RFC 6282</a> üzerinden anlatıldı. Neighbor Discovery, CoAP ve MQTT-SN (slayt 32 ve sonrası, final kapsamı): <a href="nd-coap-mqttsn.html">sonraki ders</a>.</p>
           <p class="src">Hocanın study guide'ı: <a href="https://manolya.github.io/WSNMidtermStudyGuide/#s6" target="_blank" rel="noopener">§6</a> — çelişki varsa guide geçerli. Hesaplayıcı: <a href="https://manolya.github.io/WSNMidtermStudyGuide/#b-lp" target="_blank" rel="noopener">B8 · 6LoWPAN frame budget</a>.</p>
-          <!-- Kaynak: weeks/06-naming-addressing-and-6lowpan.md (slayt yok, Practice listesi yok) · W1 xml slayt 3 (syllabus: "Data names, IPv6 adaptation, compression, fragmentation, CoAP/MQTT-SN"), xml 31 (RAM: "Routing, fragmentation, and security all consume state"), xml 53 (6LoWPAN "Adapts IPv6 to small IEEE 802.15.4 frames") · W2 slayt 46 (overhead), 49 (PPDU) · W4 slayt 7 (frame/packet/payload), 12 (overhearing) · W5 xml 43 (6TiSCH stack; "In plain words" kutusu self-study eki, kullanılmadı) · K&W Ch.7 s.181–199, §3.3.4 s.70–73, §5.5.1 s.140, §13.5.3 s.397–398 · D&P §7.1, §7.4, Exercise 7.3 · RFC 4944, RFC 6282, RFC 7252, RFC 7641, MQTT-SN v1.2 (rfc-editor.org ve OASIS'ten okundu) · Efe'nin W3 lab dosyaları (scenario-a.txt boot satırları, energy-client.c; origin/main'de değil, link yok). Bütün sayılar python ile doğrulandı. -->
+          <!-- Kaynak: W6 haftalık plan (git geçmişi) (slayt yok, Practice listesi yok) · W1 xml slayt 3 (syllabus: "Data names, IPv6 adaptation, compression, fragmentation, CoAP/MQTT-SN"), xml 31 (RAM: "Routing, fragmentation, and security all consume state"), xml 53 (6LoWPAN "Adapts IPv6 to small IEEE 802.15.4 frames") · W2 slayt 46 (overhead), 49 (PPDU) · W4 slayt 7 (frame/packet/payload), 12 (overhearing) · W5 xml 43 (6TiSCH stack; "In plain words" kutusu self-study eki, kullanılmadı) · K&W Ch.7 s.181–199, §3.3.4 s.70–73, §5.5.1 s.140, §13.5.3 s.397–398 · D&P §7.1, §7.4, Exercise 7.3 · RFC 4944, RFC 6282, RFC 7252, RFC 7641, MQTT-SN v1.2 (rfc-editor.org ve OASIS'ten okundu) · Efe'nin W3 lab dosyaları (scenario-a.txt boot satırları, energy-client.c; origin/main'de değil, link yok). Bütün sayılar python ile doğrulandı. -->
         </header>
 
 <article class="lesson">
@@ -1016,154 +1017,6 @@ FRAGN (5 B): | 1 1 1 0 0 | datagram_size (11) | datagram_tag (16) | datagram_off
 </section>
 
 <!-- 10 -->
-<section class="lsec" id="coap" data-min="6">
-  <h2>CoAP: küçük cihazlar için REST</h2>
-  <p class="src">Not: Vize kapsamı dışında (hocanın study guide'ı).</p>
-  <div class="box box--intuition">
-    <span class="box__label">Sezgi · web'in UDP üzerindeki küçük kardeşi</span>
-    <p>Bir sensor'un sıcaklığını okumak için uygulama <code>GET coap://[aaaa::212:7404:4:404]/temp</code> der, node da <code>2.05 Content</code> ve "23.4" ile cevap verir. Model HTTP'ninkiyle aynı: client bir resource'u URI ile ister, server cevap verir. Fark şurada: CoAP UDP üzerinde çalışır, binary'dir ve header'ı 4 byte'tır. Burada adreslenen şey bir node değil, node'un üzerindeki bir <strong>resource</strong>.</p>
-  </div>
-  <div class="box box--rule">
-    <span class="box__label">Kural · mesaj biçimi (RFC 7252 §3)</span>
-<pre><code>| Ver (2) | T (2) | TKL (4) | Code (8) | Message ID (16) |
-| Token (0–8 B) … | Options … | 0xFF | Payload … |</code></pre>
-    <ul>
-      <li><strong>Ver</strong> = 1. <strong>T</strong> (type): Confirmable <strong>CON</strong> (0), Non-confirmable <strong>NON</strong> (1), Acknowledgement <strong>ACK</strong> (2), Reset <strong>RST</strong> (3).</li>
-      <li><strong>Code</strong> <code>c.dd</code> biçiminde: 3 bit class, 5 bit detail. Request'ler 0.xx: 0.01 GET, 0.02 POST, 0.03 PUT, 0.04 DELETE. Response'lar 2.xx (success: 2.01 Created, 2.04 Changed, 2.05 Content), 4.xx (client error: 4.04 Not Found), 5.xx (server error). 0.00 Empty mesajdır.</li>
-      <li><strong>Message ID</strong> (16 bit): duplicate'leri yakalar ve ACK/RST'yi CON/NON ile eşler. <strong>Token</strong> (0–8 B): response'u request ile eşler. İkisi ayrı işler.</li>
-      <li><strong>Options</strong> TLV biçiminde, numara farkı (delta) ile yazılır: Observe 6, Uri-Path 11, Content-Format 12. Payload varsa önüne tek byte'lık payload marker <code>0xFF</code> gelir.</li>
-      <li>Varsayılan port 5683, DTLS ile <code>coaps</code> için 5684.</li>
-    </ul>
-  </div>
-  <div class="box box--rule">
-    <span class="box__label">Kural · güvenilirlik (RFC 7252 §4)</span>
-    <ul>
-      <li><strong>CON</strong> bir ACK bekler. İlk timeout $[\texttt{ACK\_TIMEOUT},\ \texttt{ACK\_TIMEOUT} \times \texttt{ACK\_RANDOM\_FACTOR}] = [2, 3]$ s aralığından rastgele seçilir; her yeniden gönderimde iki katına çıkar. <code>MAX_RETRANSMIT</code> = 4: en fazla 5 gönderim. Bütün gönderimler <code>MAX_TRANSMIT_SPAN</code> = $2 \times (2^4 - 1) \times 1.5 = 45$ s içinde kalmalı.</li>
-      <li>Response doğrudan ACK'in içine konabilir: <strong>piggybacked response</strong>. Server hemen cevap veremiyorsa önce boş bir ACK gönderir, sonra cevabı ayrı bir CON olarak yollar (<strong>separate response</strong>); client onu ACK'ler ve Token ile request'e eşler.</li>
-      <li><strong>NON</strong> ACK beklemez. <strong>RST</strong>, alıcının mesajı işleyemediğini söyler.</li>
-    </ul>
-  </div>
-  <div class="box box--example">
-    <span class="box__label">Örnek · bir GET ve piggybacked cevabı, byte byte</span>
-<pre><code>GET  (11 B): 42 01 12 34 5a 01 b4 74 65 6d 70
-ACK  (12 B): 62 45 12 34 5a 01 c0 ff 32 33 2e 34</code></pre>
-    <ul>
-      <li><code>42</code> = <code>01 00 0010</code>: Ver 1, T = CON, TKL = 2. <code>01</code> = 0.01 GET. <code>12 34</code> Message ID. <code>5a 01</code> Token.</li>
-      <li><code>b4</code>: delta 11 (Uri-Path), length 4, ardından "temp".</li>
-      <li><code>62</code> = <code>01 10 0010</code>: T = ACK. <code>45</code> = <code>010 00101</code> = 2.05 Content. Message ID ve Token aynı.</li>
-      <li><code>c0</code>: delta 12 (Content-Format), length 0. Değer 0 (text/plain) sıfır uzunlukla yazılır. <code>ff</code> payload marker, sonra "23.4".</li>
-    </ul>
-  </div>
-  <div class="box box--example">
-    <span class="box__label">Örnek · cevap hiç gelmezse</span>
-    <p>İlk timeout 2.4 s seçildi diyelim. Gönderimler 0, 2.4, 7.2, 16.8 ve 36.0 s'de. Beşincisinden sonra 38.4 s beklenir; 74.4 s'de client vazgeçer ve uygulamaya hata bildirir.</p>
-  </div>
-  <div class="box box--rule">
-    <span class="box__label">Kural · Observe ve discovery</span>
-    <ul>
-      <li><strong>Observe</strong> (RFC 7641): client, Observe option'ı 0 olan bir GET ile resource'a kaydolur. Server, resource'un durumu değişince client'a ek response'lar gönderir: <strong>notification</strong>. Notification'lar aynı Token'ı ve sıralama için bir Observe sıra numarası taşır; CON ya da NON olabilir. Client Observe = 1 olan bir GET ile ya da bir notification'a RST ile cevap vererek kaydını siler. Sonuç: Observe polling ihtiyacını azaltır, ama her değişikliğin ayrı bir notification'ı olacağını garanti etmez. Değer sık değişiyorsa server ara değişiklikleri birleştirebilir veya atlayabilir; tek garanti, değişiklikler durunca client'ın son durumu eninde sonunda görmesi. Tersi de olur: her notification bir Max-Age taşır ve server, client'ın elindeki değer bayatlamasın diye değer değişmese de Max-Age dolmadan yeni bir notification gönderebilir.</li>
-      <li><strong>Resource discovery:</strong> <code>GET /.well-known/core</code> node'daki resource'ların listesini döner.</li>
-      <li>CoAP, HTTP'ye bir proxy ile kolayca çevrilir; NON ile multicast request de gönderilebilir.</li>
-    </ul>
-  </div>
-  <!-- Kaynak: RFC 7252 §3 (Figure 7, Ver/T/TKL/Code/Message ID/Token/0xFF), §3.1 (option delta), §4.2 (retransmission), §4.8 (ACK_TIMEOUT 2 s, ACK_RANDOM_FACTOR 1.5, MAX_RETRANSMIT 4, MAX_TRANSMIT_SPAN), §5.2 (piggybacked/separate), §5.10 (option numbers), §6.1 ve §12.8 (5683/5684) · RFC 7641 §1.2, §3.6, §4.3.1 (Max-Age, değişmeyen değerle yenileme), §4.5 (ara notification'ları atlamak, eventual consistency) · byte'lar python ile kodlandı. -->
-  <div class="box box--trap">
-    <span class="box__label">Tuzaklar</span>
-    <ul>
-      <li>Message ID ile Token'ı karıştırma. Separate response'ta CON'un Message ID'si request'inkinden farklıdır; eşleşme Token ile yapılır.</li>
-      <li>ACK her zaman cevap değildir. Boş bir ACK (Code 0.00, 4 B) sadece "mesajın geldi" der.</li>
-      <li>CoAP'ın güvenilirliği TCP gibi bir connection değil; her CON mesajı tek başına stop-and-wait ile korunur. NON hiç korunmaz.</li>
-      <li>CoAP payload'unu küçük tut. 6LoWPAN frame'ine sığmayan bir mesaj fragment olur ve önceki bölümdeki $\text{PRR}^N$ cezası başlar.</li>
-    </ul>
-  </div>
-  <div class="quiz" id="q-coap-1">
-    <p class="quiz__q">Client bir CON GET gönderdi ve boş bir ACK aldı. 3 s sonra Message ID'si farklı, 2.05 Content taşıyan bir CON geliyor. Client ne yapmalı?</p>
-    <button class="quiz__opt" data-correct>Gelen CON'u bir ACK ile onaylamalı ve cevabı Token ile kendi GET'ine eşlemeli<span class="why">Doğru. Bu bir separate response. CON olduğu için ACK ister; request ile eşleşmeyi Token yapar.</span></button>
-    <button class="quiz__opt">Mesajı atmalı, çünkü Message ID GET'inkiyle aynı değil<span class="why">Message ID sadece ACK/RST'yi CON/NON ile eşler. Request ile response'u Token eşler.</span></button>
-    <button class="quiz__opt">GET'i yeniden göndermeli, çünkü ilk ACK boştu<span class="why">Boş ACK, GET'in vardığını söyledi; retransmission durdu. Yeniden göndermek gereksiz trafik.</span></button>
-  </div>
-  <div class="quiz" id="q-coap-2">
-    <p class="quiz__q">İlk timeout 2.4 s, hiç ACK gelmiyor. Dördüncü ve son retransmission kaçıncı saniyede gider?</p>
-    <button class="quiz__opt">9.6 s<span class="why">9.6 = 4 × 2.4, timeout'u sabit saymak. Timeout her seferinde iki katına çıkar.</span></button>
-    <button class="quiz__opt">16.8 s<span class="why">Bu üçüncü retransmission. Sırayla: 0 (ilk gönderim), 2.4, 7.2, 16.8, 36.0.</span></button>
-    <button class="quiz__opt" data-correct>36.0 s<span class="why">Doğru: $2.4 + 4.8 + 9.6 + 19.2 = 36.0$ s. Client 38.4 s daha bekleyip 74.4 s'de vazgeçer.</span></button>
-  </div>
-</section>
-
-<!-- 11 -->
-<section class="lsec" id="mqttsn" data-min="6">
-  <h2>MQTT-SN ve CoAP ile karşılaştırma</h2>
-  <p class="src">Not: Vize kapsamı dışında (hocanın study guide'ı).</p>
-  <div class="box box--intuition">
-    <span class="box__label">Sezgi · veri isimle yayınlanır</span>
-    <p>4. bölümdeki publish/subscribe fikrinin gerçek bir protokolü. MQTT-SN spesifikasyonu kendi gerekçesini K&amp;W'ye çok yakın yazıyor: bir asset tracking uygulaması GPS alıcısının network address'iyle değil, asset'in o anki konumuyla ilgilenir; üstelik TCP/IP'deki bir uygulama ZigBee üzerindeki bir sensor'u nasıl adresleyecek? Çözüm data-centric iletişim: veri, alıcıların address'ine göre değil <strong>içeriğine</strong> (topic'ine) göre dağıtılır.</p>
-  </div>
-  <div class="box box--rule">
-    <span class="box__label">Kural · mimari</span>
-    <ul>
-      <li>MQTT-SN client'ları (sensor node'lar) bir <strong>MQTT-SN gateway</strong>'e bağlanır. Gateway, internet tarafındaki <strong>MQTT broker</strong> (server) ile TCP/IP üzerinden MQTT konuşur. Subscriber'lar broker'a bağlıdır.</li>
-      <li><strong>Transparent gateway</strong> her client için broker'a ayrı bir MQTT connection açar. <strong>Aggregating gateway</strong> hepsi için tek bir connection kullanır; daha karmaşıktır ama çok node'lu WSN'de işe yarar.</li>
-      <li>Altındaki network'ten tek beklentisi, node ile gateway arasında iki yönlü bir datagram servisi. UDP olabilir, IP olmayan bir ağ da olabilir (ilk olarak ZigBee APS katmanı için tasarlandı). Broadcast sadece gateway discovery için gerekir.</li>
-    </ul>
-  </div>
-  <div class="box box--rule">
-    <span class="box__label">Kural · MQTT'den farkları (MQTT-SN v1.2 §3)</span>
-    <ol>
-      <li><strong>Topic ID:</strong> PUBLISH'teki topic name yerine 2 byte'lık bir topic ID gider. Client topic name'ini <strong>REGISTER</strong> ile kaydeder, ID'yi <strong>REGACK</strong> ile alır.</li>
-      <li><strong>Pre-defined topic ID</strong> (eşlemesi iki tarafta baştan bilinir) ve 2 karakterlik <strong>short topic name</strong> registration istemez.</li>
-      <li><strong>Gateway discovery:</strong> gateway periyodik <strong>ADVERTISE</strong> yayar; client <strong>SEARCHGW</strong> ile arar, <strong>GWINFO</strong> ile cevap alır.</li>
-      <li>CONNECT üçe bölünmüştür (Will topic ve Will message ayrı, isteğe bağlı mesajlarla).</li>
-      <li><strong>Sleeping clients:</strong> client süre (Duration) içeren bir DISCONNECT ile <em>asleep</em> durumuna geçer; gateway ona gelen mesajları buffer'lar. Client uyanınca ClientId'li bir <strong>PINGREQ</strong> gönderir, gateway buffer'daki mesajları yollar ve bitirdiğini <strong>PINGRESP</strong> ile söyler; client yeniden uyur.</li>
-      <li><strong>QoS</strong> 0, 1, 2 ve <strong>QoS −1</strong>: connection yok, registration yok, subscription yok. Client, address'ini baştan bildiği bir gateway'e PUBLISH'i gönderir ve unutur. Sadece pre-defined topic ID ya da short topic name ile çalışır.</li>
-    </ol>
-    <p>Her mesaj 1 (ya da 3) byte'lık Length ve 1 byte'lık MsgType ile başlar. <strong>PUBLISH:</strong> Length, MsgType (0x0C), Flags, TopicId (2 B), MsgId (2 B), Data: <strong>7 B + veri</strong>. QoS 1'de gateway <strong>PUBACK</strong> (7 B) ile onaylar.</p>
-  </div>
-  <!-- Kaynak: MQTT-SN v1.2 (Stanford-Clark & Truong, 2013) §2 (motivasyon), §3 (MQTT farkları), §4 (transparent/aggregating gateway), §5.2 (Length, MsgType tablosu), §5.3.4 (Flags), §5.4.10–5.4.13 (REGISTER, REGACK, PUBLISH, PUBACK), §6.8 (QoS −1), §6.14 (sleeping clients) · K&W §3.3.4 (pub/sub). -->
-  <div class="table-wrap"><table>
-    <tr><th></th><th>CoAP</th><th>MQTT-SN</th></tr>
-    <tr><td>Model</td><td>Request/response, REST; node server olur</td><td>Publish/subscribe; broker ve gateway üzerinden</td></tr>
-    <tr><td>Ne adreslenir</td><td>Bir node'daki resource (URI)</td><td>Bir topic (name ya da 2 B ID); node'un address'i yayıncıyı ilgilendirmez</td></tr>
-    <tr><td>Transport</td><td>UDP/IPv6, uçtan uca (6LoWPAN ile)</td><td>Gateway'e kadar herhangi bir datagram servisi; gateway'den sonra MQTT/TCP</td></tr>
-    <tr><td>Aracı</td><td>Gerekmez (proxy isteğe bağlı)</td><td>Gateway ve broker şart</td></tr>
-    <tr><td>Güvenilirlik</td><td>CON/ACK, exponential backoff</td><td>QoS −1, 0, 1, 2</td></tr>
-    <tr><td>Uyuyan node</td><td>Server cevap verecekse uyanık olmalı; Observe polling'i azaltır ama notification'ları node'un kendisi gönderir (ara değişiklikler atlanabilir, Max-Age yenilemesi için değer değişmese de gönderilebilir)</td><td>Gateway, uyuyan client'ın mesajlarını buffer'lar</td></tr>
-    <tr><td>Bir okuma için en küçük başlık</td><td>4 B header + Token + option'lar</td><td>PUBLISH 7 B</td></tr>
-  </table></div>
-  <div class="w-naming-6lowpan-box" id="w-msc">
-    <p class="w-naming-6lowpan-guess"><b>Önce tahmin et:</b> Tek bir sıcaklık okuması için, ilk kez bağlanan bir MQTT-SN client'ı (QoS 1, topic ID'si yok) radyoda kaç mesaj kullanır? CoAP'ta bir GET ve piggybacked ACK kaç mesaj?</p>
-    <div class="w-naming-6lowpan-ctl">
-      <label>Senaryo <select id="ms-sc">
-        <option value="get">CoAP · CON GET + piggybacked ACK</option>
-        <option value="lost">CoAP · ilk CON kayboluyor</option>
-        <option value="obs">CoAP · Observe, iki notification</option>
-        <option value="q1">MQTT-SN · ilk bağlantı, QoS 1</option>
-        <option value="qm1">MQTT-SN · QoS −1, pre-defined topic</option>
-      </select></label>
-      <label>Değer <input type="text" id="ms-val" value="23.4" maxlength="12" style="max-width:90px" /></label>
-      <button class="btn btn--sm btn--accent" id="ms-go">Kur ve oynat</button>
-    </div>
-    <div class="w-naming-6lowpan-err" id="ms-err" role="alert"></div>
-    <div id="ms-step"></div>
-    <p class="src">Byte'lar sadece CoAP ya da MQTT-SN mesajının kendisi; altındaki UDP, IPv6/6LoWPAN ve MAC header'ları dahil değil. "Radyo" sütunu LoWPAN içinden geçen mesajları sayar: CoAP'ta node ile border router arası, MQTT-SN'de client ile gateway arası. Gateway–broker MQTT/TCP trafiği sayılmadı.</p>
-  </div>
-  <div class="box box--trap">
-    <span class="box__label">Tuzaklar</span>
-    <ul>
-      <li>MQTT-SN node'da TCP istemez. TCP sadece gateway ile broker arasında, MQTT için.</li>
-      <li>Topic ID ile MsgId farklıdır: biri verinin adı, diğeri bir PUBLISH'i onun PUBACK'i ile eşleyen numara.</li>
-      <li>QoS −1, "ACK'siz QoS 0" demek değildir. QoS 0'da yine bir connection vardır; QoS −1'de connection, registration ve subscription hiç yoktur.</li>
-      <li>CoAP'ta border router bir protocol translator değildir; CoAP mesajı internete aynen çıkar. MQTT-SN gateway'i ise MQTT-SN'i MQTT'ye çevirir.</li>
-    </ul>
-  </div>
-  <div class="quiz" id="q-mqtt-1">
-    <p class="quiz__q">Pili kısıtlı bir node günde birkaç kez uyanıyor; ölçümünü beş farklı uygulama izliyor ve hangi uygulamaların izlediğini bilmesi istenmiyor. Hangisi daha uygun ve neden?</p>
-    <button class="quiz__opt" data-correct>MQTT-SN: node topic'e bir kez publish eder, broker beş subscriber'a dağıtır; gateway uyurken gelenleri buffer'lar<span class="why">Doğru. Pub/sub identity'den ve zamandan bağımsızlık sağlar; çoğaltma işini node değil broker yapar.</span></button>
-    <button class="quiz__opt">CoAP: her uygulama node'a ayrı ayrı GET gönderir<span class="why">Node beş request'i ayrı ayrı cevaplamak için uyanık olmalı ve her birine ayrı mesaj gönderir. Observe ile bile her kayıtlı client'a ayrı notification gider.</span></button>
-    <button class="quiz__opt">İkisi aynı, çünkü ikisi de UDP kullanır<span class="why">Transport aynı olabilir, model farklı: request/response ile publish/subscribe enerji ve çoğaltma açısından çok farklı davranır.</span></button>
-  </div>
-</section>
-
-<!-- 12 -->
 <section class="lsec" id="son-kontrol" data-min="4">
   <h2>Son kontrol</h2>
   <p>Kâğıt kalemle çöz, sonra cevaba bak. Bu sorular bölümleri karıştırıyor.</p>
@@ -1186,13 +1039,6 @@ ACK  (12 B): 62 45 12 34 5a 01 c0 ff 32 33 2e 34</code></pre>
     <button class="quiz__opt" data-correct>Two-hop neighborhood'da locally unique; bedeli bir address assignment protocol'ü<span class="why">Doğru. Kısa address her packet'te bit kazandırır, ama dağıtmak HELLO, INFO, CONFLICT gibi mesajlar ister. Sabit node'larda bu hızla amorti olur.</span></button>
     <button class="quiz__opt">Networkwide unique; bedeli $\log_2 N$ bit<span class="why">Networkwide uniqueness MAC katmanında gerekmez ve dağıtık olarak sağlamak bir consensus problemidir.</span></button>
   </div>
-  <p class="src">Not: Vize kapsamı dışında (hocanın study guide'ı). Aşağıdaki soru CoAP ve MQTT-SN'e ait.</p>
-  <div class="quiz" id="q-final-4">
-    <p class="quiz__q">Bir CoAP Observe notification'ı ile MQTT-SN PUBLISH'i arasındaki temel fark hangisi?</p>
-    <button class="quiz__opt">Notification TCP ile, PUBLISH UDP ile gider<span class="why">İkisi de node tarafında datagram kullanır. TCP sadece MQTT-SN gateway'i ile broker arasında.</span></button>
-    <button class="quiz__opt" data-correct>Notification, kaydolmuş her client'a node'un kendisinden gider; PUBLISH bir kez gateway'e gider ve broker subscriber'lara dağıtır<span class="why">Doğru. CoAP'ta çoğaltmayı server (node) yapar, MQTT-SN'de broker.</span></button>
-    <button class="quiz__opt">Notification'ın içinde topic ID, PUBLISH'in içinde URI vardır<span class="why">Tersi: CoAP resource'u URI ile, MQTT-SN veriyi topic ID ile adresler.</span></button>
-  </div>
   <div class="quiz" id="q-final-5">
     <p class="quiz__q">Bir datagram'ın 5 fragment'ından üçüncüsü yolda kayboldu. Alıcı ne yapar?</p>
     <button class="quiz__opt">Sadece üçüncü fragment'ı yeniden ister<span class="why">RFC 4944 fragmentation'ında fragment başına geri bildirim yok. Kayıp bir parçayı tek başına isteyecek bir mekanizma bulunmuyor.</span></button>
@@ -1210,7 +1056,7 @@ ACK  (12 B): 62 45 12 34 5a 01 c0 ff 32 33 2e 34</code></pre>
     </ol>
   </div>
   <!-- Kaynak: hocanın study guide'ı §10, G171–G176 -->
-  <!-- Sıradaki konu: Collection tree, ETX ve RPL. -->
+  <!-- Sıradaki konu: Neighbor Discovery, CoAP ve MQTT-SN. -->
 </section>
 
         </article>
@@ -1510,111 +1356,4 @@ const N6 = {
   run(false);
 })();
 
-/* 6. CoAP and MQTT-SN message sequences with real encodings */
-(function () {
-  const sc = N6.$("ms-sc"), val = N6.$("ms-val"), err = N6.$("ms-err"), box = N6.$("ms-step");
-  const ascii = t => Array.from(t).map(ch => ch.charCodeAt(0));
-  function coap(t, code, mid, token, opts, payload) {
-    const b = [(1 << 6) | (t << 4) | token.length, code, mid >> 8, mid & 255].concat(token);
-    let last = 0;
-    opts.slice().sort((a, z) => a[0] - z[0]).forEach(([num, v]) => {
-      const dl = num - last, l = v.length; last = num;
-      const nib = x => x < 13 ? [x, []] : x < 269 ? [13, [x - 13]] : [14, [(x - 269) >> 8, (x - 269) & 255]];
-      const [dn, de] = nib(dl), [ln, le] = nib(l);
-      b.push((dn << 4) | ln, ...de, ...le, ...v);
-    });
-    if (payload && payload.length) b.push(0xff, ...payload);
-    return b;
-  }
-  const TYPES = ["CON", "NON", "ACK", "RST"];
-  const code = c => `${c >> 5}.${String(c & 31).padStart(2, "0")}`;
-  function bump(v, dlt) { const x = Number(v); return isFinite(x) && v.trim() !== "" ? String(Math.round((x + dlt) * 100) / 100) : v; }
-  function build(kind, v) {
-    const pay = ascii(v);
-    const TOK = [0x5a, 0x01], TOK2 = [0x5a, 0x02];
-    if (["get", "lost", "obs"].includes(kind)) {
-      const lanes = ["Uygulama (client)", "Border router", "Node (server)"];
-      const M = [];
-      if (kind === "obs") {
-        const reg = coap(0, 0x01, 0x1235, TOK2, [[6, []], [11, ascii("temp")]]);
-        M.push({ a: 0, b: 2, t: "0 s", lab: "CON GET /temp, Observe: 0", bytes: reg, info: "Observe option'ı (6) değeri 0, sıfır uzunlukla: kayıt isteği." });
-        M.push({ a: 2, b: 0, t: "", lab: "ACK 2.05, Observe: 5", bytes: coap(2, 0x45, 0x1235, TOK2, [[6, [5]], [12, []]], pay), info: "Piggybacked ilk değer; Observe sıra numarası 5." });
-        const v2 = bump(v, 0.5), v3 = bump(v, 1.1);
-        M.push({ a: 2, b: 0, t: "değer değişti", lab: "NON 2.05, Observe: 6", bytes: coap(1, 0x45, 0x7a10, TOK2, [[6, [6]], [12, []]], ascii(v2)), info: `Notification: aynı Token, yeni Message ID, değer "${N6.esc(v2)}". Client sormadı; node değişince kendisi gönderdi.` });
-        M.push({ a: 2, b: 0, t: "değer değişti", lab: "NON 2.05, Observe: 7", bytes: coap(1, 0x45, 0x7a11, TOK2, [[6, [7]], [12, []]], ascii(v3)), info: `İkinci notification, değer "${N6.esc(v3)}". NON olduğu için ACK yok.` });
-        return { lanes, M };
-      }
-      const get = coap(0, 0x01, 0x1234, TOK, [[11, ascii("temp")]]);
-      if (kind === "lost") {
-        M.push({ a: 0, b: 2, t: "0 s", lab: "CON GET /temp", bytes: get, lost: true, info: "İlk gönderim LoWPAN içinde kayboldu. Client timer'ı kuruyor: ilk timeout [2, 3] s'den, örnekte 2.4 s." });
-        M.push({ a: 0, b: 2, t: "2.4 s", lab: "CON GET /temp (retransmission)", bytes: get, info: "Aynı Message ID (0x1234) ve aynı Token ile yeniden gönderim. Gelmeseydi sıradaki 4.8 s sonra (7.2 s'de) olurdu." });
-      } else M.push({ a: 0, b: 2, t: "0 s", lab: "CON GET /temp", bytes: get, info: "Confirmable request; Uri-Path option'ı (11) 'temp'." });
-      M.push({ a: 2, b: 0, t: "", lab: "ACK 2.05 Content", bytes: coap(2, 0x45, 0x1234, TOK, [[12, []]], pay), info: "Piggybacked response: cevap ACK'in içinde. Message ID ACK'i CON'a, Token cevabı request'e eşler." });
-      return { lanes, M };
-    }
-    const lanes = ["Node (client)", "MQTT-SN gateway", "MQTT broker", "Subscriber"];
-    const M = [];
-    if (kind === "q1") {
-      const cid = ascii("n2"), topic = ascii("farm/n2/temp");
-      M.push({ a: 0, b: 1, lab: "CONNECT", bytes: [6 + cid.length, 0x04, 0x04, 0x01, 0x00, 0x3c, ...cid], info: "Flags 0x04 = CleanSession, ProtocolId 0x01, Duration 60 s (keep-alive), ClientId 'n2'." });
-      M.push({ a: 1, b: 0, lab: "CONNACK", bytes: [3, 0x05, 0x00], info: "ReturnCode 0: accepted." });
-      M.push({ a: 0, b: 1, lab: "REGISTER farm/n2/temp", bytes: [6 + topic.length, 0x0a, 0x00, 0x00, 0x00, 0x01, ...topic], info: "Client topic name'ini kaydettiriyor; TopicId 0x0000 (client gönderirken anlamsız), MsgId 1." });
-      M.push({ a: 1, b: 0, lab: "REGACK TopicId 0x0011", bytes: [7, 0x0b, 0x00, 0x11, 0x00, 0x01, 0x00], info: "Gateway 2 byte'lık topic ID'yi verdi. Bundan sonra topic name hiç gönderilmez." });
-      M.push({ a: 0, b: 1, lab: "PUBLISH QoS 1", bytes: [7 + pay.length, 0x0c, 0x20, 0x00, 0x11, 0x00, 0x02, ...pay], info: "Flags 0x20: QoS 1, TopicIdType 00 (normal). TopicId 0x0011, MsgId 2, sonra veri." });
-      M.push({ a: 1, b: 0, lab: "PUBACK", bytes: [7, 0x0d, 0x00, 0x11, 0x00, 0x02, 0x00], info: "Aynı TopicId ve MsgId, ReturnCode 0. QoS 1 tamam." });
-    } else {
-      M.push({ a: 0, b: 1, lab: "PUBLISH QoS −1, pre-defined 0x0005", bytes: [7 + pay.length, 0x0c, 0x61, 0x00, 0x05, 0x00, 0x00, ...pay], info: "Flags 0x61: QoS bit'leri 11 (−1), TopicIdType 01 (pre-defined). Connection, registration, ACK yok: gönder ve unut." });
-    }
-    M.push({ a: 1, b: 2, lab: "MQTT PUBLISH (TCP)", bytes: null, info: "Gateway mesajı MQTT'ye çevirip broker'a TCP/IP üzerinden iletiyor. LoWPAN dışında." });
-    M.push({ a: 2, b: 3, lab: "MQTT PUBLISH", bytes: null, info: "Broker topic'e subscribe olan herkese dağıtıyor. Node subscriber'ları bilmiyor." });
-    return { lanes, M };
-  }
-  function decode(m, kind) {
-    if (!m.bytes) return "";
-    if (["get", "lost", "obs"].includes(kind)) {
-      const b = m.bytes;
-      return ` Header: Ver ${b[0] >> 6}, ${TYPES[(b[0] >> 4) & 3]}, TKL ${b[0] & 15}, Code ${code(b[1])}, Message ID 0x${((b[2] << 8) | b[3]).toString(16).padStart(4, "0")}.`;
-    }
-    return ` Length ${m.bytes[0]}, MsgType 0x${m.bytes[1].toString(16).padStart(2, "0")}.`;
-  }
-  function svg(lanes, M, upto) {
-    const W = 480, X = lanes.map((_, i) => 40 + i * (W - 80) / (lanes.length - 1)), H = 48 + M.length * 36;
-    let g = lanes.map((l, i) => `<text class="h" x="${X[i]}" y="14" text-anchor="middle">${N6.esc(l)}</text><line x1="${X[i]}" y1="22" x2="${X[i]}" y2="${H - 6}" stroke="var(--border-strong)" stroke-width="2"/>`).join("");
-    M.forEach((m, i) => {
-      if (i > upto) return;
-      const y = 44 + i * 36, x1 = X[m.a], x2 = m.lost ? X[m.a] + 0.62 * (X[m.b] - X[m.a]) : X[m.b];
-      const col = i === upto ? "var(--accent)" : m.bytes ? "var(--blue-600)" : "var(--stone-500)";
-      const dir = Math.sign(x2 - x1) || 1;
-      g += `<line x1="${x1}" y1="${y}" x2="${x2 - dir * 6}" y2="${y}" stroke="${col}" stroke-width="2.5"${m.bytes ? "" : ' stroke-dasharray="5 3"'}/>`;
-      g += m.lost ? `<text x="${x2}" y="${y + 4}" text-anchor="middle" style="fill:var(--orange-700);font-weight:700;font-size:15px">✕</text>` : `<path d="M${x2} ${y} l${-dir * 8} -5 v10 z" fill="${col}"/>`;
-      g += `<text x="${(x1 + X[m.b]) / 2}" y="${y - 6}" text-anchor="middle">${N6.esc(m.lab)}${m.bytes ? ` · ${m.bytes.length} B` : ""}</text>`;
-      if (m.t) g += `<text x="2" y="${y + 4}" style="font-size:9px;fill:var(--fg-subtle)">${N6.esc(m.t)}</text>`;
-    });
-    return `<div class="w-naming-6lowpan-scroll"><svg class="w-naming-6lowpan-svg" style="min-width:440px" viewBox="0 0 ${W} ${H}" role="img" aria-label="Message sequence chart">${g}</svg></div>`;
-  }
-  function run() {
-    const v = val.value;
-    if (!/^[\x20-\x7e]{1,12}$/.test(v)) { err.textContent = "Değer 1–12 karakterlik düz ASCII metin olmalı (örneğin 23.4)."; box.innerHTML = ""; return; }
-    err.textContent = "";
-    const kind = sc.value, { lanes, M } = build(kind, v);
-    let radioN = 0, radioB = 0;
-    const frames = M.map((m, i) => {
-      if (m.bytes) { radioN++; radioB += m.bytes.length; }
-      return { upto: i, caption: `<b>${N6.esc(m.lab)}</b>${m.bytes ? ` (${m.bytes.length} B): <span class="w-naming-6lowpan-mono">${N6.hex(m.bytes)}</span>.` + decode(m, kind) : "."} ${m.info} <span class="src">Radyo şimdiye kadar: ${radioN} mesaj, ${radioB} B.</span>` };
-    });
-    const radio = M.filter(m => m.bytes);
-    const tot = radio.reduce((a, m) => a + m.bytes.length, 0);
-    frames.push({ upto: M.length - 1, caption: `<b>Özet:</b> radyoda ${radio.length} mesaj, ${tot} B (sadece ${kind === "q1" || kind === "qm1" ? "MQTT-SN" : "CoAP"} byte'ları). En büyük mesaj ${Math.max(...radio.map(m => m.bytes.length))} B; hepsi tek bir 802.15.4 frame'ine sığar.` });
-    Lab.stepper(box, {
-      title: sc.options[sc.selectedIndex].text,
-      interval: 1500,
-      frames,
-      render(f, idx, el) { el.innerHTML = svg(lanes, M, f.upto); }
-    });
-  }
-  N6.$("ms-go").addEventListener("click", run);
-  sc.addEventListener("change", run);
-  val.addEventListener("keydown", e => { if (e.key === "Enter") run(); });
-  run();
-})();
 </script>

@@ -27,18 +27,18 @@
     .w-collection-rpl-legend span { display: inline-block; margin-right: 10px; }
   </style>
 <header class="lesson-head">
-          <div class="lesson-head__meta"><span class="chip">L11</span><span class="chip">W7 · 26 Eki</span><span class="chip">Vize kapsamı dışında · final</span><span class="src">~62 dk · 12 bölüm</span></div>
+          <div class="lesson-head__meta"><span class="chip">W7</span><span class="chip chip--final">Final · B bölümü</span><span class="src">~75 dk · 13 bölüm</span></div>
           <h1>Collection tree, ETX ve RPL</h1>
           <p class="lead">Bir WSN'de veri çoğu zaman tek yöne akar: yüzlerce node'dan tek bir sink'e. Bu derste bu <em>collection</em> trafiği için bir tree'nin nasıl kurulduğunu, hangi metric'le kurulması gerektiğini (hop count mu, ETX mi), IETF'in bu iş için yazdığı RPL'in DODAG'ını, rank kuralını, Trickle timer'ı ve aşağı yönlü route'lar için storing ile non-storing mode'u göreceksin.</p>
-          <p class="src">Not: Vize kapsamı dışında. Hocanın <a href="https://manolya.github.io/WSNMidtermStudyGuide/">study guide'ı</a> vizeyi W1–W6 (W6 slayt 31'e kadar) olarak sınırlıyor; bu ders final için.</p>
-          <p class="src">Not: Bu haftanın (W7) hoca slaytları repoda yok. Ders, haftanın okuma listesindeki Karl &amp; Willig Ch. 11.1–11.3 ile Dargie &amp; Poellabauer Ch. 7'ye, RPL'in kendi standartlarına (RFC 6550 RPL, RFC 6206 Trickle, RFC 6552 OF0, RFC 6719 MRHOF, RFC 6551 metric'ler, RFC 6554 source routing header; bunlar repoda değil) ve hocanın W1–W3 slaytlarında bu konuya değen yerlere dayanıyor. Hocanın vurgusu farklı olabilir; slaytlar gelince bu ders onlara göre düzeltilmeli.</p>
-          <!-- Kaynak: syllabus satırı W1 xml slayt 3 (basılı 06): "Routing I: Collection & RPL — Collection trees, ETX, DODAGs, Trickle, storing vs. non-storing" · weeks/07-routing-i-collection-and-rpl.md (slaytlar "add when shared", Notes bölümü boş) · K&W §11.1–11.3 (s.289–305), §6.4.1 (link quality ölçümleri), §12.1.4 (convergecast) · D&P §7.1–7.6 (s.163–180), §7.10 Tablo 7.1, s.296 (Trickle), alıştırmalar 7.1–7.7, 7.12–7.16 · W1 xml slayt 14–16 (state, lossy link, dynamic topology), 53 (Contiki'deki RPL) · W2 slayt 38–42 (transitional region, hysteresis, asymmetry, routing implication) · W3 slayt 52–53 (network lifetime, energy balancing) · W5 Orchestra slaytları (RPL control shared cell) · RFC 6550/6206/6552/6719/6551/6554 metinleri doğrudan okundu. Tüm sayılar python3 ile doğrulandı. Pratik vize kâğıdı (exams/practice-midterm) bilerek kullanılmadı. -->
+          <p>Hocanın slaytları: <a href="https://github.com/AkdenizOS/CSE-427-Wireless-Sensor-Networks/blob/main/resources/2026-2027-fall/Week_7_WSN_Routing_I_Collection_RPL_Self_Study.pptx" target="_blank" rel="noopener">W7</a></p>
+          <p class="src">1–10. bölümler W7 slaytlarını ve final rehberini izler; ayrıntılar RPL'in kendi standartlarından (RFC 6550, 6206, 6552, 6719, 6551, 6554). Son üç bölüm kitaptan ek okumadır. Finale çalışıyorsan 10. bölümde durabilirsin.</p>
+          <!-- Kaynak: syllabus satırı W1 xml slayt 3 (basılı 06): "Routing I: Collection & RPL — Collection trees, ETX, DODAGs, Trickle, storing vs. non-storing" · Week_7_WSN_Routing_I_Collection_RPL_Self_Study.pptx · Final Exam Guide B1–B76 · K&W §11.1–11.3 (s.289–305), §6.4.1 (link quality ölçümleri), §12.1.4 (convergecast) · D&P §7.1–7.6 (s.163–180), §7.10 Tablo 7.1, s.296 (Trickle), alıştırmalar 7.1–7.7, 7.12–7.16 · W1 xml slayt 14–16 (state, lossy link, dynamic topology), 53 (Contiki'deki RPL) · W2 slayt 38–42 (transitional region, hysteresis, asymmetry, routing implication) · W3 slayt 52–53 (network lifetime, energy balancing) · W5 Orchestra slaytları (RPL control shared cell) · RFC 6550/6206/6552/6719/6551/6554 metinleri doğrudan okundu. Tüm sayılar python3 ile doğrulandı. Pratik vize kâğıdı (exams/practice-midterm) bilerek kullanılmadı. -->
         </header>
 
 <article class="lesson">
 
 <!-- 1 -->
-<section class="lsec" id="collection" data-min="4">
+<section class="lsec" id="collection" data-min="5">
   <h2>Collection traffic: çok kaynak, tek sink</h2>
   <div class="quiz" id="q-coll-1">
     <p class="quiz__q">Bir serada 60 sensor her dakika sıcaklık ölçüp tek bir gateway'e gönderiyor. Trafiğin baskın yönü hangisi?</p>
@@ -76,7 +76,7 @@
     <span class="box__label">Tuzaklar</span>
     <ul>
       <li>"Routing" ile "forwarding"i aynı şey sanmak. Forwarding her packet'te yapılan yerel bir karardır; routing o kararı mümkün kılan tabloyu kuran protokoldür.</li>
-      <li>Collection tree'de her node'un bütün ağın haritasını tuttuğunu sanmak. Upward yön için parent'ı bilmek yeter. Aşağı yön (sink'ten bir node'a) ayrı bir iştir; 11. bölümde göreceğiz.</li>
+      <li>Collection tree'de her node'un bütün ağın haritasını tuttuğunu sanmak. Upward yön için parent'ı bilmek yeter. Aşağı yön (sink'ten bir node'a) ayrı bir iştir; 8. bölümde göreceğiz.</li>
       <li>W1 slayt 14'teki soruyu unutmak: "Where does this state live?" Routing table RAM'de durur ve mote'un RAM'i birkaç KB'dir.</li>
     </ul>
   </div>
@@ -87,11 +87,674 @@
     <button class="quiz__opt">Ağdaki her node'un adresini ve konumunu<span class="why">Bu link state ya da geographic routing'in ihtiyacı. Collection için gereksiz ve RAM'e sığmaz.</span></button>
   </div>
   <!-- Kaynak: D&P §7.1 (single-hop vs multi-hop model, Şekil 7.1), §7.2 (time/event/query-driven) · K&W §11.1 (forwarding vs routing, Tablo 11.1 fikri; örnek tablo özgün), §12.1.4 (convergecast, implosion near the root) · RFC 6550 §4.1 (MP2P dominant flow) · W1 xml slayt 14 ("Where does this state live?") · W3 slayt 52 · W5 lecture glossary (parent/child). -->
+    <h3>Neden sıradan bir "en kısa yol" yetmiyor?</h3>
+  <p>Kablolu ağda link ya vardır ya yoktur. Bu derste ağlar <strong>LLN</strong>'dir (Low-Power and Lossy Network) ve beş şey aynı anda oynar:</p>
+  <ul>
+    <li>Link'ler asymmetric olabilir: A → B iyi, B → A kötü.</li>
+    <li>Yanındaki komşu uyuyor olabilir; yakın olması ulaşılabilir olduğu anlamına gelmez.</li>
+    <li>Her retry hem enerji hem kanal zamanı harcar.</li>
+    <li>RAM küçüktür: komşu tablosu, kuyruk ve route'lar aynı birkaç KB'yi paylaşır.</li>
+    <li>Şu an en iyi olan yol birkaç saniye sonra kötü olabilir.</li>
+  </ul>
+  <p>Bu yüzden routing bir kez hesaplanıp bitmez; link solunca, girişim başlayınca, pil bitince, kuyruk dolunca ya da araya bir dolap girince yapı onarılır. Bütün haftanın gerilimi buradadır: gerçek arızaya hızlı tepki ver, ama her titremeye tepki verme.</p>
+  <p><strong>Büyük resim:</strong> link kanıtı (PRR, ACK) → link cost (ETX) → parent seçimi (Objective Function) → sıralı topoloji (DODAG) → iletim. RPL radyoyu kendisi ölçmez; alt katmanların verdiği kanıtı kullanır.</p>
+  <p><strong>Parent</strong>, root'a doğru bir sonraki hop olarak seçtiğin komşudur; onu seçen node da <strong>child</strong>'dır. Bu bir ast–üst ilişkisi değil, geçici bir seçimdir: yarın değişebilir.</p>
+  <h3>Üç trafik yönü ve karışan dört ad</h3>
+  <ul>
+    <li><strong>MP2P</strong> (çoktan tek noktaya): sensörler gateway'e rapor verir. RPL bunun için optimize edilmiştir.</li>
+    <li><strong>P2MP</strong> (tek noktadan çoğa): root yeni örnekleme periyodu ya da komut yollar.</li>
+    <li><strong>P2P:</strong> kablosuz anahtar aynı kattaki lambaya konuşur.</li>
+  </ul>
+  <p><strong>Sink</strong> uygulamanın, <strong>DODAG root</strong> RPL'in, <strong>6LBR</strong> IPv6 kenarının, <strong>gateway</strong> sistemin terimidir. Çoğu zaman tek kutudurlar ama eş anlamlı değildirler.</p>
 </section>
 
 <!-- 2 -->
+<section class="lsec" id="sink-load" data-min="4">
+  <h2>Sink çevresindeki yük ve network lifetime</h2>
+  <div class="quiz" id="q-load-1">
+    <p class="quiz__q">24 sensor'lık bir grid'de sink köşede ve sadece 2 komşusu var. Her sensor saniyede bir packet üretiyor. Bu iki komşunun saniyede taşıdığı toplam packet en az kaçtır?</p>
+    <button class="quiz__opt">2<span class="why">Sadece kendi packet'leri. Ama ağın geri kalanı da sink'e bu iki node üzerinden ulaşmak zorunda.</span></button>
+    <button class="quiz__opt" data-correct>24: bütün trafik sink'e bu iki node'dan geçer<span class="why">Doğru. En iyi dağılımda her biri 12 taşır. Sink'in komşu sayısı, ağın darboğazını belirler.</span></button>
+    <button class="quiz__opt">12<span class="why">Bu, ikisinden yalnızca birinin taşıdığı (dengeli dağılımda). Toplam 24.</span></button>
+  </div>
+  <p>Collection tree'de sink'in komşuları bütün ağın trafiğini taşır. K&amp;W, Alonso ve arkadaşlarının sonucunu aktarır: node'ları sink'ten hop uzaklığına göre "sphere"lere ayır; $S_1$ sink'in komşuları olsun. Varsayımlar: bütün node'lar aynı transmit power'ı kullanır, sürekli base station'a veri gönderir, aggregation yapılmaz ve node'ların çoğu sink'ten birden fazla hop uzaktadır. Bu ağlarda, routing control overhead'i hariç tutulursa, en kötü routing bile en iyisinden en fazla $2|S_1| - 1$ kat daha az enerji verimlidir.<!-- Kaynak: K&W §11.3.2 "Bounding the difference between routing protocols" (Alonso, Dunkels, Voigt [19]; varsayımlar: identical power, continuous data to base station, no aggregation, routing protocol overhead hariç; Şekil 11.4). --> Sink'in 4 komşusu varsa bu oran 7'dir. Yani routing'in etkisi, sink'in kaç komşusu olduğuyla sınırlıdır; asıl darboğaz $S_1$'dir.</p>
+  <div class="box box--rule">
+    <span class="box__label">Kural · yük ve tree tasarımı</span>
+    <ul>
+      <li>Bir node'un yükü = kendi packet'i + alt ağacındaki bütün node'ların packet'leri (alt ağaç büyüklüğü).</li>
+      <li>Network lifetime "ilk node'un ölümü" ise ömrü, en çok yük taşıyan node belirler. Sink'e yakın relay'ler ilk ölür (W3 slayt 52) ve bölge sink'ten kopar.</li>
+      <li>Hoca W3 slayt 53'te açıkça söylüyor: "The shortest or lowest-ETX path is not always the best long-term choice." Hep aynı mükemmel parent'ı seçmek onu hızla tüketebilir, darboğaz yaratabilir, bir bölgeyi koparabilir. Energy-aware routing kalan pili, harvesting'i, forwarding yükünü, link quality'yi ve beklenen retransmission'ları birlikte tartabilir.</li>
+      <li><strong>Multipath:</strong> yedek yollar hem dayanıklılık hem yük dağıtımı sağlar. <em>Disjoint</em> yollar ortak node paylaşmaz; <em>braided</em> yollar ana yoldan sadece bir node'u atlamak zorundadır ve ana yola yakın, neredeyse aynı verimde kalır. SAR, sink'in her komşusundan ayrı bir tree kurar. Shah–Rabaey'de next hop, komşuların cost'larıyla ters orantılı bir olasılıkla rastgele seçilir.</li>
+    </ul>
+  </div>
+  <p>Yük dengesinin sayısal etkisini enerji dersinde bir widget ile denedin (battery-lifetime-harvesting, W3 slayt 52–53 kutuları). Burada D&amp;P'nin grid alıştırması aynı fikri sink'in konumu üzerinden gösteriyor.</p>
+  <div class="box box--exam" data-exam="DP-ex7.6">
+    <span class="box__label">D&amp;P Exercise 7.6 · kitap alıştırması (kısaltılmış)</span>
+    <p>"A WSN is modeled as a 5 × 5 grid […], with the base station placed at the center of the network (left topology) or at the bottom left corner (right topology). Assume that each node can communicate with only its immediate neighbors on the grid and that packet transmission or forwarding over a link costs exactly one unit of energy (packet reception and processing costs are neglected). (a) For both topologies, find an energy optimal graph of routes […]. (c) What is the lifetime of the network topologies […] when during every second, each node generates and transmits its own packet and forwards all packets received during the previous second? Assume that each node has an initial energy budget of 100. Each transmission costs 1 unit of energy […]. Consider the lifetime of a network to have expired once the first node depletes its energy budget. Compare the results and derive design principles […]. (d) […] each sensor transmits exactly one packet to the base station [in the center]. Then the topology is switched to the second one and each sensor transmits one packet to the base station in the bottom left corner. Then the topology is switched back to the first one and the process is repeated. Explain why the network lifetime changes and what other design principle can be derived from this insight."</p>
+    <p class="src">Not: Kitabın (b), (c) ve (d) şıkları Şekil 7.24'teki iki hazır ağaca dayanıyor ve o ağaçlarda bazı node'lar en kısa yolu kullanmıyor. Burada (b) çıkarıldı; (c) ve (d), (a)'da kurulan dengeli shortest-path tree'ler üzerinden çözüldü. Kitabın ağaçlarıyla sayılar farklı çıkar, ilkeler aynı kalır.</p>
+    <details class="hint"><summary>İpucu 1</summary><div><p>(a) Grid'de her node'un en kısa yolu Manhattan uzaklığı kadar hop'tur. Toplam enerji = uzaklıkların toplamı. Seçim serbestliği: çapraz konumdaki node iki komşudan birini parent seçebilir.</p></div></details>
+    <details class="hint"><summary>İpucu 2</summary><div><p>(c) Dolu boru hattında bir node saniyede "alt ağacındaki node sayısı" kadar gönderir. 100'ü en hızlı bitiren, sink'in en yüklü komşusudur. Sink'in kaç komşusu var ve 24 node'u onlara nasıl paylaştırırsın?</p></div></details>
+    <details class="reveal"><summary>Çözümü göster</summary><div>
+      <ol>
+        <li>(a) Enerji-optimal graph = her node'un Manhattan uzaklığı kadar hop'luk bir yol kullandığı shortest-path tree. <strong>Merkez:</strong> uzaklıklar toplamı 60, yani her turda (her sensor bir packet) 60 birim. <strong>Köşe:</strong> toplam 100 birim. Aynı ağ, sink köşedeyken tur başına %67 daha çok enerji harcıyor.</li>
+        <li>Yük (bir node'un taşıdığı route sayısı, kendi dahil): merkezde sink'in 4 komşusu var; 24 node dört gruba 6'şar bölünebilir, en yüklü node 6 taşır (toplam yük 60, ortalama 2.5). Köşede sink'in 2 komşusu var; en iyi bölüşümde ikisi de 12 taşır (toplam 100, ortalama 4.17).</li>
+        <li>(c) Saniye saniye simülasyon (her node kendi packet'i + önceki saniye aldıkları): merkezde en yüklü node'un kümülatif gönderimi 1, 4, 9, 15, 21, … ilerler, 18. saniyenin sonunda 99'dur ve 19. saniyede bütçe biter: ömür ≈ <strong>18 s</strong>. Köşede 1, 4, 10, 18, 27, 37, 48, 60, 72, 84, 96 ilerler ve 12. saniyede biter: ömür ≈ <strong>11 s</strong>. İlkeler: sink'i ağın ortasına koy (daha çok komşu, daha kısa yollar); tree'yi sink'in komşuları arasında dengeli kur; ömrü toplam enerji değil, en yüklü relay belirler.</li>
+        <li>(d) Sink'in yeri değiştikçe en yüklü node'lar da değişir. Köşe ağacında 12 taşıyan bir node, merkez ağacında yalnızca 2 taşıyabilir. Sırayla değiştirince yük zaman içinde farklı node'lara yayılır: bizim ağaçlarla bir merkez + bir köşe turu en yüklü node'a 14 birim yükler; sürekli köşede kalmak iki turda 24 yüklerdi. Yani ömür, sürekli köşe sink'e göre uzar (100 birimle ≈ 8.3 yerine ≈ 14 tur), merkez sink'in tek başına sağladığından (≈ 16.7 tur) kısa kalır. İlke: <strong>sink'i ya da tree'yi zamanla değiştirmek</strong> (mobile sink, root rotasyonu, periyodik yeniden kurulum) enerji tüketimini dengeler ve sink çevresindeki "hot spot"u dağıtır.</li>
+      </ol>
+    </div></details>
+    <p class="src"><a href="https://github.com/AkdenizOS/CSE-427-Wireless-Sensor-Networks/blob/main/resources/books/dargie-poellabauer-fundamentals-of-wireless-sensor-networks.pdf" target="_blank" rel="noopener">Orijinal kitap ve Şekil 7.23–7.24 (D&amp;P, s. 198–199)</a></p>
+    <!-- Kaynak: D&P Exercise 7.6 (s.198–199), Şekil 7.23–7.24 render edilip okundu · verify/v4.py: brute-force ile max yükü en küçük shortest-path tree; merkez toplam 60 / max 6 / ömür 19. saniyede biter; köşe 100 / max 12 / 12. saniyede biter; alternasyon max çift yük 14. Kitapta cevap yok. -->
+  </div>
+  <div class="quiz" id="q-load-2">
+    <p class="quiz__q">K&amp;W'deki $2|S_1| - 1$ sınırı neyi söylüyor?</p>
+    <button class="quiz__opt">Routing protokolü seçimi enerjiyi sınırsız değiştirebilir<span class="why">Tersini: sink'in komşu sayısı küçükken en kötü ve en iyi routing arasındaki fark sınırlıdır.</span></button>
+    <button class="quiz__opt" data-correct>Sink'in komşuları ($S_1$) bütün trafiği taşıdığı için routing'in kazandırabileceği verim, sink'in komşu sayısıyla sınırlı<span class="why">Doğru. 4 komşuda en kötü routing en fazla 7 kat kötüdür. Asıl darboğaz $S_1$'deki node'lardır.</span></button>
+    <button class="quiz__opt">Her node en fazla $2|S_1| - 1$ hop uzaklıkta olmalı<span class="why">Sınır hop sayısıyla değil, enerji verimliliği oranıyla ilgili.</span></button>
+  </div>
+  <!-- Kaynak: K&W §11.3.2 son paragraf (Alonso et al., spheres S_i, 2|S1|−1, 4 komşu → 7), §11.3.4 (multipath: SAR, disjoint vs braided, Shah–Rabaey), §12.1.4 (convergecast implosion) · W3 slayt 52–53 (hoca) · D&P Exercise 7.6. -->
+</section>
+
+<!-- 3 -->
+<section class="lsec" id="etx" data-min="7">
+  <h2>Hop count'un tuzağı ve ETX</h2>
+  <div class="quiz" id="q-etx-1">
+    <p class="quiz__q">A → B data PRR'ı 0.90, B → A ACK PRR'ı 0.50. A'nın bir packet'i başarıyla teslim edip ACK alması için ortalama kaç gönderim gerekir?</p>
+    <button class="quiz__opt">1.11<span class="why">Bu sadece forward yönü ($1/0.9$). ACK gelmezse A yeniden gönderir; reverse yönü de hesaba katmalısın.</span></button>
+    <button class="quiz__opt" data-correct>≈ 2.22<span class="why">Doğru. Bir denemenin başarısı $0.90 \times 0.50 = 0.45$ (W2 slayt 42), beklenen deneme sayısı $1/0.45 \approx 2.22$. Bu sayı ETX'tir.</span></button>
+    <button class="quiz__opt">1.4<span class="why">Olasılıklar toplanmaz, çarpılır: iki olayın (data gider, ACK döner) ikisinin de olması gerekir.</span></button>
+  </div>
+  <p>W2'de hoca link'leri üç bölgeye ayırmıştı: connected, transitional, disconnected. Transitional bölgedeki link'ler "neredeyse çalışır" ve bu en pahalısıdır: node komşu görünür sonra kaybolur, broadcast geçer ama ACK düşer, routing aynı komşuyu tekrar tekrar seçip bırakır (slayt 39). Hop count bu bölgeye kör: bir link'i ya var ya yok sayar. En az hop'u isteyen bir protokol doğal olarak en uzak, yani en kötü link'leri seçer.</p>
+  <div class="box box--intuition">
+    <span class="box__label">Sezgi · iki kısa köprü mü, bir çürük köprü mü</span>
+    <p>Bir nehri bir hamlede geçen çürük bir köprü var; her denemede yarı yarıya çöküp seni geri yolluyor. Yanında iki sağlam kısa köprü var. Hop count "tek köprü daha az" der. Asıl soru şu: karşıya geçene kadar toplam kaç kez yürüyeceksin?</p>
+  </div>
+  <div class="box box--rule">
+    <span class="box__label">Kural · ETX (Expected Transmission Count)</span>
+    <p>Bir link'te gönderim, ancak data ileri yönde ($d_f$ olasılığıyla) ulaşır ve ACK geri yönde ($d_r$ olasılığıyla) dönerse başarılı sayılır. Denemeler bağımsızsa deneme sayısı geometric dağılır:</p>
+    <div class="w-collection-rpl-math">$$\text{ETX}_{\text{link}} = \frac{1}{d_f \cdot d_r}, \qquad \text{ETX}_{\text{path}} = \sum_{\text{link'ler}} \text{ETX}_{\text{link}}$$</div>
+    <ul>
+      <li>$d_f$: forward delivery ratio (data'nın komşuya ulaşma olasılığı). $d_r$: reverse delivery ratio (ACK'in geri gelme olasılığı). RFC 6551 aynı formülü örnek olarak veriyor.</li>
+      <li>Mükemmel link'te ETX = 1; link kötüleştikçe sınırsız büyür. Path ETX additive'dir, dolayısıyla hop count gibi toplanır ve en kısa yol algoritmalarıyla çalışır.</li>
+      <li>ETX iki yönü birden cezalandırır: W2 slayt 41–42'deki asymmetry'yi metric'e taşır.</li>
+      <li>D&amp;P'nin tanımı: "the number of transmissions necessary to successfully deliver a packet over a wireless link" (Couto et al. 2003). ETX'i <em>retransmission maliyeti</em> olarak da okuyabilirsin; K&amp;W'nin "Consider all costs" notu tam bunu söyler: retransmission'lar cost'a girmeli.</li>
+    </ul>
+  </div>
+  <div class="box box--example">
+    <span class="box__label">Örnek · bir hop mu, iki hop mu</span>
+    <p>R'ye doğrudan link: $d_f = 0.60$, $d_r = 0.70$, ETX $= 1/0.42 = 2.381$. Alternatif X üzerinden: R–X için $0.95 \times 0.95$, ETX $= 1.108$; X–node için $0.95 \times 0.90$, ETX $= 1.170$. Path ETX $= 2.278$. Hop count doğrudan link'i (1 hop) seçer; ETX iki hop'u seçer ve packet başına ortalama 0.10 gönderim kazandırır. Fark küçük görünür ama her packet'te, her node için ve yıllarca birikir.</p>
+  </div>
+  <div class="w-collection-rpl-box" id="w-etx">
+    <p class="w-collection-rpl-guess"><b>Önce tahmin et:</b> Doğrudan link'in $d_r$'ını 0.70'ten 0.80'e çıkarırsan hangi yol kazanır? Sonra dene. Bir de iki hop'luk yoldaki bir link'in $d_r$'ını 0.50'ye düşür.</p>
+    <div class="w-collection-rpl-ctl">
+      <span class="w-collection-rpl-cap">Doğrudan link</span>
+      <label>$d_f$ <input type="text" id="we-df0" value="0.60" inputmode="decimal" /></label>
+      <label>$d_r$ <input type="text" id="we-dr0" value="0.70" inputmode="decimal" /></label>
+    </div>
+    <div class="w-collection-rpl-ctl">
+      <span class="w-collection-rpl-cap">İki hop: link 1</span>
+      <label>$d_f$ <input type="text" id="we-df1" value="0.95" inputmode="decimal" /></label>
+      <label>$d_r$ <input type="text" id="we-dr1" value="0.95" inputmode="decimal" /></label>
+      <span class="w-collection-rpl-cap">link 2</span>
+      <label>$d_f$ <input type="text" id="we-df2" value="0.95" inputmode="decimal" /></label>
+      <label>$d_r$ <input type="text" id="we-dr2" value="0.90" inputmode="decimal" /></label>
+      <button class="btn btn--sm btn--accent" id="we-go">Hesapla</button>
+    </div>
+    <div class="w-collection-rpl-err" id="we-err"></div>
+    <div class="w-collection-rpl-out" id="we-out"></div>
+  </div>
+  <p>$d_f$ ve $d_r$'ı node nereden bilir? Ölçerek. K&amp;W §6.4, link quality'nin zamanla dalgalandığını ve mesafeyle deterministik bir ilişkisi olmadığını gösteren ölçümleri aktarır (Ganesan, Woo); kestirim için bir pencere üzerindeki PRR ya da exponentially weighted moving average (EWMA) gibi estimator'lar kullanılır. ETX yeni bir ölçüm değil; W2'nin PRR'ını yön yön ölçüp routing'in anlayacağı bir cost'a çeviren bir formüldür.</p>
+  <div class="box box--trap">
+    <span class="box__label">Tuzaklar</span>
+    <ul>
+      <li>$d_f$ ile $d_r$'ı toplamak ya da ortalamasını almak. Başarı için ikisinin de olması gerekir: <strong>çarpılır</strong>.</li>
+      <li>Path ETX'i link ETX'lerinin çarpımı sanmak. Her hop kendi gönderimlerini yapar; beklenen toplam gönderim <strong>toplanır</strong>.</li>
+      <li>RSSI'si yüksek bir link'in ETX'inin de iyi olduğunu varsaymak. RSSI tek yönü ve sadece alınan packet'leri görür; ACK'in dönmediğini bilmez (W2).</li>
+      <li>ETX en iyi yolu verir, ama "en iyi" packet başına gönderim anlamında. Enerji dengesini ve relay'in pilini görmez (W3 slayt 53).</li>
+    </ul>
+  </div>
+  <div class="box box--exam" data-exam="W2-s42-routing">
+    <span class="box__label">W2 slayt 42, "Routing implication" · slayt sorusu</span>
+    <p>"A node may hear advertisements from a parent, select it, then fail to deliver packets in the reverse direction needed by the protocol." Bu nasıl olur, hop count'lu bir collection protokolünde neye yol açar ve ETX bunu nasıl önler?</p>
+    <details class="hint"><summary>İpucu 1</summary><div><p>Advertisement hangi yönde gider (parent'tan child'a mı, child'dan parent'a mı)? Data hangi yönde?</p></div></details>
+    <details class="hint"><summary>İpucu 2</summary><div><p>Slayt 41'deki örnek: A → B PRR 0.95, B → A PRR 0.40. Parent B olsun.</p></div></details>
+    <details class="reveal"><summary>Çözümü göster</summary><div>
+      <p>Advertisement'lar (RPL'de DIO) parent'tan child'a doğru yayılır. Child onları iyi duyuyorsa parent'ı "iyi bir komşu" sanır. Data ise ters yönde, child'dan parent'a gider; ACK yine parent'tan child'a döner. Asymmetric bir link'te advertisement'ı taşıyan yön iyi, data'yı taşıyan yön kötü olabilir. Slayt 41'deki sayıları kullan: A → B PRR 0.95, B → A PRR 0.40. A parent, B child olsun. A'nın DIO'ları B'ye 0.95 ile ulaşır, B, A'yı seçer. Ama B'nin data'sı A'ya 0.40 ile gider (ACK'ler 0.95 ile döner).</p>
+      <p>Hop count'lu bir protokolde B, A'yı "1 hop" diye seçer; data'nın çoğu kaybolur, retransmission'lar enerji yakar, sonunda link bozuk sayılıp bırakılır, sonra advertisement yine iyi duyulduğu için geri seçilir: route flapping (W2 slayt 39). ETX'te link cost'u $1/(d_f \cdot d_r) = 1/(0.40 \times 0.95) \approx 2.63$ olur; link pahalı görünür ve daha iyi bir alternatif varsa seçilmez. Ön koşul: $d_f$'nin gerçekten data yönünde ölçülmesi (ACK'lere ya da komşunun geri bildirdiği alım oranına dayanarak), sadece duyulan advertisement'lardan tahmin edilmemesi.</p>
+    </div></details>
+    <p class="src"><a href="https://github.com/AkdenizOS/CSE-427-Wireless-Sensor-Networks/blob/main/resources/2026-2027-fall/Week_2_WSN_Radio_PHY_60slides_Contiki3.pptx" target="_blank" rel="noopener">Orijinal slayt (W2, slayt 41–42)</a></p>
+    <!-- Kaynak: W2 slayt 41 (asymmetry 0.95 / 0.40), 42 (P_success = PRR_f × PRR_r, routing implication cümlesi) · 1/(0.40·0.95) = 2.632 python ile doğrulandı. Plan bunu "cross-week question material" olarak listeliyor; hocanın sorduğu bir soru değil, slayttaki bir iddia. -->
+  </div>
+  <div class="quiz" id="q-etx-2">
+    <p class="quiz__q">Path 1: üç link, her biri ETX 1.1. Path 2: tek link, ETX 3.0. ETX metric'iyle hangisi seçilir?</p>
+    <button class="quiz__opt" data-correct>Path 2: tek link ETX 3.0, Path 1'in toplamı 3.3<span class="why">Doğru. $3 \times 1.1 = 3.3 &gt; 3.0$. ETX her zaman "daha çok hop" demek değildir; kötü link yeterince kötü değilse kısa yol kazanır.</span></button>
+    <button class="quiz__opt">Path 1, çünkü her link'i iyi<span class="why">Link'lerin tek tek iyi olması yetmez; ETX toplamı karşılaştırır: 3.3 &gt; 3.0.</span></button>
+    <button class="quiz__opt">Path 1, çünkü path ETX link'lerin çarpımıdır: $1.1^3 = 1.33$<span class="why">Path ETX toplanır, çarpılmaz. Her hop kendi gönderimlerini ayrı yapar.</span></button>
+  </div>
+  <!-- Kaynak: W2 slayt 38–42 (hoca) · W1 xml slayt 15 ("Distance is a clue, not a routing metric") · D&P §7.2.1.3 (ETX tanımı, Couto et al. 2003) · RFC 6551 §4.3.2 (ETX = 1/(Df·Dr)) · K&W §6.4.1 (Ganesan, Woo ölçümleri), §6.4.2 (WMEWMA estimator), §11.3.5 ("Consider all costs", "Routing and link quality": Wang et al. parent seçimi) · örnek sayılar özgün, python ile doğrulandı (2.381, 1.108, 1.170, 2.278). -->
+    <h3>Hocanın iki hesabı</h3>
+  <div class="box box--example">
+    <span class="box__label">Örnek · bir link, bir yol (slayt 18–20)</span>
+    <ol>
+      <li><strong>Link:</strong> $d_f = 0.90$, $d_r = 0.80$. Bir denemenin başarılı sayılması için hem veri gitmeli hem ACK dönmeli: $0.9 \times 0.8 = 0.72$. Beklenen deneme $1/0.72 \approx 1.39$. Tek bir paket 1.39 kez gönderilmez; 100 paket için yaklaşık 139 gönderim demektir.</li>
+      <li><strong>Yol:</strong> link ETX'leri toplanır: $1.2 + 1.6 + 1.1 = 3.9$.</li>
+      <li><strong>Karşılaştır:</strong> A yolu 2 hop, $2.4 + 2.2 = 4.6$. B yolu 3 hop, $1.1 \times 3 = 3.3$. ETX, bir hop fazla olmasına rağmen B'yi seçer; toplamda daha az gönderim olur.</li>
+    </ol>
+  </div>
+  <p>ETX sinyal gücü değildir. RSSI "ne kadar güçlü duyuyorum?" der, ETX "bir paketi teslim etmek kaç deneme sürüyor?" der. Güçlü duyulan ama girişim altındaki bir link'in ETX'i yüksek olabilir.</p>
+  <div class="box box--rule">
+    <span class="box__label">Kural · metric ve constraint</span>
+    <p><strong>Metric</strong> "hangisi daha iyi?" sorusuna cevap verir (ETX). <strong>Constraint</strong> "buna izin var mı?" sorusuna (pil ≥ %20). Önce constraint eler, sonra metric sıralar.</p>
+  </div>
+  <div class="quiz" id="q-etx-constraint">
+    <p class="quiz__q">Adaylar: A ETX 3.0, pil %15; B ETX 3.4, şebekeden besleniyor; C ETX 2.8, pil %8. Constraint: pil ≥ %20. Hangi parent?</p>
+    <button class="quiz__opt">C, en düşük ETX onda<span class="why">Constraint olmasaydı doğruydu. C pil şartını sağlamadığı için aday bile değil.</span></button>
+    <button class="quiz__opt" data-correct>B<span class="why">Doğru. A ve C elenir, geriye B kalır. Final rehberi B67.</span></button>
+    <button class="quiz__opt">A, ETX ve pil arasında en dengeli o<span class="why">Constraint bir denge değil, evet/hayır şartıdır; %15 bunu sağlamaz.</span></button>
+  </div>
+</section>
+
+<!-- 4 -->
+<section class="lsec" id="rpl-basics" data-min="6">
+  <h2>RPL: LLN, DODAG ve dört kimlik</h2>
+  <div class="quiz" id="q-rpl-1">
+    <p class="quiz__q">RPL'in kurduğu yapının adı neden "tree" değil de DODAG?</p>
+    <button class="quiz__opt" data-correct>Bir node birden çok parent tutabilir; yapı tek root'a yönelen, döngüsüz bir graph'tır<span class="why">Doğru. Destination-Oriented Directed Acyclic Graph. Data bir anda bir <em>preferred parent</em>'a gider, ama parent set'teki diğerleri yedekte bekler.</span></button>
+    <button class="quiz__opt">Çünkü RPL birden çok root'u aynı anda tek bir yapıda birleştirir<span class="why">Bir DODAG'ın tek bir root'u vardır (adı da oradan: destination-oriented). Birden çok root birden çok DODAG demektir.</span></button>
+    <button class="quiz__opt">Çünkü RPL'de loop'lara izin verilir<span class="why">"Acyclic" tam tersini söyler: yapı döngüsüzdür. Rank kuralı bunu korumak için var.</span></button>
+  </div>
+  <p>K&amp;W ve D&amp;P'nin protokolleri 2010 öncesine ait. IETF'in ROLL çalışma grubu, IPv6 kullanan düşük güçlü ve kayıplı ağlar (<em>Low-power and Lossy Networks</em>, <strong>LLN</strong>) için 2012'de RPL'i yayımladı (RFC 6550). Contiki'nin IPv6 yığınında da bulunur (W1 xml slayt 53: "RPL — IPv6 routing for low-power and lossy networks"). RPL proactive'dir ve collection'ı merkeze koyar: önce upward route'ları kurar, aşağı yönü isteğe bağlı ekler.</p>
+    <h3>Tree'den DODAG'a üç adım</h3>
+  <ol>
+    <li><strong>Tree:</strong> her node'un tek parent'ı var. Basit, ama parent ölünce elinde yedek yok.</li>
+    <li><strong>DAG</strong> (Directed Acyclic Graph): oklar yönlüdür ve oklar boyunca gidip başladığın yere dönemezsin. Bir node'un birden çok çıkışı olabilir, yani yedek var ama loop yok.</li>
+    <li><strong>DODAG</strong> (Destination-Oriented DAG): bütün oklar sonunda <em>tek bir</em> hedefe, root'a varır.</li>
+  </ol>
+  <p>Beş kavram tek cümlede birleşir: bir <strong>Instance</strong> içinde bir ya da daha çok <strong>DODAG</strong> vardır; her node bir <strong>Rank</strong> taşır; Rank'ı daha küçük komşulardan bir <strong>parent</strong> seçer; hangisini seçeceğine <strong>Objective Function</strong> karar verir.</p>
+  <p>İki root'lu bir binayı düşün. R1'in altında A ve B, R2'nin altında C ve D var ve hepsi "en düşük ETX" hedefini paylaşıyor. Bu tek Instance, iki DODAG'dır. Instance bir ağaç değil, ortak bir politika alanıdır.</p>
+  <div class="box box--rule">
+    <span class="box__label">Kural · RPL sözlüğü</span>
+    <ul>
+      <li><strong>DODAG root:</strong> genelde LLN Border Router (LBR); ağı internete bağlar. Root'un rank'ı <code>ROOT_RANK</code> = MinHopRankIncrease.</li>
+      <li><strong>Grounded / floating:</strong> root uygulamanın hedefine (örneğin internete) ulaştırabiliyorsa DODAG grounded'dır; değilse floating.</li>
+      <li><strong>RPLInstanceID:</strong> aynı objective function'ı paylaşan bir ya da daha çok DODAG'ı gruplar. <strong>DODAGID:</strong> root'un IPv6 adresi. <strong>DODAGVersionNumber:</strong> root'un artırdığı sürüm numarası. (RPLInstanceID, DODAGID, DODAGVersionNumber) üçlüsü bir DODAG sürümünü tanımlar.</li>
+      <li><strong>Rank:</strong> node'un root'a göre konumu; root'tan uzaklaştıkça büyür. Objective function metric'leri rank'a çevirir. Karşılaştırma tam sayı kısmıyla yapılır: $\text{DAGRank}(r) = \lfloor r / \text{MinHopRankIncrease} \rfloor$.</li>
+      <li><strong>Parent set, preferred parent:</strong> rank'ı kendisinden küçük komşulardan seçilen aday parent'lar; upward data preferred parent'a gider.</li>
+      <li><strong>Trafik:</strong> MP2P (collection, baskın), P2MP (root'tan node'lara), P2P (iki node arası; DODAG üzerinden ortak bir atadan geçer).</li>
+    </ul>
+  </div>
+    <h3>Dört mesajı konuşma gibi oku</h3>
+<pre><code>Yeni node → DIS       "Burada bir DODAG var mı?"
+Komşu     → DIO       "Var. Instance 7, Version 3, Rank'ım 512."
+Yeni node             (komşuyu parent seçer, Rank'ını hesaplar)
+Yeni node → DAO       "Bana benim parent'ım üzerinden ulaşılır."
+Yukarısı  → DAO-ACK   "Kaydettim." (istenirse)</code></pre>
+  <p>DIO olmadan kimse yukarı yol bulamaz. DAO olmadan root herkesten veri alır ama kimseye cevap veremez.</p>
+  <div class="box box--rule">
+    <span class="box__label">Kural · control mesajları (ICMPv6 type 155)</span>
+    <div class="table-wrap"><table>
+      <tr><th>Mesaj</th><th>Code</th><th>Ne yapar</th></tr>
+      <tr><td><strong>DIS</strong> (DODAG Information Solicitation)</td><td>0x00</td><td>"Etrafta DODAG var mı?" Yeni ya da kopmuş bir node DIO ister.</td></tr>
+      <tr><td><strong>DIO</strong> (DODAG Information Object)</td><td>0x01</td><td>Root'tan aşağı yayılır: RPLInstanceID, version, gönderenin rank'ı, Grounded biti, MOP, DODAGID; DODAG Configuration option'da Trickle parametreleri, MinHopRankIncrease, MaxRankIncrease ve objective function (OCP). Trickle timer'la gönderilir.</td></tr>
+      <tr><td><strong>DAO</strong> (Destination Advertisement Object)</td><td>0x02</td><td>Yukarı gider: "bu hedeflere benim üzerimden ulaşılır." Downward route'ları kurar (8. bölüm).</td></tr>
+      <tr><td><strong>DAO-ACK</strong></td><td>0x03</td><td>DAO'nun alındığını onaylar (isteğe bağlı).</td></tr>
+    </table></div>
+    <p>Bir de Consistency Check (0x8A) ve bu dört mesajın secure sürümleri var (0x80–0x83).</p>
+  </div>
+  <div class="box box--trap">
+    <span class="box__label">Tuzaklar</span>
+    <ul>
+      <li>DIO ile DAO'nun yönünü karıştırmak. <strong>DIO aşağı</strong> (root → yapraklar) yayılır ve upward route'ları kurdurur. <strong>DAO yukarı</strong> (yapraklar → root) gider ve downward route'ları kurdurur. Akılda tutmanın yolu: DIO "ben buradayım, rank'ım bu", DAO "beni bu adreste bul".</li>
+      <li>Rank'ı hop count sanmak. Rank'ı objective function hesaplar; ETX tabanlı bir OF'de iki hop'luk iyi bir yol, tek hop'luk kötü bir yoldan daha küçük rank verebilir.</li>
+      <li>DIS'in cevabını karıştırmak: unicast DIS'e komşu unicast bir DIO ile cevap verir; multicast DIS ise komşuların Trickle timer'ını sıfırlar (7. bölüm).</li>
+    </ul>
+  </div>
+  <div class="quiz" id="q-rpl-2">
+    <p class="quiz__q">Yeni açılan bir node hiç DIO duymadı. Beklemek yerine ne gönderebilir?</p>
+    <button class="quiz__opt">DAO<span class="why">DAO, bir DODAG'a katıldıktan sonra kendi adresini yukarı bildirmek içindir. Henüz parent'ı yok.</span></button>
+    <button class="quiz__opt" data-correct>DIS<span class="why">Doğru. DIS komşulardan DIO ister; böylece node Trickle'ın uzun aralığını beklemeden DODAG'ı öğrenir.</span></button>
+    <button class="quiz__opt">Kendi DIO'sunu, rank 0 ile<span class="why">Root değilse kendi DIO'sunu ancak bir DODAG'a katılıp rank hesapladıktan sonra yayar. Rank 0 da root'a ait değil (ROOT_RANK = MinHopRankIncrease).</span></button>
+  </div>
+  <!-- Kaynak: RFC 6550 §1, §3.1–3.2 (DODAG, RPLInstanceID, DODAGID, version, rank, grounded/floating), §3.5.1 (DAGRank), §4.1–4.3 (MP2P, P2MP, P2P), §6 (ICMPv6 type 155, code 0x00–0x03, 0x80–0x83, 0x8A), §6.3.1 (DIO alanları), §6.7.6 (DODAG Configuration option), §17 (ROOT_RANK) · W1 xml slayt 53 (Contiki ağ bileşenleri) · W5 lecture: Orchestra'da RPL control (DIO, DIS, DAO) shared cell'lerde. RFC'ler repoda değil; hoca materyali dışı. -->
+</section>
+
+<!-- 5 -->
+<section class="lsec" id="of" data-min="7">
+  <h2>DODAG kurulumu, objective function ve hysteresis</h2>
+  <div class="quiz" id="q-of-1">
+    <p class="quiz__q">MRHOF'ta bir node'un mevcut parent'ı üzerinden path ETX'i 3.0. Bir komşu üzerinden 2.6 görünüyor. Önerilen ayarlarla (PARENT_SWITCH_THRESHOLD = 192, yani 1.5 ETX) ne olur?</p>
+    <button class="quiz__opt">Hemen yeni komşuya geçer; daha küçük cost her zaman kazanır<span class="why">Hysteresis olmasaydı evet. MRHOF ancak kazanç eşiği aşınca geçer.</span></button>
+    <button class="quiz__opt" data-correct>Mevcut parent'ta kalabilir; kazanç (0.4) eşiğin (1.5) altında<span class="why">Doğru. Bu MRHOF'un hysteresis bileşeni: ölçüm gürültüsüyle sürekli parent değiştirmeyi (route flapping) önler.</span></button>
+    <button class="quiz__opt">DODAG'dan ayrılır ve yeniden katılır<span class="why">Ayrılmak için bir neden yok: mevcut parent hâlâ geçerli ve iyi.</span></button>
+  </div>
+  <p>DODAG yukarıdan aşağı kurulur:</p>
+  <ol>
+    <li>Root, rank'ı ROOT_RANK olan DIO'lar yayar.</li>
+    <li>Bir node DIO'ları duyar; her gönderen için "onu parent seçersem rank'ım ne olur?" sorusunu objective function ile hesaplar.</li>
+    <li>Rank'ı kendisininkinden küçük olacak komşulardan bir parent set kurar ve en iyisini <strong>preferred parent</strong> yapar. Upward route = preferred parent.</li>
+    <li>Kendi rank'ını hesaplar ve kendi DIO'larını yaymaya başlar. Dalga böylece yapraklara iner. Acelesi olan node DIS gönderebilir.</li>
+  </ol>
+    <p>Merkezi bir planlayıcı yoktur. Root'u hiç duymayan uzak bir node'un bile tek ihtiyacı, root'a doğru ilerleme sunan bir komşudur. Yüzlerce küçük yerel karar birleşip DODAG'ı oluşturur.</p>
+  <p><strong>Parent set ile preferred parent farkı:</strong> set, kurallara uyan bütün adaylardır, yani yedeklerin. Preferred parent, şu an gerçekten kullandığın tek adaydır. Parent susarsa beklemeden setteki sıradakine geçersin.</p>
+  <p><strong>Objective Function</strong> bu seçimin politikasıdır. Aynı ağda iki farklı OF iki farklı topoloji kurar. RPL "en iyi yol"un anlamını kendisi sabitlemez; DIO içindeki <strong>OCP</strong> (Objective Code Point) hangi OF'nin kullanıldığını söyler.</p>
+  <div class="box box--rule">
+    <span class="box__label">Kural · iki objective function</span>
+    <p><strong>OF0</strong> (RFC 6552): node rank'ı = preferred parent'ın rank'ı + bir artış.</p>
+    <div class="w-collection-rpl-math">$$R(N) = R(P) + \text{rank\_increase}, \qquad \text{rank\_increase} = (R_f \cdot S_p + S_r) \cdot \text{MinHopRankIncrease}$$</div>
+    <p>$S_p$ (step_of_rank) link'in kalitesine göre seçilir: varsayılan 3, aralık 1–9. $R_f$ rank_factor (varsayılan 1), $S_r$ stretch (varsayılan 0). Bütün link'lere aynı step verilirse OF0 hop count gibi davranır. Hangi link'e hangi step'in verileceğini RFC uygulamaya bırakır.</p>
+    <p><strong>MRHOF</strong> (Minimum Rank with Hysteresis, RFC 6719): additive bir metric'le (önerilen ETX) path cost'u en aza indirir.</p>
+    <ul>
+      <li>Komşu üzerinden path cost = link metric'i + komşunun ilan ettiği cost (ETX'te ilan edilen rank). ETX rank'a <code>ETX × 128</code> olarak yazılır.</li>
+      <li>En küçük path cost'lu komşu preferred parent olur, <strong>ama</strong> yeni en iyi yol mevcut yoldan PARENT_SWITCH_THRESHOLD'dan daha az ucuzsa node mevcut parent'ta kalabilir. Bu hysteresis'tir.</li>
+      <li>ETX için önerilen değerler: MAX_LINK_METRIC = 512 (ETX 4'ten kötü link'i kullanma), MAX_PATH_COST = 32768 (ETX 256), PARENT_SWITCH_THRESHOLD = 192 (en az 1.5 daha az gönderim vaat etmeyen yola geçme), PARENT_SET_SIZE = 3.</li>
+    </ul>
+  </div>
+  <p>Hysteresis fikri yeni değil. Hoca W2 slayt 40'ta neighbor table için aynı şeyi önermişti: "Add neighbor if PRR &gt; 0.8; keep until PRR &lt; 0.5". Tek eşik, eşiğin etrafında dalgalanan ölçümde sürekli ekle-çıkar demektir; iki eşik bir kararlılık bandı yaratır. MRHOF bunu parent seçimine uygular.</p>
+  <div class="w-collection-rpl-box" id="w-dodag">
+    <p class="w-collection-rpl-guess"><b>Önce tahmin et:</b> Aşağıdaki ağda hop count tree'si ile ETX tree'si hangi node'larda farklı parent seçer? Sonra link 1–3'ün $d_f$'ini 0.90'dan 0.70'e indir: node 3 parent'ını değiştirir mi? Threshold 0 ile ve 1.5 ile ayrı ayrı tahmin et.</p>
+    <div class="w-collection-rpl-ctl">
+      <label>Link <select id="wd-link"></select></label>
+      <label>$d_f$ <input type="range" id="wd-df" min="0.05" max="1" step="0.01" /> <span id="wd-dfv" class="w-collection-rpl-mono"></span></label>
+      <label>$d_r$ <input type="range" id="wd-dr" min="0.05" max="1" step="0.01" /> <span id="wd-drv" class="w-collection-rpl-mono"></span></label>
+    </div>
+    <div class="w-collection-rpl-ctl">
+      <label>PARENT_SWITCH_THRESHOLD <select id="wd-thr"><option value="0">0 (hysteresis yok)</option><option value="0.5">0.5 ETX (64)</option><option value="1">1.0 ETX (128)</option><option value="1.5" selected>1.5 ETX (192, önerilen)</option></select></label>
+      <button class="btn btn--sm" id="wd-reset">Varsayılana dön</button>
+      <button class="btn btn--sm btn--accent" id="wd-noise">Gürültü: 30 tur</button>
+    </div>
+    <div class="w-collection-rpl-two">
+      <div><div class="w-collection-rpl-cap">Hop count tree (eşitlikte küçük ID)</div><svg class="w-collection-rpl-svg" id="wd-svg-hop" viewBox="0 0 340 300" aria-label="Hop count ile kurulmuş tree"></svg></div>
+      <div><div class="w-collection-rpl-cap">MRHOF (ETX) DODAG</div><svg class="w-collection-rpl-svg" id="wd-svg-etx" viewBox="0 0 340 300" aria-label="MRHOF ve ETX ile kurulmuş DODAG"></svg></div>
+    </div>
+    <p class="w-collection-rpl-legend"><span>Kalın mavi: preferred parent</span><span>Kesikli: ETX &gt; 4, MAX_LINK_METRIC dışında</span><span>Link etiketi: ETX</span></p>
+    <div class="table-wrap" id="wd-tbl"></div>
+    <div class="w-collection-rpl-out" id="wd-out"></div>
+    <div class="w-collection-rpl-log" id="wd-log" aria-live="polite"></div>
+    <p class="src">Model: link ETX'i iki yönde aynı alınır ($1/(d_f d_r)$). MRHOF state'i (mevcut parent'lar) slider değişikliklerinde korunur; bir node, alt ağacındaki bir node'u parent seçemez (RPL bunu rank kuralıyla sağlar). Rank burada $128 \cdot (1 + \text{path ETX})$ olarak gösteriliyor: MinHopRankIncrease = 128 seçildi (RFC 6550 varsayılanı 256).</p>
+  </div>
+  <div class="box box--trap">
+    <span class="box__label">Tuzaklar</span>
+    <ul>
+      <li>Hysteresis'i "daha iyi yolu asla seçmemek" sanmak. Kazanç eşiği geçince node geçer; mevcut parent geçersizleşirse (link MAX_LINK_METRIC'i aşar ya da parent kopar) hemen geçer.</li>
+      <li>MRHOF'u bir metric sanmak. MRHOF bir objective function'dır; metric ETX, hop count ya da latency olabilir.</li>
+      <li>OF0'ın "hop count" olduğunu ezberlemek. OF0 her link'e bir step verir; step link kalitesine göre değişirse OF0 da kaliteyi hesaba katar. Sabit step'te hop count'a indirgenir.</li>
+    </ul>
+  </div>
+  <div class="quiz" id="q-of-2">
+    <p class="quiz__q">Widget'taki gürültü denemesinde hysteresis'li MRHOF daha az parent değişikliği yaptı ama ortalama path ETX'i biraz daha yüksek çıktı. Bu ne demek?</p>
+    <button class="quiz__opt">Hysteresis bir hatadır, kaldırılmalı<span class="why">Her parent değişikliğinin de bir maliyeti var: yeni DIO'lar, Trickle reset, aşağı yönde DAO'lar, TSCH'de schedule güncellemesi (W5, Orchestra). Az bir ETX kaybı bunun karşılığıdır.</span></button>
+    <button class="quiz__opt" data-correct>Kararlılık için biraz optimalliktan vazgeçildi: bir takas<span class="why">Doğru. Threshold bu takasın ayarıdır. RFC'nin önerdiği 1.5 ETX, deneyimden gelen bir denge noktası.</span></button>
+    <button class="quiz__opt">Simülasyon yanlıştır; hysteresis cost'u değiştirmez<span class="why">Hysteresis bir node'u bazen en iyi olmayan parent'ta tutar; o anki path ETX'i daha yüksek olabilir. Simülasyon tam bunu gösteriyor.</span></button>
+  </div>
+  <!-- Kaynak: RFC 6550 §3.2.1 (OF, OCP), §8.2 (upward route discovery, parent set, preferred parent) · RFC 6552 §4.1 (R(N) = R(P) + rank_increase; DEFAULT_STEP_OF_RANK 3, MINIMUM 1, MAXIMUM 9, DEFAULT_RANK_FACTOR 1, DEFAULT_RANK_STRETCH 0) · RFC 6719 §3.1–3.5 (path cost, parent selection, hysteresis, Rank = ETX·128), §5 (MAX_LINK_METRIC 512, MAX_PATH_COST 32768, PARENT_SWITCH_THRESHOLD 192, PARENT_SET_SIZE 3) · W2 slayt 40 (hysteresis 0.8/0.5, hoca) · W5 Orchestra slaytları (parent change → cell update). Widget ağı özgün; varsayılan tree'ler python ile doğrulandı (verify/v3.py). -->
+    <div class="table-wrap"><table>
+    <tr><th></th><th>OF0</th><th>MRHOF</th></tr>
+    <tr><td>Neye göre seçer</td><td>Ortaya çıkan Rank</td><td>Toplanan metric'in path cost'u</td></tr>
+    <tr><td>Metric</td><td>Link özelliğini step olarak kullanabilir</td><td>Çoğunlukla ETX</td></tr>
+    <tr><td>Hysteresis</td><td>MRHOF'taki gibi değil</td><td>Var</td></tr>
+    <tr><td>Tek cümle</td><td>"Bana en iyi yasal Rank'ı veren"</td><td>"En ucuz yol, ama küçük fark için yerimden kalkmam"</td></tr>
+  </table></div>
+  <h3>Hocanın MRHOF alıştırması (slayt 37), eşik 0.5</h3>
+  <p>$cost(P)$ = P'nin ilan ettiği path cost + benim P'ye link ETX'im. Geçmek için: $cost(\text{şimdiki}) - cost(\text{en iyi}) >$ eşik.</p>
+  <div class="table-wrap"><table>
+    <tr><th>Durum</th><th>A</th><th>B</th><th>C</th><th>Karar</th></tr>
+    <tr><td>Node katılıyor</td><td>2.0 + 1.3 = <strong>3.3</strong></td><td>1.2 + 2.5 = 3.7</td><td>2.6 + 1.0 = 3.6</td><td>A'yı seç</td></tr>
+    <tr><td>B'ye link 1.9'a iner</td><td>3.3</td><td>1.2 + 1.9 = <strong>3.1</strong></td><td>3.6</td><td>A'da kal: kazanç 0.2</td></tr>
+    <tr><td>A'nın kendi yolu 2.9'a çıkar</td><td>2.9 + 1.3 = 4.2</td><td><strong>3.1</strong></td><td>3.6</td><td>B'ye geç: kazanç 1.1</td></tr>
+  </table></div>
+  <p>İlk satırda en iyi link C'nin (1.0), en iyi ilan B'nin (1.2). Ama ikisi de kazanmadı: önemli olan toplam. Son satırdan sonra node kendi komşularına yeni path cost'unu, 3.1'i ilan eder ve değişiklik ağaçta aşağı doğru yayılır.</p>
+  <div class="box box--example">
+    <span class="box__label">Örnek · MRHOF kararı, eşik 0.5 (final rehberi B59)</span>
+    <ol>
+      <li>Şimdiki parent A: ilan ettiği 2.4 + link 1.2 = 3.6. Aday B: 1.8 + 1.4 = 3.2. Kazanç 0.4 ≤ 0.5: <strong>kal</strong>.</li>
+      <li>B'nin link'i 1.0'a iner: 1.8 + 1.0 = 2.8. Kazanç 0.8 > 0.5: <strong>geç</strong>.</li>
+      <li>RFC 6719'un önerdiği 1.5 eşiğiyle ikinci durumda da kalırdın.</li>
+    </ol>
+  </div>
+  <p><strong>İki hedef, iki RPL Instance:</strong> alarm düşük gecikme, telemetri düşük enerji istiyorsa her biri kendi OF ve metric'iyle ayrı bir Instance'ta çalışır; paketler Instance'larıyla etiketlenir.</p>
+</section>
+
+<!-- 6 -->
+<section class="lsec" id="rank-loops" data-min="6">
+  <h2>Rank kuralı, loop ve repair</h2>
+  <div class="quiz" id="q-rank-1">
+    <p class="quiz__q">Node 3'ün rank'ı 420, child'ı node 4'ün rank'ı 569. Node 3'ün parent'ı koptu ve tek komşusu node 4. Node 4'ü parent seçerse ne olur?</p>
+    <button class="quiz__opt">Sorun yok; node 4 zaten komşu<span class="why">Node 4'ün yolu node 3'ten geçiyor. Node 3, node 4'e verirse packet ikisinin arasında döner.</span></button>
+    <button class="quiz__opt" data-correct>Loop oluşur; RPL'in rank kuralı buna izin vermez<span class="why">Doğru. Bir node, rank'ı kendisininkinden küçük olmayan bir komşuyu parent seçemez (rank'ını o komşunun üstüne çıkarmadıkça), ve kendi child'ını seçmek kesin loop'tur.</span></button>
+    <button class="quiz__opt">Node 4'ün rank'ı düşer ve her şey düzelir<span class="why">Node 4'ün rank'ı node 3'e bağlı; node 3 artık node 4'e bağlanırsa ikisi birbirinin rank'ını sonsuza kadar artırır (count-to-infinity).</span></button>
+  </div>
+    <h3>Rank loop'u neden engeller?</h3>
+  <p>Root 256, A 512, B 768 olsun. Paket B → A → root giderken Rank her adımda <em>düşer</em>. Bir loop'ta paket başladığı node'a geri döner, yani Rank da başladığı sayıya geri dönmek zorundadır. Hep düşen bir sayı başladığı yere dönemez, o hâlde kurala uyan bir loop olamaz.</p>
+  <p>A'nın root ile link'i kopsun. A çevresine bakar ve B'yi görür: "B'nin root'a yolu var." Ama B'nin yolu zaten A'dan geçiyordu. A, B'yi seçse paketler A ile B arasında dönerdi. Rank bunu yakalar: B'nin Rank'ı 768, A'nınkinden (512) büyük, yani aday olamaz. A başka aday bulamıyorsa kopar (detach) ve DIS ile yeni bir yol arar.</p>
+  <p>Kural: senin Rank'ın 768 ise 512 ilan eden parent olabilir; 768 ve 1024 ilan edenler olamaz.</p>
+  <div class="box box--rule">
+    <span class="box__label">Kural · bir DODAG Version içinde rank hareketi (RFC 6550 §8.2.2.4)</span>
+    <ol>
+      <li>Node, parent set'indeki herhangi bir node'un rank'ına eşit ya da ondan küçük bir rank <strong>ilan edemez</strong>. Yani rank root'tan uzaklaştıkça kesin olarak artar. Loop'ları önleyen kural budur.</li>
+      <li>Node rank'ını <strong>düşürebilir</strong> (root'a yaklaşmak, "moving up"); bu loop riski taşımaz.</li>
+      <li>Node rank'ını <strong>artırmak</strong> ("moving down") isterse sınır var: bu version'da ilan ettiği en düşük rank $L$ ise, en fazla $L + \text{DAGMaxRankIncrease}$ ilan edebilir. Daha fazlası gerekiyorsa rank'ını INFINITE_RANK (0xFFFF) ilan etmelidir. İstisna: DAGMaxRankIncrease $= 0$ ise bu mekanizma kapalıdır ("this mechanism is disabled", RFC 6550 §6.7.6); bu sınır rank artışını engellemez.</li><!-- Kaynak: RFC 6550 §6.7.6 (MaxRankIncrease: "If DAGMaxRankIncrease is 0, then this mechanism is disabled"), §8.2.2.4 kural 3. Contiki RPL acceptable_rank() de max_rankinc == 0 iken sınırı uygulamaz. -->
+    </ol>
+    <ul>
+      <li><strong>Poisoning:</strong> INFINITE_RANK ilan etmek. Child'lar onu parent set'ten çıkarır.</li>
+      <li><strong>Detaching:</strong> parent bulamayan node kendi <em>floating DODAG</em>'ının root'u olur ve bunu DIO ile duyurur.</li>
+      <li><strong>Local repair:</strong> aynı version içinde, bu kurallara uyarak başka parent bulmak.</li>
+      <li><strong>Global repair:</strong> root DODAGVersionNumber'ı artırır. Yeni version'da node'lar eski rank'larıyla sınırlı değildir; DODAG baştan, temiz kurulur. DSDV'deki sequence number fikrinin akrabası: yeni version, eski bilgiyi geçersiz kılar.</li>
+    </ul>
+  </div>
+  <div class="box box--rule">
+    <span class="box__label">Kural · data-path validation (loop tespiti)</span>
+    <p>Kurallar loop'u önlemeye çalışır, ama kaybolan DIO'larla geçici loop'lar yine olabilir. RPL bunu data packet'iyle yakalar: packet'in taşıdığı RPL Packet Information'da yön biti (<strong>O</strong>, down), <strong>R</strong> (Rank-Error), <strong>F</strong> (Forwarding-Error) ve <strong>SenderRank</strong> vardır. Yukarı giden bir packet, rank'ı alıcınınkinden küçük bir node'dan geliyorsa ilerleme yok demektir: tutarsızlık. İlk tespitte R biti set edilir ve packet devam eder; aynı packet'te ikinci tespitte packet atılır ve Trickle timer sıfırlanır (local repair başlar).</p>
+  </div>
+  <div class="w-collection-rpl-box" id="w-rank">
+    <p class="w-collection-rpl-guess"><b>Önce tahmin et:</b> Varsayılan ETX DODAG'ında node 5, node 3'ü parent seçmek istese rank'ı ne olur, DAGMaxRankIncrease = 256 ile izin var mı? Node 7 için node 6? Node 1 için node 3?</p>
+    <div class="w-collection-rpl-ctl">
+      <label>Node <select id="wr-n"></select></label>
+      <label>Önerilen parent <select id="wr-q"></select></label>
+      <label>DAGMaxRankIncrease <input type="text" id="wr-max" value="256" inputmode="numeric" /></label>
+      <button class="btn btn--sm btn--accent" id="wr-go">Kontrol et</button>
+    </div>
+    <div class="w-collection-rpl-err" id="wr-err"></div>
+    <div class="w-collection-rpl-out" id="wr-out"></div>
+    <div class="table-wrap" id="wr-tbl"></div>
+    <p class="src">DODAG, bir önceki widget'ın varsayılan ağından MRHOF ile kurulur. Rank $= 128 \cdot (1 + \text{path ETX})$, yuvarlanmış; $L$ = node'un şimdiki rank'ı (kararlı durumda ilan ettiği en düşük rank). Sadeleştirme: yeni parent set'te yalnızca önerilen parent kalıyor.</p>
+  </div>
+  <div class="box box--trap">
+    <span class="box__label">Tuzaklar</span>
+    <ul>
+      <li>Rank kuralını "her zaman rank'ı en küçük komşuyu seç" diye okumak. Kural kimin parent <em>olamayacağını</em> söyler; kimin seçileceğini objective function söyler.</li>
+      <li>Global ve local repair'ı karıştırmak. Version numarasını yalnızca <strong>root</strong> artırır (global). Bir node'un kendi başına yaptığı onarım local'dir ve aynı version'da kalır.</li>
+      <li>Poisoning'i "node kapanıyor" sanmak. Node data göndermeye devam edebilir; sadece kimsenin onu parent olarak kullanmamasını ilan eder.</li>
+    </ul>
+  </div>
+  <div class="quiz" id="q-rank-2">
+    <p class="quiz__q">Ağın büyük kısmında rank'lar karıştı ve local repair'lar yetişmiyor. Kim, ne yapmalı?</p>
+    <button class="quiz__opt">Her node kendi DODAGVersionNumber'ını artırmalı<span class="why">Version numarası root'a aittir. Her node kendi version'ını açsa tek bir DODAG kalmaz.</span></button>
+    <button class="quiz__opt" data-correct>Root DODAGVersionNumber'ı artırarak global repair başlatmalı<span class="why">Doğru. Yeni version'da node'lar eski rank sınırlarından bağımsız olarak yeniden yerleşir. Yeni version bir Trickle tutarsızlığıdır, bu yüzden DIO'lar hızla yayılır.</span></button>
+    <button class="quiz__opt">Bütün node'lar INFINITE_RANK ilan etmeli<span class="why">Bu herkesi DODAG'dan kopartır ve root'un yeniden başlatması gerekir. Global repair aynı sonucu kontrollü biçimde verir.</span></button>
+  </div>
+  <!-- Kaynak: RFC 6550 §3.2.2 (global vs local repair), §3.4 / §11.2 (loop avoidance, data-path validation; RPL Packet Information O/R/F/SenderRank), §11.2.2.2 (ilk tespit R bit, ikinci tespit drop + Trickle reset), §8.2.2.4 (rank kuralları 1–5), §8.2.2.5 (poisoning), §8.2.2.6 (detaching, floating DODAG), §17 (INFINITE_RANK 0xFFFF) · D&P §7.5.1 (DSDV sequence number fikri) · widget örnekleri python ile doğrulandı (5→3: 725 > 437+256; 7→6: 638 ≤ 595+256). -->
+  <div class="quiz" id="q-rank-dagrank">
+    <p class="quiz__q">MinHopRankIncrease 256 (varsayılan). Rank'ın 700. Komşuların Rank'ları 600 ve 450. DAGRank açısından hangisi root'a doğru ilerleme sağlar?</p>
+    <button class="quiz__opt">İkisi de, ikisi de 700'den küçük<span class="why">Karşılaştırma tam sayı kısmıyla yapılır: $\lfloor 600/256 \rfloor = 2$, seninki de 2.</span></button>
+    <button class="quiz__opt" data-correct>Yalnızca 450<span class="why">$\lfloor 700/256 \rfloor = 2$, $\lfloor 600/256 \rfloor = 2$, $\lfloor 450/256 \rfloor = 1$. Final rehberi B65.</span></button>
+    <button class="quiz__opt">Hiçbiri, fark 256'dan küçük olmamalı<span class="why">450 ile aradaki fark 250, ama DAGRank'lar 1 ve 2: ilerleme var.</span></button>
+  </div>
+</section>
+
+<!-- 7 -->
+<section class="lsec" id="trickle" data-min="7">
+  <h2>Trickle timer: sakin ağda sus, değişince konuş</h2>
+  <div class="quiz" id="q-tr-1">
+    <p class="quiz__q">Trickle'da bir node, $c &lt; k$ olduğunda gönderir. Tek bir broadcast alanında 8 node var ve $k = 1$. Her şey tutarlıyken bir interval'de kaç DIO gönderilir (interval'ler senkronsa)?</p>
+    <button class="quiz__opt">8: her node bir tane<span class="why">Bu periyodik yayın olurdu. Trickle'ın amacı tam bunu bastırmak (suppression).</span></button>
+    <button class="quiz__opt" data-correct>1: ilk gönderen diğerlerinin $c$'sini 1 yapar, onlar susar<span class="why">Doğru. $t$'si en erken gelen node gönderir; diğerleri o tutarlı mesajı duyunca $c = 1 \geq k$ olur ve kendi $t$'lerinde susar.</span></button>
+    <button class="quiz__opt">0: her şey tutarlıysa kimse göndermez<span class="why">Tamamen susmak, yeni bir node'un ya da bir değişikliğin fark edilmemesi demek. Trickle her interval'de en az $k$ mesaja izin verir.</span></button>
+  </div>
+  <p>DIO'lar ne sıklıkta gönderilmeli? Sık gönderirsen ağ değişikliğe hızlı uyar ama sürekli enerji yakarsın. Seyrek gönderirsen ucuz olur ama kopan bir parent geç fark edilir. Trickle (RFC 6206) ikisini birden ister: ağ sakinken mesajlar üstel olarak seyrekleşir, bir tutarsızlık görülünce hemen sıklaşır. Fikir ilk olarak sensor ağlarında kod yayımı için ortaya çıktı (D&amp;P s.296: Levis et al. 2004; Maté ve Deluge aynı yaklaşımı kullanır). RPL, DIO'ları bununla zamanlar.</p>
+    <p><strong>Bir partide dedikodu gibi düşün.</strong> Herkes aynı haberi biliyorsa ve yanındaki az önce söylediyse sen susarsın. Yeni bir haber çıkınca herkes yeniden konuşur, sonra ortalık yine sakinleşir. Trickle'ın iki fren mekanizması var: <strong>suppression</strong> (komşum söyledi, ben susayım) yoğun ağı, <strong>interval'in büyümesi</strong> (uzun süredir değişen yok) sakin ağı susturur.</p>
+  <div class="box box--rule">
+    <span class="box__label">Kural · Trickle'ın altı kuralı (RFC 6206 §4.2)</span>
+    <p>Parametreler: $I_{\min}$, $I_{\max}$ ($I_{\min}$'in kaç kez ikiye katlanacağı: "doublings") ve redundancy constant $k$. Değişkenler: interval $I$, zaman $t$, sayaç $c$.</p>
+    <ol>
+      <li>Başlarken $I$, $[I_{\min}, I_{\max}]$ aralığında bir değer alır.</li>
+      <li>Her interval başında $c = 0$ ve $t$, $[I/2, I)$ aralığından rastgele seçilir.</li>
+      <li>Tutarlı (consistent) bir mesaj duyunca $c$ bir artar.</li>
+      <li>$t$ anında node <strong>yalnızca $c &lt; k$ ise</strong> gönderir (suppression).</li>
+      <li>Interval bitince $I$ ikiye katlanır, ama $I_{\max}$'ı geçmez.</li>
+      <li>Tutarsız (inconsistent) bir mesaj duyulursa ve $I &gt; I_{\min}$ ise timer sıfırlanır: $I = I_{\min}$, yeni interval (kural 2). $I$ zaten $I_{\min}$ ise hiçbir şey yapılmaz.</li>
+    </ol>
+  </div>
+  <div class="box box--rule">
+    <span class="box__label">Kural · RPL'de "tutarlı" ve "tutarsız"</span>
+    <ul>
+      <li><strong>Tutarlı:</strong> daha küçük DAGRank'lı bir göndericiden gelen ve alıcının parent set'ini, preferred parent'ını ya da rank'ını değiştirmeyen bir DIO.</li>
+      <li><strong>Tutarsız (timer reset):</strong> data-path validation'da bir tutarsızlık; multicast DIS; yeni bir DODAG Version'a katılmak (örneğin root version'ı artırdığında). Unicast DIS timer'ı sıfırlamaz; ona tek bir unicast DIO ile cevap verilir.</li>
+      <li>RPL'de parametreler DIO'dan öğrenilir: $I_{\min} = 2^{\text{DIOIntervalMin}}$ ms, $I_{\max}$ = $I_{\min}$'in DIOIntervalDoublings kez ikiye katlanmışı, $k$ = DIORedundancyConstant. Varsayılanlar: DIOIntervalMin = 3 ($I_{\min} = 8$ ms), doublings = 20 ($I_{\max} = 8 \text{ ms} \cdot 2^{20} \approx 8389$ s $\approx 2.3$ saat), $k = 10$. RPL'de $k = 0$, "sonsuz" demektir: Trickle hiç bastırmaz.</li>
+    </ul>
+  </div>
+    <div class="box box--example">
+    <span class="box__label">Örnek · hocanın Trickle izi (slayt 51): $I_{min} = 1$ s, en uzun interval 8 s, $k = 1$</span>
+    <div class="table-wrap"><table>
+      <tr><th>$I$</th><th>$t$</th><th>$t$'den önce duyulan ($c$)</th><th>$c &lt; k$?</th><th>Ne yapar</th><th>Sonraki $I$</th></tr>
+      <tr><td>1 s</td><td>0.6 s</td><td>1</td><td>hayır</td><td>susar</td><td>2 s</td></tr>
+      <tr><td>2 s</td><td>1.5 s</td><td>0</td><td>evet</td><td>DIO gönderir</td><td>4 s</td></tr>
+      <tr><td>4 s</td><td>2.4 s</td><td>2</td><td>hayır</td><td>susar</td><td>8 s</td></tr>
+      <tr><td>8 s</td><td>5.0 s</td><td>0</td><td>evet</td><td>DIO gönderir</td><td>8 s (sınır)</td></tr>
+      <tr><td>8 s</td><td>–</td><td colspan="2">yeni Version taşıyan DIO: tutarsız</td><td>sıfırlanır</td><td>1 s</td></tr>
+    </table></div>
+    <p>İki şeye dikkat et. Node sussa da göndersin de interval ikiye katlanır. Sayaç $c$ ise her interval'de sıfırdan başlar.</p>
+  </div>
+  <div class="box box--example">
+    <span class="box__label">Örnek · bir saatte kaç DIO</span>
+    <p>8 node, tek broadcast alanı, $I_{\min} = 1$ s, 6 doubling ($I_{\max} = 64$ s), $k = 1$, interval'ler senkron. Interval'ler: 1, 2, 4, 8, 16, 32 s (toplam 63 s), sonra hep 64 s. Bir saat (3600 s) içinde ilk 6 interval ve 55 tam 64 s'lik interval biter (son biten 3583 s'de). Sonraki interval'in $t$'si en erken $3583 + 32 = 3615$ s'ye düşer, yani saatin dışında kalır. Her interval'de tam bir DIO çıkar: <strong>61 DIO</strong>. Her node'un saniyede bir DIO yaydığı saf periyodik yayında $8 \times 3600 = 28\,800$ DIO olurdu. Root version'ı artırsa bütün node'lar $I_{\min}$'e döner ve ilk saniyelerde yine hızlı konuşur.</p>
+  </div>
+  <div class="w-collection-rpl-box" id="w-trickle">
+    <p class="w-collection-rpl-guess"><b>Önce tahmin et:</b> $k$'yı 1'den 2'ye çıkarırsan toplam DIO sayısı kabaca ne olur? "Başlangıçlar kaydırılmış" seçeneğini açınca interval başına mesaj sayısı $k$'nın üstüne çıkar mı?</p>
+    <div class="w-collection-rpl-ctl">
+      <label>Node <input type="number" id="wt-n" value="8" min="2" max="12" step="1" /></label>
+      <label>$I_{\min}$ (s) <input type="number" id="wt-imin" value="1" min="0.1" max="10" step="0.1" /></label>
+      <label>Doublings <input type="number" id="wt-dbl" value="4" min="0" max="8" step="1" /></label>
+      <label>$k$ <input type="number" id="wt-k" value="1" min="1" max="10" step="1" /></label>
+      <label>Süre (s) <input type="number" id="wt-T" value="120" min="10" max="600" step="10" /></label>
+    </div>
+    <div class="w-collection-rpl-ctl">
+      <label><input type="checkbox" id="wt-inc" checked /> Tutarsızlık anı (s) <input type="number" id="wt-tinc" value="70" min="0" max="600" step="1" /></label>
+      <label><input type="checkbox" id="wt-desync" /> Başlangıçlar kaydırılmış</label>
+      <label>Seed <input type="number" id="wt-seed" value="7" min="1" max="9999" step="1" /></label>
+      <button class="btn btn--sm btn--accent" id="wt-go">Simüle et</button>
+    </div>
+    <div class="w-collection-rpl-err" id="wt-err"></div>
+    <div class="w-collection-rpl-out" id="wt-out"></div>
+    <div id="wt-step"></div>
+    <p class="w-collection-rpl-legend"><span>● gönderdi</span><span>○ bastırıldı ($c \geq k$)</span><span>| interval sınırı</span><span>kırmızı çizgi: tutarsızlık</span></p>
+    <p class="src">Model: bütün node'lar birbirini duyar ve kayıp yok. Tutarsızlık anında her node bunu duymuş sayılır (örneğin root version'ı artırdı). Karşılaştırma: her node'un $I_{\min}$'de bir yaydığı periyodik yayın.</p>
+  </div>
+  <div class="box box--trap">
+    <span class="box__label">Tuzaklar</span>
+    <ul>
+      <li>$t$'nin $[0, I)$'den seçildiğini sanmak. RFC $[I/2, I)$ der. İlk yarı "listen-only"dir: interval'leri senkron olmayan node'larda, interval'i yeni başlamış bir node'un hemen gönderip başkalarını bastırmadan konuşmasını (short-listen sorunu) engeller.</li>
+      <li>RPL'in varsayılan $k = 10$'unu unutmak. Komşu sayısı 10'dan azsa suppression neredeyse hiç devreye girmez; seyreltmeyi interval'in büyümesi yapar.</li>
+      <li>Tutarsızlıkta node'un hemen gönderdiğini sanmak. Timer sıfırlanır, gönderim yeni ve kısa interval'in $t$ anında olur. Bu bilerek böyledir: herkesin aynı anda cevap vermesi bir broadcast storm yaratırdı.</li>
+      <li>Duty-cycled bir MAC'te broadcast pahalıdır (LPL'de uzun preamble ya da tekrarlı gönderim; TSCH'de shared cell). Trickle'ın tasarrufu bu yüzden enerjide büyük fark yapar.</li>
+    </ul>
+  </div>
+  <div class="box box--exam" data-exam="DP-ex7.1">
+    <span class="box__label">D&amp;P Exercise 7.1 · kitap alıştırması</span>
+    <p>"The previous chapter presented several MAC protocols, while this chapter introduced routing protocols. Can you think of examples how the choice of MAC protocol affects the design, performance, and efficiency of the routing protocol?"</p>
+    <details class="hint"><summary>İpucu 1</summary><div><p>Routing'in control mesajları (DIO, RREQ, flood) hangi tür gönderim? W4'teki LPL MAC'leri o tür gönderimi nasıl yapıyordu?</p></div></details>
+    <details class="hint"><summary>İpucu 2</summary><div><p>ETX'teki "transmission" sayısını MAC'in retry'ı mı yapıyor? TSCH'de bir parent değişince ne güncellenmeli (W5)?</p></div></details>
+    <details class="reveal"><summary>Çözümü göster</summary><div>
+      <ol>
+        <li><strong>Broadcast maliyeti:</strong> duty-cycled (LPL) MAC'lerde komşular farklı anlarda uyanır; bir broadcast ya uzun bir preamble ya da wake-up interval boyunca tekrarlı gönderim ister (W4). Flooding'e ve sık DIO'ya dayanan routing pahalılaşır; Trickle gibi seyreltme mekanizmaları bu yüzden önemli. K&amp;W'nin "wireless multicast advantage"ı da ancak komşular aynı anda dinliyorsa geçerlidir.</li>
+        <li><strong>Link metric'i:</strong> ETX'teki gönderimleri MAC'in ACK ve retransmission'ları yapar; MAC'in retry sayısı ve CCA davranışı ölçülen ETX'i değiştirir. Hidden terminal'ler ve collision'lar (W4) link'i gerçekte olduğundan kötü gösterebilir.</li>
+        <li><strong>Gecikme ve topoloji:</strong> scheduled MAC'lerde (TDMA, TSCH) bir hop'un gecikmesi schedule'a bağlıdır; routing ile schedule birlikte tasarlanmalı ("Scheduling is temporal routing support", W5). Parent değişince TSCH cell'leri de değişmeli (Orchestra parent'tan cell türetir). Sık parent değişimi bu yüzden pahalı: MRHOF hysteresis'inin bir gerekçesi.</li>
+        <li><strong>Asymmetry ve ACK:</strong> MAC ACK kullanmıyorsa $d_r$ ölçülemez; ACK'li bir MAC reverse yönü de test eder.</li>
+        <li><strong>Enerji dağılımı:</strong> sink'e yakın relay'lerin MAC'i daha çok uyanık kalmak zorundadır (çok child, çok RX cell); routing'in yük dengesi MAC'in enerji dağılımını belirler.</li>
+      </ol>
+    </div></details>
+    <p class="src"><a href="https://github.com/AkdenizOS/CSE-427-Wireless-Sensor-Networks/blob/main/resources/books/dargie-poellabauer-fundamentals-of-wireless-sensor-networks.pdf" target="_blank" rel="noopener">Orijinal kitap (D&amp;P, s. 197)</a></p>
+    <!-- Kaynak: D&P Exercise 7.1 (s.197) · cevap W4 (LPL broadcast), W5 (TSCH, Orchestra, "Scheduling is temporal routing support", çok child'lı parent'ın RX cell'leri), K&W §11.2.1 (wireless multicast advantage MAC'e bağlı) ve bu dersin ETX bölümünden derlendi. -->
+  </div>
+  <div class="quiz" id="q-tr-2">
+    <p class="quiz__q">Bir node'un Trickle interval'i şu an $I_{\max}$'ta. Komşusundan, kendisinin bulunduğundan daha yeni bir DODAG Version'lı bir DIO duyuyor ve o version'a katılıyor. Ne olur?</p>
+    <button class="quiz__opt">Hiçbir şey; tutarlı mesajlar sadece $c$'yi artırır<span class="why">Yeni bir DODAG Version'a katılmak RFC 6550'de açıkça bir tutarsızlık olarak sayılıyor.</span></button>
+    <button class="quiz__opt" data-correct>Timer sıfırlanır: $I = I_{\min}$; node kısa süre içinde yeni version'ı DIO ile yayar<span class="why">Doğru. Global repair'ın ağda hızla yayılmasını sağlayan mekanizma bu.</span></button>
+    <button class="quiz__opt">Node hemen, beklemeden bir DIO gönderir<span class="why">Trickle tek gönderim anı olarak $t$'yi kullanır; reset'ten sonra yeni interval'in $t$'sini bekler. Hemen cevap broadcast storm'a yol açardı.</span></button>
+  </div>
+  <!-- Kaynak: RFC 6206 §4.1 (Imin, Imax doublings, k; 100 ms · 2^16 örneği), §4.2 (altı kural, gecikmeli cevabın gerekçesi), §5 (listen-only period) · RFC 6550 §8.3 (consistent/inconsistent listesi, unicast DIS), §8.3.1 (Imin = 2^DIOIntervalMin ms, k = 0 sonsuz), §17 (DEFAULT_DIO_INTERVAL_MIN 3 → 8 ms, DOUBLINGS 20 → 2.3 h, REDUNDANCY 10) · D&P s.295–296 (Trickle, Maté, Deluge) · örnek: 1+2+4+8+16+32 = 63 s, (3600−63)/64 = 55.27 → 6 + 55 = 61 DIO (kısmi interval'in t'si ≥ 3615 s); 8·3600 = 28 800; widget simülasyonu da 61 veriyor (node ile doğrulandı). -->
+</section>
+
+<!-- 8 -->
+<section class="lsec" id="downward" data-min="7">
+  <h2>Downward route: DAO, storing ve non-storing</h2>
+  <div class="quiz" id="q-down-1">
+    <p class="quiz__q">Upward route'lar DIO ile kuruldu. Root, derindeki node 9'a bir komut göndermek istiyor. Neden DIO'lar yetmez?</p>
+    <button class="quiz__opt" data-correct>DIO'lar her node'a sadece "yukarısı nerede" bilgisini verir; kimse altında hangi adreslerin olduğunu bilmez<span class="why">Doğru. Aşağı yön için her hedefin kendini yukarı bildirmesi gerekir: DAO.</span></button>
+    <button class="quiz__opt">DIO'lar sadece root'tan gönderilir<span class="why">Her node kendi DIO'sunu yayar. Sorun yönde değil, içerikte: DIO bir adres listesi taşımaz.</span></button>
+    <button class="quiz__opt">Yeter; packet DIO'ların geldiği yolu izler<span class="why">DIO'lar broadcast'tir; bir node'un hangi child'ının altında 9 olduğunu söylemez.</span></button>
+  </div>
+  <p>RPL'in aşağı yönü, DIO'daki <strong>MOP</strong> (Mode of Operation) alanıyla bütün DODAG için root tarafından seçilir:</p>
+  <div class="table-wrap"><table>
+    <tr><th>MOP</th><th>Anlamı</th></tr>
+    <tr><td>0</td><td>Downward route yok; DAO gönderilmez. Sadece collection.</td></tr>
+    <tr><td>1</td><td>Non-storing mode</td></tr>
+    <tr><td>2</td><td>Storing mode, multicast desteği yok</td></tr>
+    <tr><td>3</td><td>Storing mode, multicast desteğiyle</td></tr>
+  </table></div>
+    <p><strong>Yukarı çıkmak neden kolay, inmek neden zor?</strong> Yukarı giderken her node tek bir şey bilir: preferred parent'ı. Aşağı inerken root "C hangi dalda?" sorusunun cevabını bilmek zorundadır ve bu cevap ağ değiştikçe eskir. DAO bu bilgiyi yukarı taşır. İki mod, bilginin <em>nerede saklanacağı</em> sorusuna verilen iki cevaptır.</p>
+  <div class="box box--example">
+    <span class="box__label">Örnek · R'nin çocukları A ve B; A'nın altında C ve D, B'nin altında E (slayt 52–54)</span>
+    <div class="table-wrap"><table>
+      <tr><th></th><th>Storing</th><th>Non-storing</th></tr>
+      <tr><td>R'de</td><td>C → A, D → A, E → B</td><td>Bütün harita: C'nin parent'ı A, D'ninki A, E'ninki B</td></tr>
+      <tr><td>A'da</td><td>C → C, D → D</td><td>Hiçbir şey</td></tr>
+      <tr><td>B'de</td><td>E → E</td><td>Hiçbir şey</td></tr>
+      <tr><td>C'ye giden paket</td><td>R tabloya bakar, A'ya verir; A tabloya bakar, C'ye verir</td><td>R pakete [A → C] yazar; A yazılanı izler</td></tr>
+    </table></div>
+    <p>Storing'de R, C'nin A'nın kaç hop altında olduğunu bilmez; "A'ya ver, o bilir" der. Her durakta yol sormak ile yola çıkmadan bütün tarifi kâğıda yazmak arasındaki fark gibi.</p>
+  </div>
+  <p>Downward state bir kez kurulup bırakılmaz: <strong>kur → yenile → geçersiz kıl → süresi dolsun</strong>. Yenileme düzenli DAO'dur. Geçersiz kılma <strong>No-Path DAO</strong>'dur: lifetime'ı 0 olan bir DAO, "artık bana buradan ulaşılmaz" der. O da kaybolursa son güvence lifetime'dır.</p>
+  <div class="box box--rule">
+    <span class="box__label">Kural · iki mod</span>
+    <ul>
+      <li><strong>Storing mode:</strong> DAO, link-local adreslerle bir hop yukarı, DAO parent'a gider. Her router "bu hedef şu child'ımın altında" diye bir satır saklar ve kendi DAO'sunu yukarı iletir. Downward packet her hop'ta tabloya bakılarak, IPv6 destination adresine göre iletilir. P2P packet ortak bir ataya kadar çıkar, oradan iner.</li>
+      <li><strong>Non-storing mode:</strong> node'lar route saklamaz. Her node DAO'sunu doğrudan root'a (global ya da unique-local adresle) gönderir ve içinde parent'ını bildirir. Root, bu "child → parent" kayıtlarından her hedefe yolu kendisi kurar ve packet'e bir <strong>source routing header</strong> (SRH, RFC 6554, IPv6 Routing Header type 3) ekler. P2P packet önce root'a çıkar, root onu (bir IPv6-in-IPv6 tünelinde) source route ile indirir.</li>
+      <li>Bir node, root'un ilan ettiği MOP'u destekleyemiyorsa ancak <em>leaf</em> olarak katılabilir.</li>
+      <li>Parent değişince eski parent'a bir <strong>No-Path DAO</strong> ile route silinir (storing).</li>
+    </ul>
+  </div>
+  <div class="box box--rule">
+    <span class="box__label">Kural · bedeller</span>
+    <div class="table-wrap"><table>
+      <tr><th></th><th>Storing</th><th>Non-storing</th></tr>
+      <tr><td>Bellek</td><td>Her router alt ağacının bütün hedeflerini saklar; root'a yakın node'larda tablo büyür (W1: "Where does this state live?").</td><td>Yalnızca root saklar (her node için bir parent kaydı). Node'lar sadece default route tutar.</td></tr>
+      <tr><td>Header</td><td>Ek header yok.</td><td>SRH, path uzadıkça büyür: $8 + (n-1)(16 - \text{CmprI}) + (16 - \text{CmprE})$ byte, 8'in katına tamamlanır ($n$ = SRH'deki adres sayısı).</td></tr>
+      <tr><td>P2P yolu</td><td>Ortak ataya kadar; çoğu zaman kısa.</td><td>Hep root üzerinden; root bir darboğaz ve single point of failure.</td></tr>
+      <tr><td>Parent değişimi</td><td>Ara node'ların tabloları güncellenmeli (DAO, No-Path DAO).</td><td>Sadece yeni parent'ı root'a bildiren tek bir DAO.</td></tr>
+    </table></div>
+  </div>
+  <div class="w-collection-rpl-box" id="w-down">
+    <p class="w-collection-rpl-guess"><b>Önce tahmin et:</b> Node 4'ten node 8'e bir packet: storing mode'da kaç hop, non-storing mode'da kaç hop? Root'tan node 9'a (derinlik 5) non-storing'de, adresler sıkıştırılmadan SRH kaç byte?</p>
+    <div class="w-collection-rpl-ctl">
+      <label>Mod <select id="wn-mode"><option value="s">Storing</option><option value="n">Non-storing</option></select></label>
+      <label>Kaynak <select id="wn-src"></select></label>
+      <label>Hedef <select id="wn-dst"></select></label>
+      <label>Adres sıkıştırma <select id="wn-cmp"><option value="0">yok (16 B/adres)</option><option value="8">ortak /64 prefix (8 B)</option><option value="14">16-bit kısa (2 B)</option></select></label>
+      <button class="btn btn--sm btn--accent" id="wn-go">Yolu göster</button>
+    </div>
+    <div class="w-collection-rpl-err" id="wn-err"></div>
+    <div class="w-collection-rpl-out" id="wn-out"></div>
+    <div id="wn-step"></div>
+    <div class="table-wrap" id="wn-tbl"></div>
+    <p class="src">SRH boyu RFC 6554 §3'e göre: 8 byte'lık sabit kısım + adresler + 8'in katına padding. İlk hop'un adresi IPv6 destination alanında taşınır, bu yüzden $h$ hop'luk bir inişte SRH'de $n = h - 1$ adres bulunur. Kaynak root değilse root'un eklediği 40 byte'lık dış IPv6 header'ı ayrıca gösterilir.</p>
+  </div>
+  <div class="box box--trap">
+    <span class="box__label">Tuzaklar</span>
+    <ul>
+      <li>Storing mode'da sadece root'un tablo tuttuğunu sanmak. Tersine: storing'de bütün router'lar tutar, non-storing'de yalnızca root.</li>
+      <li>Non-storing mode'da DAO'nun parent'a gittiğini sanmak. DAO doğrudan root'a gider (uçtan uca), içinde parent bilgisi vardır.</li>
+      <li>Non-storing'i "bedava" sanmak. Node'ların RAM'i kurtulur, ama header byte'ları ve root çevresindeki trafik artar. 127 byte'lık bir 802.15.4 frame'inde birkaç onluk byte'lık bir SRH fragmentation'a yol açabilir (naming-6lowpan dersi).</li>
+      <li>Upward trafiğin mod'dan etkilendiğini sanmak. İki modda da upward route aynıdır: preferred parent.</li>
+    </ul>
+  </div>
+  <div class="quiz" id="q-down-2">
+    <p class="quiz__q">RAM'i çok küçük (birkaç KB) mote'lardan oluşan, root'u güçlü bir border router olan bir ağ için hangi MOP daha uygun? Root'un mote'lara komut gönderebilmesi de gerekiyor.</p>
+    <button class="quiz__opt" data-correct>Non-storing (MOP 1): route state'i güçlü root'ta tutulur<span class="why">Doğru. Mote'lar sadece default route tutar. Bedel: SRH header'ı ve her downward/P2P packet'in root'tan geçmesi.</span></button>
+    <button class="quiz__opt">Storing (MOP 2): her mote kendi alt ağacını bilir<span class="why">Root'a yakın mote'lar yüzlerce satır saklamak zorunda kalabilir; küçük RAM'de bu en riskli seçenek.</span></button>
+    <button class="quiz__opt">MOP 0: downward route gerekmez<span class="why">Ancak ağa hiç komut ya da sorgu gönderilmeyecekse. Burada root komut gönderecek, yani downward route gerekiyor.</span></button>
+  </div>
+  <!-- Kaynak: RFC 6550 §4.2 (P2MP), §4.3 (P2P ortak ata), §6.3.1 (MOP tablosu, Şekil 15), §6.4.3 (No-Path DAO), §9.1–9.2 (DAO parent, link-local vs global adres, storing'de bütün non-root non-leaf node'lar saklar, non-storing'de root), §9.7 (non-storing: DAO root'a, transit info'da parent), §9.8 (storing) · RFC 6554 §2–3 (SRH format, CmprI/CmprE/Pad, type 3, IPv6-in-IPv6) · W1 xml slayt 14 ("Where does this state live?") · W5 (RPL control shared cell) · widget sayıları node + python ile doğrulandı. -->
+</section>
+
+<!-- 9 -->
+<section class="lsec" id="churn" data-min="6">
+  <h2>Ağ kurulduktan sonra: churn, darboğaz ve repair burst</h2>
+  <p>Loglarda birkaç saniyede bir DAO ve sürekli DIO reset'i görüyorsun. İki aday parent'ın ETX'i 2.10 ve 2.04. Hiçbir node bozuk değil. Ne oluyor?</p>
+  <div class="box box--rule">
+    <span class="box__label">Kural · üç hastalık</span>
+    <ul>
+      <li><strong>Parent churn:</strong> neredeyse eşit adaylar arasında sürekli gidip gelmek. Çare: daha büyük switch threshold, daha yumuşak ETX ortalaması, geçiş sıklığına sınır.</li>
+      <li><strong>Root yakınında darboğaz (energy hole):</strong> root komşuları bütün alt ağacı taşır; pilleri ve kuyrukları ilk onlarda biter. Çare: şebekeden beslemek, daha çok root, aggregation, daha çok MAC kapasitesi.</li>
+      <li><strong>Repair burst:</strong> root Version'ı artırınca (global repair) her yerde Trickle sıfırlanır. DIO'lar çarpışır, DAO'lar root'a akın eder, kuyruklar taşar. Bu yüzden global repair nadir kullanılır.</li>
+    </ul>
+  </div>
+  <p><strong>Tek bir parent değişimi</strong> bile zincir başlatır: Rank değişir → Trickle sıfırlanır → çocuklar yeniden değerlendirir → yeni DAO'lar ve No-Path DAO'lar gider → kuyruktaki paketler kaybolabilir. Hysteresis bu yüzden küçük kazancı görmezden gelir.</p>
+  <div class="table-wrap"><table>
+    <tr><th>Belirti</th><th>Neden</th><th>Çare</th></tr>
+    <tr><td>Pil değişince node dakikalarca katılamıyor</td><td>Trickle interval'leri uzamış, sıradaki DIO uzakta</td><td>DIS gönder (yalnızca parent yokken: yoğun ağda DIO patlaması yapar)</td></tr>
+    <tr><td>Node A'dan B'ye geçti, komutlar kayboluyor (storing)</td><td>Eski route hâlâ A'yı gösteriyor</td><td>B üzerinden yeni DAO, A üzerinden No-Path DAO; o da kaybolursa lifetime siler</td></tr>
+    <tr><td>Aynı kattaki anahtar ile lamba uzun yol yapıyor</td><td><strong>Path stretch</strong>: P2P ortak ataya ya da root'a çıkıyor</td><td>Storing mode, root'un yeri, P2P-RPL</td></tr>
+    <tr><td>Derin non-storing ağda aşağı paketler parçalanıyor</td><td>Source Routing Header her hop'ta uzuyor</td><td>Storing mode, daha çok root, kısa payload</td></tr>
+  </table></div>
+  <div class="box box--rule">
+    <span class="box__label">Kural · karışınca sor</span>
+    <p>Ne <strong>ölçülüyor</strong>? (ETX) · Ne <strong>ilan ediliyor</strong>? (DIO, DAO) · Ne <strong>seçiliyor</strong>? (parent, OF ile) · State <strong>nerede</strong>? (parent set, neighbor table, MOP'a göre downward route)</p>
+  </div>
+  <p class="src">Neighbor table "kimi duyuyorum?", routing state "hangisini kullanıyorum?" sorusunu cevaplar. ETX'i 1.0 olan ama root'a yolu olmayan bir yaprak iyi bir komşudur, parent değildir.</p>
+  <!-- Kaynak: Week_7_WSN_Routing_I_Collection_RPL_Self_Study.pptx ders slaytı 9–14, 56–59; Final Exam Guide B34, B35, B51, B52, B69–B76. -->
+  <div class="quiz" id="q-churn-1">
+    <p class="quiz__q">Root Version'ı artırdıktan sonra root yakınındaki node'lar bir dakika boyunca veri düşürdü. En iyi açıklama?</p>
+    <button class="quiz__opt">Non-storing mode'da downward route olmadığı için<span class="why">Non-storing'de root source routing yapar; ayrıca kaybolan veri yukarı yönde.</span></button>
+    <button class="quiz__opt" data-correct>Global repair Trickle'ı her yerde sıfırladı: DIO patlaması ve root'a akan DAO'lar kuyrukları taşırdı<span class="why">Doğru. Final rehberi B74.</span></button>
+    <button class="quiz__opt">Rank'lar sıfırlandığı için paketler loop'a girdi<span class="why">Yeni Version temiz bir DODAG kurar; belirti loop değil, geçici yoğunluk.</span></button>
+  </div>
+  <div class="quiz" id="q-churn-2">
+    <p class="quiz__q">X ve Y'nin ortak parent'ı A, A'nın parent'ı root. X → Y paketi storing ve non-storing mode'da kaç hop yapar?</p>
+    <button class="quiz__opt" data-correct>2 ve 4<span class="why">Storing: X → A → Y. Non-storing: X → A → R → A → Y. Final rehberi B64.</span></button>
+    <button class="quiz__opt">2 ve 2<span class="why">Non-storing'de A'nın downward tablosu yoktur; paketi root'a kadar çıkarmak zorundadır.</span></button>
+    <button class="quiz__opt">4 ve 4<span class="why">Storing'de A, Y'yi tanır ve paketi kendisinde döndürür.</span></button>
+  </div>
+</section>
+
+<!-- 10 -->
+<section class="lsec" id="final" data-min="5">
+  <h2>Son kontrol</h2>
+  <div class="quiz" id="q-final-1">
+    <p class="quiz__q">Bir link'in $d_f = 0.8$, $d_r = 0.5$. Link ETX'i kaç?</p>
+    <button class="quiz__opt">1.3<span class="why">$d_f$ ile $d_r$ toplanmaz. Başarı ikisinin birlikte olmasıdır: çarp, sonra tersini al.</span></button>
+    <button class="quiz__opt" data-correct>2.5<span class="why">Doğru: $1/(0.8 \times 0.5) = 1/0.4 = 2.5$.</span></button>
+    <button class="quiz__opt">1.25<span class="why">Bu sadece forward yönü ($1/0.8$). ACK dönmezse de yeniden gönderilir.</span></button>
+  </div>
+  <div class="quiz" id="q-final-2">
+    <p class="quiz__q">Hangisi RPL'de bir Trickle timer reset'ine (tutarsızlık) yol açmaz?</p>
+    <button class="quiz__opt">Multicast DIS almak<span class="why">RFC 6550 bunu açıkça tutarsızlık sayıyor: yeni bir node DODAG bilgisi istiyor, hızlı DIO gerekli.</span></button>
+    <button class="quiz__opt">Yeni bir DODAG Version'a katılmak<span class="why">Bu da tutarsızlık: global repair'ın hızlı yayılması buna dayanıyor.</span></button>
+    <button class="quiz__opt" data-correct>Daha küçük rank'lı bir komşudan, kendi parent'ını ve rank'ını değiştirmeyen bir DIO almak<span class="why">Doğru. Bu tutarlı bir mesajdır; sadece $c$'yi artırır ve suppression'a katkı yapar.</span></button>
+  </div>
+  <div class="quiz" id="q-final-3">
+    <p class="quiz__q">Storing mode'da root'un hemen altındaki bir node'un 40 node'luk bir alt ağacı var. Non-storing'e geçilirse bu node'un routing tablosu ne olur?</p>
+    <button class="quiz__opt">40 satırdan 80 satıra çıkar<span class="why">Non-storing'de ara node'lar downward route saklamaz.</span></button>
+    <button class="quiz__opt" data-correct>Downward satırları kalkar; sadece parent'a giden default route kalır<span class="why">Doğru. 40 hedefin bilgisi artık root'ta, source route olarak. Bu node'dan geçen downward packet'ler SRH'yi izler.</span></button>
+    <button class="quiz__opt">Değişmez; MOP sadece root'u etkiler<span class="why">MOP bütün DODAG'ın davranışını belirler ve her node uymak zorundadır (uymayan yalnızca leaf olabilir).</span></button>
+  </div>
+  <div class="quiz" id="q-final-4">
+    <p class="quiz__q">MRHOF'ta threshold 1.5 ETX. Mevcut yol 4.0, yeni bulunan yol 2.4. Node ne yapar?</p>
+    <button class="quiz__opt">Kalır; hysteresis değişimi engeller<span class="why">Kazanç $4.0 - 2.4 = 1.6$, eşikten (1.5) büyük. Hysteresis yalnızca küçük kazançları yok sayar.</span></button>
+    <button class="quiz__opt" data-correct>Yeni parent'a geçer; kazanç (1.6) eşiği aşıyor<span class="why">Doğru. Eşiği aşan bir iyileşme gerçek bir değişim sayılır.</span></button>
+    <button class="quiz__opt">Global repair ister<span class="why">Parent değişimi node'un yerel kararıdır; version'ı yalnızca root artırır ve buna gerek yok.</span></button>
+  </div>
+  <div class="quiz" id="q-final-5">
+    <p class="quiz__q">Hocanın W3'teki uyarısı ("The shortest or lowest-ETX path is not always the best long-term choice") RPL'in hangi parçasıyla ele alınabilir?</p>
+    <button class="quiz__opt">Trickle timer'la<span class="why">Trickle control mesajlarının zamanlamasını yönetir; hangi parent'ın seçileceğine karışmaz.</span></button>
+    <button class="quiz__opt">MOP seçimiyle<span class="why">MOP downward route'ların nasıl tutulacağını belirler, upward yükü dağıtmaz.</span></button>
+    <button class="quiz__opt" data-correct>Objective function ve metric seçimiyle: kalan enerji gibi node metric'leri ya da yük hesaba katılabilir<span class="why">Doğru. RPL, OF ile metric'leri (RFC 6551'de node energy dahil) protokolden ayırır. ETX'e dayalı MRHOF sadece bir seçenek.</span></button>
+  </div>
+  <!-- Sıradaki konu (W8): Routing II, robustness ve mobility. Bu derste kısa geçilen multipath ve mobile sink orada genişleyecek. -->
+  <h3>Haftanın özeti</h3>
+  <div class="table-wrap"><table>
+    <tr><th>Yanlış cümle</th><th>Doğrusu</th></tr>
+    <tr><td>"Rank hop count'tur."</td><td>Rank, OF'ye bağlı bir sıralama sayısıdır.</td></tr>
+    <tr><td>"ETX, RSSI'dır."</td><td>ETX teslim için gereken deneme sayısını tahmin eder.</td></tr>
+    <tr><td>"DIO downward route kurar."</td><td>DIO DODAG'ı kurar ve sürdürür; downward bilgiyi DAO taşır.</td></tr>
+    <tr><td>"Non-storing'de downward routing yoktur."</td><td>Vardır; root source routing yapar. Olmayan mod MOP 0'dır.</td></tr>
+    <tr><td>"Trickle sabit aralıkla gönderir."</td><td>Interval değişir ve gereksiz gönderim bastırılır.</td></tr>
+    <tr><td>"En düşük metric hemen kazanır."</td><td>Hysteresis küçük farkta mevcut parent'ı korur.</td></tr>
+  </table></div>
+</section>
+
+<!-- 11 -->
 <section class="lsec" id="flooding" data-min="4">
-  <h2>Flooding ve gossiping: tablo yokken</h2>
+  <h2>Ek okuma · Flooding ve gossiping: tablo yokken</h2>
+  <p class="src">Not: Kitap konusu. W7 slaytlarında ve final rehberinde yok.</p>
   <div class="quiz" id="q-flood-1">
     <p class="quiz__q">Flooding'de her node yeni bir packet'i bütün komşularına iletir. Packet'lerin ağda sonsuza kadar dolaşmasını ne önler?</p>
     <button class="quiz__opt" data-correct>Source adresi + sequence number ile duplicate tespiti ve bir hop limit (TTL)<span class="why">Doğru. Node aynı (source, seq) çiftini ikinci kez görünce atar; TTL de ulaşılamayan bir destination için yayılmayı keser.</span></button>
@@ -108,7 +771,7 @@
     </ol>
     <p><strong>Gossiping</strong>: node packet'i her zaman değil, $p$ olasılığıyla iletir. $p = 1$ flooding'dir. Yalnızca implosion'a çare olur, overlap ve resource blindness kalır. $p$ küçükse packet bazı node'lara hiç ulaşmayabilir. K&amp;W'nin aktardığı sonuçlara göre (Haas ve arkadaşları) bir eşik değeri vardır (tipik olarak %65–75): altında gossip hızla söner, üstünde neredeyse herkese ulaşır.</p>
   </div>
-  <p>K&amp;W bir de <strong>wireless multicast advantage</strong>'tan söz eder: tek bir radio gönderimini menzildeki bütün komşular duyar. Bunun gerçekten avantaj olup olmadığı MAC'e bağlıdır. Duty-cycled bir MAC'te komşuların hepsi aynı anda uyanık değildir (W4). Bu nokta Trickle bölümünde geri dönecek.</p>
+  <p>K&amp;W bir de <strong>wireless multicast advantage</strong>'tan söz eder: tek bir radio gönderimini menzildeki bütün komşular duyar. Bunun gerçekten avantaj olup olmadığı MAC'e bağlıdır. Duty-cycled bir MAC'te komşuların hepsi aynı anda uyanık değildir (W4). Trickle (7. bölüm) aynı sorunu çözer.</p>
   <div class="box box--trap">
     <span class="box__label">Tuzaklar</span>
     <ul>
@@ -142,9 +805,10 @@
   <!-- Kaynak: K&W §11.1 (flooding, gossiping, controlled flooding), §11.2.1–11.2.2 (wireless multicast advantage, Haas et al. %65–75 eşiği), dipnot 1 (broadcast vs flooding) · D&P §7.3 (implosion, overlap, resource blindness, gossiping), Şekil 7.4. -->
 </section>
 
-<!-- 3 -->
+<!-- 12 -->
 <section class="lsec" id="proactive" data-min="6">
-  <h2>Proactive, reactive ve klasik protokoller</h2>
+  <h2>Ek okuma · Proactive, reactive ve klasik protokoller</h2>
+  <p class="src">Not: Kitap konusu. W7 slaytlarında ve final rehberinde yok.</p>
   <div class="quiz" id="q-pro-1">
     <p class="quiz__q">Her sensor dakikada bir aynı sink'e rapor veriyor. Route'u her packet'ten önce aramak (on-demand) mı mantıklı, baştan kurup tutmak (proactive) mı?</p>
     <button class="quiz__opt" data-correct>Proactive: hedef hep aynı ve trafik sürekli, route'u bir kez kurup korumak ucuz<span class="why">Doğru. On-demand'in avantajı kullanılmayacak route'lara emek harcamamaktır. Burada route her dakika kullanılıyor.</span></button>
@@ -177,7 +841,7 @@
     <span class="box__label">Tuzaklar</span>
     <ul>
       <li>AODV'nin reverse path'i RREQ'nun geldiği yolu ters çevirir. Link asymmetric ise (A, B'yi duyuyor ama B, A'yı duymuyor) RREP o yoldan geri dönemez. DSR ise kendi ayrı discovery'siyle bu durumu karşılayabilir.</li>
-      <li>Sequence number'ın DSDV'deki işi "hangi bilgi daha yeni?" sorusunu cevaplamak ve böylece loop'ları önlemektir. RPL'deki <em>DODAGVersionNumber</em> aynı fikrin akrabası (9. bölüm).</li>
+      <li>Sequence number'ın DSDV'deki işi "hangi bilgi daha yeni?" sorusunu cevaplamak ve böylece loop'ları önlemektir. RPL'deki <em>DODAGVersionNumber</em> aynı fikrin akrabası (6. bölüm).</li>
       <li>"Gradient-based routing'deki height" ile RPL'deki <em>rank</em> aynı sezgiyi taşır: root'tan uzaklaştıkça büyüyen bir sayı. Farkları metric'te ve kurallarda.</li>
     </ul>
   </div>
@@ -243,15 +907,16 @@
   <div class="quiz" id="q-pro-2">
     <p class="quiz__q">Hangisi DSR'yi AODV'den ayırır?</p>
     <button class="quiz__opt">DSR proactive'dir, AODV reactive<span class="why">İkisi de reactive (on-demand). Fark yolun nerede durduğunda.</span></button>
-    <button class="quiz__opt" data-correct>DSR'de packet yolun tamamını taşır; AODV'de her ara node kendi next hop'unu tablosunda tutar<span class="why">Doğru. DSR source routing'dir. Bu fikri RPL'in non-storing mode'unda tekrar göreceksin.</span></button>
+    <button class="quiz__opt" data-correct>DSR'de packet yolun tamamını taşır; AODV'de her ara node kendi next hop'unu tablosunda tutar<span class="why">Doğru. DSR source routing'dir. RPL'in non-storing mode'u aynı fikri kullanır.</span></button>
     <button class="quiz__opt">DSR sequence number kullanır, AODV kullanmaz<span class="why">Tersine, AODV destination sequence number'larına dayanır. DSR'de request ID duplicate'leri ayırır.</span></button>
   </div>
   <!-- Kaynak: D&P §7.1 (Şekil 7.2 sınıflandırma), §7.4 (SPIN, directed diffusion, rumor routing, GBR), §7.5 (DSDV, OLSR), §7.6 (AODV, DSR), §7.7 (LEACH, PEGASIS, landmark), §7.8–7.9 adları, §7.10 Tablo 7.1 · K&W §11.1 (DSDV, AODV, DSR, taxonomy) · ders kapsamı dışındaki ayrıntılar (SPIN varyantları, GPSR face routing, SPEED) bilerek kısa tutuldu. -->
 </section>
 
-<!-- 4 -->
+<!-- 13 -->
 <section class="lsec" id="metrics" data-min="5">
-  <h2>Routing metric: hop count ve enerji</h2>
+  <h2>Ek okuma · Routing metric: hop count ve enerji</h2>
+  <p class="src">Not: Kitap konusu. W7 slaytlarında ve final rehberinde yok.</p>
   <div class="quiz" id="q-met-1">
     <p class="quiz__q">Hop count'u en aza indiren yol, packet başına enerjiyi de en aza indirir mi?</p>
     <button class="quiz__opt">Evet, her hop bir gönderim olduğu için<span class="why">Az hop çoğu zaman uzun hop demektir. Uzun bir link daha yüksek transmit power ya da daha çok retransmission isteyebilir.</span></button>
@@ -320,7 +985,7 @@
       <li>D&amp;P denklem 7.1'de bir baskı hatası var; aşağıdaki nota bak.</li>
     </ul>
   </div>
-  <p class="src">Not: D&amp;P §7.2.1.3, denklem 7.1'i "ETT = ETT × S/B" diye yazıyor. Doğrusu ETT = ETX × S/B: link'in Expected Transmission Count'u, packet boyu $S$ ve bandwidth $B$ ile çarpılarak beklenen gönderim süresine çevrilir. ETX'i 6. bölümde ayrıntılı göreceğiz.</p>
+  <p class="src">Not: D&amp;P §7.2.1.3, denklem 7.1'i "ETT = ETT × S/B" diye yazıyor. Doğrusu ETT = ETX × S/B: link'in Expected Transmission Count'u, packet boyu $S$ ve bandwidth $B$ ile çarpılarak beklenen gönderim süresine çevrilir. ETX'in ayrıntısı 3. bölümde.</p>
   <div class="box box--exam" data-exam="DP-ex7.5">
     <span class="box__label">D&amp;P Exercise 7.5 · kitap alıştırması</span>
     <p>"For the network topology shown in Figure 7.22, identify the optimal routes for source A to sink M according to the following criteria (describe how you compute the cost for the optimal route). The numbers X/Y along each link indicate the latency (X) and energy cost (Y) for transmitting a single packet over the link. The number Z under each node indicates the node's remaining energy capacity. (a) Minimum number of hops (b) Minimum energy consumed per packet (c) Maximum average energy capacity (eliminate hops that would result in a higher average but unnecessarily add to the route length!) (d) Maximum minimum energy capacity (e) Shortest latency"</p>
@@ -348,500 +1013,6 @@
     <button class="quiz__opt">Eşit: toplam kapasite 1 ile 8 karşılaştırılmaz<span class="why">MBCR toplam kapasiteyi değil reciprocal'ların toplamını kullanır; burada 1 ile 0.5 karşılaştırılır.</span></button>
   </div>
   <!-- Kaynak: K&W §11.3.1 (s.295–297) ve Şekil 11.3 (render edilip okundu; çizim özgün; değerler verify/v1.py ile doğrulandı) · D&P §7.2.1.1–7.2.1.4 (isotonicity, beş enerji yorumu, QoS, robustness), denklem 7.1 baskı hatası (Draves et al. 2004'te ETT = ETX·S/B) · W3 slayt 52. -->
-</section>
-
-<!-- 5 -->
-<section class="lsec" id="sink-load" data-min="4">
-  <h2>Sink çevresindeki yük ve network lifetime</h2>
-  <div class="quiz" id="q-load-1">
-    <p class="quiz__q">24 sensor'lık bir grid'de sink köşede ve sadece 2 komşusu var. Her sensor saniyede bir packet üretiyor. Bu iki komşunun saniyede taşıdığı toplam packet en az kaçtır?</p>
-    <button class="quiz__opt">2<span class="why">Sadece kendi packet'leri. Ama ağın geri kalanı da sink'e bu iki node üzerinden ulaşmak zorunda.</span></button>
-    <button class="quiz__opt" data-correct>24: bütün trafik sink'e bu iki node'dan geçer<span class="why">Doğru. En iyi dağılımda her biri 12 taşır. Sink'in komşu sayısı, ağın darboğazını belirler.</span></button>
-    <button class="quiz__opt">12<span class="why">Bu, ikisinden yalnızca birinin taşıdığı (dengeli dağılımda). Toplam 24.</span></button>
-  </div>
-  <p>Collection tree'de sink'in komşuları bütün ağın trafiğini taşır. K&amp;W, Alonso ve arkadaşlarının sonucunu aktarır: node'ları sink'ten hop uzaklığına göre "sphere"lere ayır; $S_1$ sink'in komşuları olsun. Varsayımlar: bütün node'lar aynı transmit power'ı kullanır, sürekli base station'a veri gönderir, aggregation yapılmaz ve node'ların çoğu sink'ten birden fazla hop uzaktadır. Bu ağlarda, routing control overhead'i hariç tutulursa, en kötü routing bile en iyisinden en fazla $2|S_1| - 1$ kat daha az enerji verimlidir.<!-- Kaynak: K&W §11.3.2 "Bounding the difference between routing protocols" (Alonso, Dunkels, Voigt [19]; varsayımlar: identical power, continuous data to base station, no aggregation, routing protocol overhead hariç; Şekil 11.4). --> Sink'in 4 komşusu varsa bu oran 7'dir. Yani routing'in etkisi, sink'in kaç komşusu olduğuyla sınırlıdır; asıl darboğaz $S_1$'dir.</p>
-  <div class="box box--rule">
-    <span class="box__label">Kural · yük ve tree tasarımı</span>
-    <ul>
-      <li>Bir node'un yükü = kendi packet'i + alt ağacındaki bütün node'ların packet'leri (alt ağaç büyüklüğü).</li>
-      <li>Network lifetime "ilk node'un ölümü" ise ömrü, en çok yük taşıyan node belirler. Sink'e yakın relay'ler ilk ölür (W3 slayt 52) ve bölge sink'ten kopar.</li>
-      <li>Hoca W3 slayt 53'te açıkça söylüyor: "The shortest or lowest-ETX path is not always the best long-term choice." Hep aynı mükemmel parent'ı seçmek onu hızla tüketebilir, darboğaz yaratabilir, bir bölgeyi koparabilir. Energy-aware routing kalan pili, harvesting'i, forwarding yükünü, link quality'yi ve beklenen retransmission'ları birlikte tartabilir.</li>
-      <li><strong>Multipath:</strong> yedek yollar hem dayanıklılık hem yük dağıtımı sağlar. <em>Disjoint</em> yollar ortak node paylaşmaz; <em>braided</em> yollar ana yoldan sadece bir node'u atlamak zorundadır ve ana yola yakın, neredeyse aynı verimde kalır. SAR, sink'in her komşusundan ayrı bir tree kurar. Shah–Rabaey'de next hop, komşuların cost'larıyla ters orantılı bir olasılıkla rastgele seçilir.</li>
-    </ul>
-  </div>
-  <p>Yük dengesinin sayısal etkisini enerji dersinde bir widget ile denedin (battery-lifetime-harvesting, W3 slayt 52–53 kutuları). Burada D&amp;P'nin grid alıştırması aynı fikri sink'in konumu üzerinden gösteriyor.</p>
-  <div class="box box--exam" data-exam="DP-ex7.6">
-    <span class="box__label">D&amp;P Exercise 7.6 · kitap alıştırması (kısaltılmış)</span>
-    <p>"A WSN is modeled as a 5 × 5 grid […], with the base station placed at the center of the network (left topology) or at the bottom left corner (right topology). Assume that each node can communicate with only its immediate neighbors on the grid and that packet transmission or forwarding over a link costs exactly one unit of energy (packet reception and processing costs are neglected). (a) For both topologies, find an energy optimal graph of routes […]. (c) What is the lifetime of the network topologies […] when during every second, each node generates and transmits its own packet and forwards all packets received during the previous second? Assume that each node has an initial energy budget of 100. Each transmission costs 1 unit of energy […]. Consider the lifetime of a network to have expired once the first node depletes its energy budget. Compare the results and derive design principles […]. (d) […] each sensor transmits exactly one packet to the base station [in the center]. Then the topology is switched to the second one and each sensor transmits one packet to the base station in the bottom left corner. Then the topology is switched back to the first one and the process is repeated. Explain why the network lifetime changes and what other design principle can be derived from this insight."</p>
-    <p class="src">Not: Kitabın (b), (c) ve (d) şıkları Şekil 7.24'teki iki hazır ağaca dayanıyor ve o ağaçlarda bazı node'lar en kısa yolu kullanmıyor. Burada (b) çıkarıldı; (c) ve (d), (a)'da kurulan dengeli shortest-path tree'ler üzerinden çözüldü. Kitabın ağaçlarıyla sayılar farklı çıkar, ilkeler aynı kalır.</p>
-    <details class="hint"><summary>İpucu 1</summary><div><p>(a) Grid'de her node'un en kısa yolu Manhattan uzaklığı kadar hop'tur. Toplam enerji = uzaklıkların toplamı. Seçim serbestliği: çapraz konumdaki node iki komşudan birini parent seçebilir.</p></div></details>
-    <details class="hint"><summary>İpucu 2</summary><div><p>(c) Dolu boru hattında bir node saniyede "alt ağacındaki node sayısı" kadar gönderir. 100'ü en hızlı bitiren, sink'in en yüklü komşusudur. Sink'in kaç komşusu var ve 24 node'u onlara nasıl paylaştırırsın?</p></div></details>
-    <details class="reveal"><summary>Çözümü göster</summary><div>
-      <ol>
-        <li>(a) Enerji-optimal graph = her node'un Manhattan uzaklığı kadar hop'luk bir yol kullandığı shortest-path tree. <strong>Merkez:</strong> uzaklıklar toplamı 60, yani her turda (her sensor bir packet) 60 birim. <strong>Köşe:</strong> toplam 100 birim. Aynı ağ, sink köşedeyken tur başına %67 daha çok enerji harcıyor.</li>
-        <li>Yük (bir node'un taşıdığı route sayısı, kendi dahil): merkezde sink'in 4 komşusu var; 24 node dört gruba 6'şar bölünebilir, en yüklü node 6 taşır (toplam yük 60, ortalama 2.5). Köşede sink'in 2 komşusu var; en iyi bölüşümde ikisi de 12 taşır (toplam 100, ortalama 4.17).</li>
-        <li>(c) Saniye saniye simülasyon (her node kendi packet'i + önceki saniye aldıkları): merkezde en yüklü node'un kümülatif gönderimi 1, 4, 9, 15, 21, … ilerler, 18. saniyenin sonunda 99'dur ve 19. saniyede bütçe biter: ömür ≈ <strong>18 s</strong>. Köşede 1, 4, 10, 18, 27, 37, 48, 60, 72, 84, 96 ilerler ve 12. saniyede biter: ömür ≈ <strong>11 s</strong>. İlkeler: sink'i ağın ortasına koy (daha çok komşu, daha kısa yollar); tree'yi sink'in komşuları arasında dengeli kur; ömrü toplam enerji değil, en yüklü relay belirler.</li>
-        <li>(d) Sink'in yeri değiştikçe en yüklü node'lar da değişir. Köşe ağacında 12 taşıyan bir node, merkez ağacında yalnızca 2 taşıyabilir. Sırayla değiştirince yük zaman içinde farklı node'lara yayılır: bizim ağaçlarla bir merkez + bir köşe turu en yüklü node'a 14 birim yükler; sürekli köşede kalmak iki turda 24 yüklerdi. Yani ömür, sürekli köşe sink'e göre uzar (100 birimle ≈ 8.3 yerine ≈ 14 tur), merkez sink'in tek başına sağladığından (≈ 16.7 tur) kısa kalır. İlke: <strong>sink'i ya da tree'yi zamanla değiştirmek</strong> (mobile sink, root rotasyonu, periyodik yeniden kurulum) enerji tüketimini dengeler ve sink çevresindeki "hot spot"u dağıtır.</li>
-      </ol>
-    </div></details>
-    <p class="src"><a href="https://github.com/AkdenizOS/CSE-427-Wireless-Sensor-Networks/blob/main/resources/books/dargie-poellabauer-fundamentals-of-wireless-sensor-networks.pdf" target="_blank" rel="noopener">Orijinal kitap ve Şekil 7.23–7.24 (D&amp;P, s. 198–199)</a></p>
-    <!-- Kaynak: D&P Exercise 7.6 (s.198–199), Şekil 7.23–7.24 render edilip okundu · verify/v4.py: brute-force ile max yükü en küçük shortest-path tree; merkez toplam 60 / max 6 / ömür 19. saniyede biter; köşe 100 / max 12 / 12. saniyede biter; alternasyon max çift yük 14. Kitapta cevap yok. -->
-  </div>
-  <div class="quiz" id="q-load-2">
-    <p class="quiz__q">K&amp;W'deki $2|S_1| - 1$ sınırı neyi söylüyor?</p>
-    <button class="quiz__opt">Routing protokolü seçimi enerjiyi sınırsız değiştirebilir<span class="why">Tersini: sink'in komşu sayısı küçükken en kötü ve en iyi routing arasındaki fark sınırlıdır.</span></button>
-    <button class="quiz__opt" data-correct>Sink'in komşuları ($S_1$) bütün trafiği taşıdığı için routing'in kazandırabileceği verim, sink'in komşu sayısıyla sınırlı<span class="why">Doğru. 4 komşuda en kötü routing en fazla 7 kat kötüdür. Asıl darboğaz $S_1$'deki node'lardır.</span></button>
-    <button class="quiz__opt">Her node en fazla $2|S_1| - 1$ hop uzaklıkta olmalı<span class="why">Sınır hop sayısıyla değil, enerji verimliliği oranıyla ilgili.</span></button>
-  </div>
-  <!-- Kaynak: K&W §11.3.2 son paragraf (Alonso et al., spheres S_i, 2|S1|−1, 4 komşu → 7), §11.3.4 (multipath: SAR, disjoint vs braided, Shah–Rabaey), §12.1.4 (convergecast implosion) · W3 slayt 52–53 (hoca) · D&P Exercise 7.6. -->
-</section>
-
-<!-- 6 -->
-<section class="lsec" id="etx" data-min="6">
-  <h2>Hop count'un tuzağı ve ETX</h2>
-  <div class="quiz" id="q-etx-1">
-    <p class="quiz__q">A → B data PRR'ı 0.90, B → A ACK PRR'ı 0.50. A'nın bir packet'i başarıyla teslim edip ACK alması için ortalama kaç gönderim gerekir?</p>
-    <button class="quiz__opt">1.11<span class="why">Bu sadece forward yönü ($1/0.9$). ACK gelmezse A yeniden gönderir; reverse yönü de hesaba katmalısın.</span></button>
-    <button class="quiz__opt" data-correct>≈ 2.22<span class="why">Doğru. Bir denemenin başarısı $0.90 \times 0.50 = 0.45$ (W2 slayt 42), beklenen deneme sayısı $1/0.45 \approx 2.22$. Bu sayı ETX'tir.</span></button>
-    <button class="quiz__opt">1.4<span class="why">Olasılıklar toplanmaz, çarpılır: iki olayın (data gider, ACK döner) ikisinin de olması gerekir.</span></button>
-  </div>
-  <p>W2'de hoca link'leri üç bölgeye ayırmıştı: connected, transitional, disconnected. Transitional bölgedeki link'ler "neredeyse çalışır" ve bu en pahalısıdır: node komşu görünür sonra kaybolur, broadcast geçer ama ACK düşer, routing aynı komşuyu tekrar tekrar seçip bırakır (slayt 39). Hop count bu bölgeye kör: bir link'i ya var ya yok sayar. En az hop'u isteyen bir protokol doğal olarak en uzak, yani en kötü link'leri seçer.</p>
-  <div class="box box--intuition">
-    <span class="box__label">Sezgi · iki kısa köprü mü, bir çürük köprü mü</span>
-    <p>Bir nehri bir hamlede geçen çürük bir köprü var; her denemede yarı yarıya çöküp seni geri yolluyor. Yanında iki sağlam kısa köprü var. Hop count "tek köprü daha az" der. Asıl soru şu: karşıya geçene kadar toplam kaç kez yürüyeceksin?</p>
-  </div>
-  <div class="box box--rule">
-    <span class="box__label">Kural · ETX (Expected Transmission Count)</span>
-    <p>Bir link'te gönderim, ancak data ileri yönde ($d_f$ olasılığıyla) ulaşır ve ACK geri yönde ($d_r$ olasılığıyla) dönerse başarılı sayılır. Denemeler bağımsızsa deneme sayısı geometric dağılır:</p>
-    <div class="w-collection-rpl-math">$$\text{ETX}_{\text{link}} = \frac{1}{d_f \cdot d_r}, \qquad \text{ETX}_{\text{path}} = \sum_{\text{link'ler}} \text{ETX}_{\text{link}}$$</div>
-    <ul>
-      <li>$d_f$: forward delivery ratio (data'nın komşuya ulaşma olasılığı). $d_r$: reverse delivery ratio (ACK'in geri gelme olasılığı). RFC 6551 aynı formülü örnek olarak veriyor.</li>
-      <li>Mükemmel link'te ETX = 1; link kötüleştikçe sınırsız büyür. Path ETX additive'dir, dolayısıyla hop count gibi isotonic'tir ve en kısa yol algoritmalarıyla çalışır.</li>
-      <li>ETX iki yönü birden cezalandırır: W2 slayt 41–42'deki asymmetry'yi metric'e taşır.</li>
-      <li>D&amp;P'nin tanımı: "the number of transmissions necessary to successfully deliver a packet over a wireless link" (Couto et al. 2003). ETX'i <em>retransmission maliyeti</em> olarak da okuyabilirsin; K&amp;W'nin "Consider all costs" notu tam bunu söyler: retransmission'lar cost'a girmeli.</li>
-    </ul>
-  </div>
-  <div class="box box--example">
-    <span class="box__label">Örnek · bir hop mu, iki hop mu</span>
-    <p>R'ye doğrudan link: $d_f = 0.60$, $d_r = 0.70$, ETX $= 1/0.42 = 2.381$. Alternatif X üzerinden: R–X için $0.95 \times 0.95$, ETX $= 1.108$; X–node için $0.95 \times 0.90$, ETX $= 1.170$. Path ETX $= 2.278$. Hop count doğrudan link'i (1 hop) seçer; ETX iki hop'u seçer ve packet başına ortalama 0.10 gönderim kazandırır. Fark küçük görünür ama her packet'te, her node için ve yıllarca birikir.</p>
-  </div>
-  <div class="w-collection-rpl-box" id="w-etx">
-    <p class="w-collection-rpl-guess"><b>Önce tahmin et:</b> Doğrudan link'in $d_r$'ını 0.70'ten 0.80'e çıkarırsan hangi yol kazanır? Sonra dene. Bir de iki hop'luk yoldaki bir link'in $d_r$'ını 0.50'ye düşür.</p>
-    <div class="w-collection-rpl-ctl">
-      <span class="w-collection-rpl-cap">Doğrudan link</span>
-      <label>$d_f$ <input type="text" id="we-df0" value="0.60" inputmode="decimal" /></label>
-      <label>$d_r$ <input type="text" id="we-dr0" value="0.70" inputmode="decimal" /></label>
-    </div>
-    <div class="w-collection-rpl-ctl">
-      <span class="w-collection-rpl-cap">İki hop: link 1</span>
-      <label>$d_f$ <input type="text" id="we-df1" value="0.95" inputmode="decimal" /></label>
-      <label>$d_r$ <input type="text" id="we-dr1" value="0.95" inputmode="decimal" /></label>
-      <span class="w-collection-rpl-cap">link 2</span>
-      <label>$d_f$ <input type="text" id="we-df2" value="0.95" inputmode="decimal" /></label>
-      <label>$d_r$ <input type="text" id="we-dr2" value="0.90" inputmode="decimal" /></label>
-      <button class="btn btn--sm btn--accent" id="we-go">Hesapla</button>
-    </div>
-    <div class="w-collection-rpl-err" id="we-err"></div>
-    <div class="w-collection-rpl-out" id="we-out"></div>
-  </div>
-  <p>$d_f$ ve $d_r$'ı node nereden bilir? Ölçerek. K&amp;W §6.4, link quality'nin zamanla dalgalandığını ve mesafeyle deterministik bir ilişkisi olmadığını gösteren ölçümleri aktarır (Ganesan, Woo); kestirim için bir pencere üzerindeki PRR ya da exponentially weighted moving average (EWMA) gibi estimator'lar kullanılır. ETX yeni bir ölçüm değil; W2'nin PRR'ını yön yön ölçüp routing'in anlayacağı bir cost'a çeviren bir formüldür.</p>
-  <div class="box box--trap">
-    <span class="box__label">Tuzaklar</span>
-    <ul>
-      <li>$d_f$ ile $d_r$'ı toplamak ya da ortalamasını almak. Başarı için ikisinin de olması gerekir: <strong>çarpılır</strong>.</li>
-      <li>Path ETX'i link ETX'lerinin çarpımı sanmak. Her hop kendi gönderimlerini yapar; beklenen toplam gönderim <strong>toplanır</strong>.</li>
-      <li>RSSI'si yüksek bir link'in ETX'inin de iyi olduğunu varsaymak. RSSI tek yönü ve sadece alınan packet'leri görür; ACK'in dönmediğini bilmez (W2).</li>
-      <li>ETX en iyi yolu verir, ama "en iyi" packet başına gönderim anlamında. Enerji dengesini ve relay'in pilini görmez (W3 slayt 53).</li>
-    </ul>
-  </div>
-  <div class="box box--exam" data-exam="W2-s42-routing">
-    <span class="box__label">W2 slayt 42, "Routing implication" · slayt sorusu</span>
-    <p>"A node may hear advertisements from a parent, select it, then fail to deliver packets in the reverse direction needed by the protocol." Bu nasıl olur, hop count'lu bir collection protokolünde neye yol açar ve ETX bunu nasıl önler?</p>
-    <details class="hint"><summary>İpucu 1</summary><div><p>Advertisement hangi yönde gider (parent'tan child'a mı, child'dan parent'a mı)? Data hangi yönde?</p></div></details>
-    <details class="hint"><summary>İpucu 2</summary><div><p>Slayt 41'deki örnek: A → B PRR 0.95, B → A PRR 0.40. Parent B olsun.</p></div></details>
-    <details class="reveal"><summary>Çözümü göster</summary><div>
-      <p>Advertisement'lar (RPL'de DIO) parent'tan child'a doğru yayılır. Child onları iyi duyuyorsa parent'ı "iyi bir komşu" sanır. Data ise ters yönde, child'dan parent'a gider; ACK yine parent'tan child'a döner. Asymmetric bir link'te advertisement'ı taşıyan yön iyi, data'yı taşıyan yön kötü olabilir. Slayt 41'deki sayıları kullan: A → B PRR 0.95, B → A PRR 0.40. A parent, B child olsun. A'nın DIO'ları B'ye 0.95 ile ulaşır, B, A'yı seçer. Ama B'nin data'sı A'ya 0.40 ile gider (ACK'ler 0.95 ile döner).</p>
-      <p>Hop count'lu bir protokolde B, A'yı "1 hop" diye seçer; data'nın çoğu kaybolur, retransmission'lar enerji yakar, sonunda link bozuk sayılıp bırakılır, sonra advertisement yine iyi duyulduğu için geri seçilir: route flapping (W2 slayt 39). ETX'te link cost'u $1/(d_f \cdot d_r) = 1/(0.40 \times 0.95) \approx 2.63$ olur; link pahalı görünür ve daha iyi bir alternatif varsa seçilmez. Ön koşul: $d_f$'nin gerçekten data yönünde ölçülmesi (ACK'lere ya da komşunun geri bildirdiği alım oranına dayanarak), sadece duyulan advertisement'lardan tahmin edilmemesi.</p>
-    </div></details>
-    <p class="src"><a href="https://github.com/AkdenizOS/CSE-427-Wireless-Sensor-Networks/blob/main/resources/2026-2027-fall/Week_2_WSN_Radio_PHY_60slides_Contiki3.pptx" target="_blank" rel="noopener">Orijinal slayt (W2, slayt 41–42)</a></p>
-    <!-- Kaynak: W2 slayt 41 (asymmetry 0.95 / 0.40), 42 (P_success = PRR_f × PRR_r, routing implication cümlesi) · 1/(0.40·0.95) = 2.632 python ile doğrulandı. Plan bunu "cross-week question material" olarak listeliyor; hocanın sorduğu bir soru değil, slayttaki bir iddia. -->
-  </div>
-  <div class="quiz" id="q-etx-2">
-    <p class="quiz__q">Path 1: üç link, her biri ETX 1.1. Path 2: tek link, ETX 3.0. ETX metric'iyle hangisi seçilir?</p>
-    <button class="quiz__opt" data-correct>Path 2: tek link ETX 3.0, Path 1'in toplamı 3.3<span class="why">Doğru. $3 \times 1.1 = 3.3 &gt; 3.0$. ETX her zaman "daha çok hop" demek değildir; kötü link yeterince kötü değilse kısa yol kazanır.</span></button>
-    <button class="quiz__opt">Path 1, çünkü her link'i iyi<span class="why">Link'lerin tek tek iyi olması yetmez; ETX toplamı karşılaştırır: 3.3 &gt; 3.0.</span></button>
-    <button class="quiz__opt">Path 1, çünkü path ETX link'lerin çarpımıdır: $1.1^3 = 1.33$<span class="why">Path ETX toplanır, çarpılmaz. Her hop kendi gönderimlerini ayrı yapar.</span></button>
-  </div>
-  <!-- Kaynak: W2 slayt 38–42 (hoca) · W1 xml slayt 15 ("Distance is a clue, not a routing metric") · D&P §7.2.1.3 (ETX tanımı, Couto et al. 2003) · RFC 6551 §4.3.2 (ETX = 1/(Df·Dr)) · K&W §6.4.1 (Ganesan, Woo ölçümleri), §6.4.2 (WMEWMA estimator), §11.3.5 ("Consider all costs", "Routing and link quality": Wang et al. parent seçimi) · örnek sayılar özgün, python ile doğrulandı (2.381, 1.108, 1.170, 2.278). -->
-</section>
-
-<!-- 7 -->
-<section class="lsec" id="rpl-basics" data-min="5">
-  <h2>RPL: LLN, DODAG ve dört kimlik</h2>
-  <div class="quiz" id="q-rpl-1">
-    <p class="quiz__q">RPL'in kurduğu yapının adı neden "tree" değil de DODAG?</p>
-    <button class="quiz__opt" data-correct>Bir node birden çok parent tutabilir; yapı tek root'a yönelen, döngüsüz bir graph'tır<span class="why">Doğru. Destination-Oriented Directed Acyclic Graph. Data bir anda bir <em>preferred parent</em>'a gider, ama parent set'teki diğerleri yedekte bekler.</span></button>
-    <button class="quiz__opt">Çünkü RPL birden çok root'u aynı anda tek bir yapıda birleştirir<span class="why">Bir DODAG'ın tek bir root'u vardır (adı da oradan: destination-oriented). Birden çok root birden çok DODAG demektir.</span></button>
-    <button class="quiz__opt">Çünkü RPL'de loop'lara izin verilir<span class="why">"Acyclic" tam tersini söyler: yapı döngüsüzdür. Rank kuralı bunu korumak için var.</span></button>
-  </div>
-  <p>K&amp;W ve D&amp;P'nin protokolleri 2010 öncesine ait. IETF'in ROLL çalışma grubu, IPv6 kullanan düşük güçlü ve kayıplı ağlar (<em>Low-power and Lossy Networks</em>, <strong>LLN</strong>) için 2012'de RPL'i yayımladı (RFC 6550). Contiki'nin IPv6 yığınında da bulunur (W1 xml slayt 53: "RPL — IPv6 routing for low-power and lossy networks"). RPL proactive'dir ve collection'ı merkeze koyar: önce upward route'ları kurar, aşağı yönü isteğe bağlı ekler.</p>
-  <div class="box box--rule">
-    <span class="box__label">Kural · RPL sözlüğü</span>
-    <ul>
-      <li><strong>DODAG root:</strong> genelde LLN Border Router (LBR); ağı internete bağlar. Root'un rank'ı <code>ROOT_RANK</code> = MinHopRankIncrease.</li>
-      <li><strong>Grounded / floating:</strong> root uygulamanın hedefine (örneğin internete) ulaştırabiliyorsa DODAG grounded'dır; değilse floating.</li>
-      <li><strong>RPLInstanceID:</strong> aynı objective function'ı paylaşan bir ya da daha çok DODAG'ı gruplar. <strong>DODAGID:</strong> root'un IPv6 adresi. <strong>DODAGVersionNumber:</strong> root'un artırdığı sürüm numarası. (RPLInstanceID, DODAGID, DODAGVersionNumber) üçlüsü bir DODAG sürümünü tanımlar.</li>
-      <li><strong>Rank:</strong> node'un root'a göre konumu; root'tan uzaklaştıkça büyür. Objective function metric'leri rank'a çevirir. Karşılaştırma tam sayı kısmıyla yapılır: $\text{DAGRank}(r) = \lfloor r / \text{MinHopRankIncrease} \rfloor$.</li>
-      <li><strong>Parent set, preferred parent:</strong> rank'ı kendisinden küçük komşulardan seçilen aday parent'lar; upward data preferred parent'a gider.</li>
-      <li><strong>Trafik:</strong> MP2P (collection, baskın), P2MP (root'tan node'lara), P2P (iki node arası; DODAG üzerinden ortak bir atadan geçer).</li>
-    </ul>
-  </div>
-  <div class="box box--rule">
-    <span class="box__label">Kural · control mesajları (ICMPv6 type 155)</span>
-    <div class="table-wrap"><table>
-      <tr><th>Mesaj</th><th>Code</th><th>Ne yapar</th></tr>
-      <tr><td><strong>DIS</strong> (DODAG Information Solicitation)</td><td>0x00</td><td>"Etrafta DODAG var mı?" Yeni ya da kopmuş bir node DIO ister.</td></tr>
-      <tr><td><strong>DIO</strong> (DODAG Information Object)</td><td>0x01</td><td>Root'tan aşağı yayılır: RPLInstanceID, version, gönderenin rank'ı, Grounded biti, MOP, DODAGID; DODAG Configuration option'da Trickle parametreleri, MinHopRankIncrease, MaxRankIncrease ve objective function (OCP). Trickle timer'la gönderilir.</td></tr>
-      <tr><td><strong>DAO</strong> (Destination Advertisement Object)</td><td>0x02</td><td>Yukarı gider: "bu hedeflere benim üzerimden ulaşılır." Downward route'ları kurar (11. bölüm).</td></tr>
-      <tr><td><strong>DAO-ACK</strong></td><td>0x03</td><td>DAO'nun alındığını onaylar (isteğe bağlı).</td></tr>
-    </table></div>
-    <p>Bir de Consistency Check (0x8A) ve bu dört mesajın secure sürümleri var (0x80–0x83).</p>
-  </div>
-  <div class="box box--trap">
-    <span class="box__label">Tuzaklar</span>
-    <ul>
-      <li>DIO ile DAO'nun yönünü karıştırmak. <strong>DIO aşağı</strong> (root → yapraklar) yayılır ve upward route'ları kurdurur. <strong>DAO yukarı</strong> (yapraklar → root) gider ve downward route'ları kurdurur. Akılda tutmanın yolu: DIO "ben buradayım, rank'ım bu", DAO "beni bu adreste bul".</li>
-      <li>Rank'ı hop count sanmak. Rank'ı objective function hesaplar; ETX tabanlı bir OF'de iki hop'luk iyi bir yol, tek hop'luk kötü bir yoldan daha küçük rank verebilir.</li>
-      <li>DIS'in cevabını karıştırmak: unicast DIS'e komşu unicast bir DIO ile cevap verir; multicast DIS ise komşuların Trickle timer'ını sıfırlar (10. bölüm).</li>
-    </ul>
-  </div>
-  <div class="quiz" id="q-rpl-2">
-    <p class="quiz__q">Yeni açılan bir node hiç DIO duymadı. Beklemek yerine ne gönderebilir?</p>
-    <button class="quiz__opt">DAO<span class="why">DAO, bir DODAG'a katıldıktan sonra kendi adresini yukarı bildirmek içindir. Henüz parent'ı yok.</span></button>
-    <button class="quiz__opt" data-correct>DIS<span class="why">Doğru. DIS komşulardan DIO ister; böylece node Trickle'ın uzun aralığını beklemeden DODAG'ı öğrenir.</span></button>
-    <button class="quiz__opt">Kendi DIO'sunu, rank 0 ile<span class="why">Root değilse kendi DIO'sunu ancak bir DODAG'a katılıp rank hesapladıktan sonra yayar. Rank 0 da root'a ait değil (ROOT_RANK = MinHopRankIncrease).</span></button>
-  </div>
-  <!-- Kaynak: RFC 6550 §1, §3.1–3.2 (DODAG, RPLInstanceID, DODAGID, version, rank, grounded/floating), §3.5.1 (DAGRank), §4.1–4.3 (MP2P, P2MP, P2P), §6 (ICMPv6 type 155, code 0x00–0x03, 0x80–0x83, 0x8A), §6.3.1 (DIO alanları), §6.7.6 (DODAG Configuration option), §17 (ROOT_RANK) · W1 xml slayt 53 (Contiki ağ bileşenleri) · W5 lecture: Orchestra'da RPL control (DIO, DIS, DAO) shared cell'lerde. RFC'ler repoda değil; hoca materyali dışı. -->
-</section>
-
-<!-- 8 -->
-<section class="lsec" id="of" data-min="6">
-  <h2>DODAG kurulumu, objective function ve hysteresis</h2>
-  <div class="quiz" id="q-of-1">
-    <p class="quiz__q">MRHOF'ta bir node'un mevcut parent'ı üzerinden path ETX'i 3.0. Bir komşu üzerinden 2.6 görünüyor. Önerilen ayarlarla (PARENT_SWITCH_THRESHOLD = 192, yani 1.5 ETX) ne olur?</p>
-    <button class="quiz__opt">Hemen yeni komşuya geçer; daha küçük cost her zaman kazanır<span class="why">Hysteresis olmasaydı evet. MRHOF ancak kazanç eşiği aşınca geçer.</span></button>
-    <button class="quiz__opt" data-correct>Mevcut parent'ta kalabilir; kazanç (0.4) eşiğin (1.5) altında<span class="why">Doğru. Bu MRHOF'un hysteresis bileşeni: ölçüm gürültüsüyle sürekli parent değiştirmeyi (route flapping) önler.</span></button>
-    <button class="quiz__opt">DODAG'dan ayrılır ve yeniden katılır<span class="why">Ayrılmak için bir neden yok: mevcut parent hâlâ geçerli ve iyi.</span></button>
-  </div>
-  <p>DODAG yukarıdan aşağı kurulur:</p>
-  <ol>
-    <li>Root, rank'ı ROOT_RANK olan DIO'lar yayar.</li>
-    <li>Bir node DIO'ları duyar; her gönderen için "onu parent seçersem rank'ım ne olur?" sorusunu objective function ile hesaplar.</li>
-    <li>Rank'ı kendisininkinden küçük olacak komşulardan bir parent set kurar ve en iyisini <strong>preferred parent</strong> yapar. Upward route = preferred parent.</li>
-    <li>Kendi rank'ını hesaplar ve kendi DIO'larını yaymaya başlar. Dalga böylece yapraklara iner. Acelesi olan node DIS gönderebilir.</li>
-  </ol>
-  <div class="box box--rule">
-    <span class="box__label">Kural · iki objective function</span>
-    <p><strong>OF0</strong> (RFC 6552): node rank'ı = preferred parent'ın rank'ı + bir artış.</p>
-    <div class="w-collection-rpl-math">$$R(N) = R(P) + \text{rank\_increase}, \qquad \text{rank\_increase} = (R_f \cdot S_p + S_r) \cdot \text{MinHopRankIncrease}$$</div>
-    <p>$S_p$ (step_of_rank) link'in kalitesine göre seçilir: varsayılan 3, aralık 1–9. $R_f$ rank_factor (varsayılan 1), $S_r$ stretch (varsayılan 0). Bütün link'lere aynı step verilirse OF0 hop count gibi davranır. Hangi link'e hangi step'in verileceğini RFC uygulamaya bırakır.</p>
-    <p><strong>MRHOF</strong> (Minimum Rank with Hysteresis, RFC 6719): additive bir metric'le (önerilen ETX) path cost'u en aza indirir.</p>
-    <ul>
-      <li>Komşu üzerinden path cost = link metric'i + komşunun ilan ettiği cost (ETX'te ilan edilen rank). ETX rank'a <code>ETX × 128</code> olarak yazılır.</li>
-      <li>En küçük path cost'lu komşu preferred parent olur, <strong>ama</strong> yeni en iyi yol mevcut yoldan PARENT_SWITCH_THRESHOLD'dan daha az ucuzsa node mevcut parent'ta kalabilir. Bu hysteresis'tir.</li>
-      <li>ETX için önerilen değerler: MAX_LINK_METRIC = 512 (ETX 4'ten kötü link'i kullanma), MAX_PATH_COST = 32768 (ETX 256), PARENT_SWITCH_THRESHOLD = 192 (en az 1.5 daha az gönderim vaat etmeyen yola geçme), PARENT_SET_SIZE = 3.</li>
-    </ul>
-  </div>
-  <p>Hysteresis fikri yeni değil. Hoca W2 slayt 40'ta neighbor table için aynı şeyi önermişti: "Add neighbor if PRR &gt; 0.8; keep until PRR &lt; 0.5". Tek eşik, eşiğin etrafında dalgalanan ölçümde sürekli ekle-çıkar demektir; iki eşik bir kararlılık bandı yaratır. MRHOF bunu parent seçimine uygular.</p>
-  <div class="w-collection-rpl-box" id="w-dodag">
-    <p class="w-collection-rpl-guess"><b>Önce tahmin et:</b> Aşağıdaki ağda hop count tree'si ile ETX tree'si hangi node'larda farklı parent seçer? Sonra link 1–3'ün $d_f$'ini 0.90'dan 0.70'e indir: node 3 parent'ını değiştirir mi? Threshold 0 ile ve 1.5 ile ayrı ayrı tahmin et.</p>
-    <div class="w-collection-rpl-ctl">
-      <label>Link <select id="wd-link"></select></label>
-      <label>$d_f$ <input type="range" id="wd-df" min="0.05" max="1" step="0.01" /> <span id="wd-dfv" class="w-collection-rpl-mono"></span></label>
-      <label>$d_r$ <input type="range" id="wd-dr" min="0.05" max="1" step="0.01" /> <span id="wd-drv" class="w-collection-rpl-mono"></span></label>
-    </div>
-    <div class="w-collection-rpl-ctl">
-      <label>PARENT_SWITCH_THRESHOLD <select id="wd-thr"><option value="0">0 (hysteresis yok)</option><option value="0.5">0.5 ETX (64)</option><option value="1">1.0 ETX (128)</option><option value="1.5" selected>1.5 ETX (192, önerilen)</option></select></label>
-      <button class="btn btn--sm" id="wd-reset">Varsayılana dön</button>
-      <button class="btn btn--sm btn--accent" id="wd-noise">Gürültü: 30 tur</button>
-    </div>
-    <div class="w-collection-rpl-two">
-      <div><div class="w-collection-rpl-cap">Hop count tree (eşitlikte küçük ID)</div><svg class="w-collection-rpl-svg" id="wd-svg-hop" viewBox="0 0 340 300" aria-label="Hop count ile kurulmuş tree"></svg></div>
-      <div><div class="w-collection-rpl-cap">MRHOF (ETX) DODAG</div><svg class="w-collection-rpl-svg" id="wd-svg-etx" viewBox="0 0 340 300" aria-label="MRHOF ve ETX ile kurulmuş DODAG"></svg></div>
-    </div>
-    <p class="w-collection-rpl-legend"><span>Kalın mavi: preferred parent</span><span>Kesikli: ETX &gt; 4, MAX_LINK_METRIC dışında</span><span>Link etiketi: ETX</span></p>
-    <div class="table-wrap" id="wd-tbl"></div>
-    <div class="w-collection-rpl-out" id="wd-out"></div>
-    <div class="w-collection-rpl-log" id="wd-log" aria-live="polite"></div>
-    <p class="src">Model: link ETX'i iki yönde aynı alınır ($1/(d_f d_r)$). MRHOF state'i (mevcut parent'lar) slider değişikliklerinde korunur; bir node, alt ağacındaki bir node'u parent seçemez (RPL bunu rank kuralıyla sağlar). Rank burada $128 \cdot (1 + \text{path ETX})$ olarak gösteriliyor: MinHopRankIncrease = 128 seçildi (RFC 6550 varsayılanı 256).</p>
-  </div>
-  <div class="box box--trap">
-    <span class="box__label">Tuzaklar</span>
-    <ul>
-      <li>Hysteresis'i "daha iyi yolu asla seçmemek" sanmak. Kazanç eşiği geçince node geçer; mevcut parent geçersizleşirse (link MAX_LINK_METRIC'i aşar ya da parent kopar) hemen geçer.</li>
-      <li>MRHOF'u bir metric sanmak. MRHOF bir objective function'dır; metric ETX, hop count ya da latency olabilir.</li>
-      <li>OF0'ın "hop count" olduğunu ezberlemek. OF0 her link'e bir step verir; step link kalitesine göre değişirse OF0 da kaliteyi hesaba katar. Sabit step'te hop count'a indirgenir.</li>
-    </ul>
-  </div>
-  <div class="quiz" id="q-of-2">
-    <p class="quiz__q">Widget'taki gürültü denemesinde hysteresis'li MRHOF daha az parent değişikliği yaptı ama ortalama path ETX'i biraz daha yüksek çıktı. Bu ne demek?</p>
-    <button class="quiz__opt">Hysteresis bir hatadır, kaldırılmalı<span class="why">Her parent değişikliğinin de bir maliyeti var: yeni DIO'lar, Trickle reset, aşağı yönde DAO'lar, TSCH'de schedule güncellemesi (W5, Orchestra). Az bir ETX kaybı bunun karşılığıdır.</span></button>
-    <button class="quiz__opt" data-correct>Kararlılık için biraz optimalliktan vazgeçildi: bir takas<span class="why">Doğru. Threshold bu takasın ayarıdır. RFC'nin önerdiği 1.5 ETX, deneyimden gelen bir denge noktası.</span></button>
-    <button class="quiz__opt">Simülasyon yanlıştır; hysteresis cost'u değiştirmez<span class="why">Hysteresis bir node'u bazen en iyi olmayan parent'ta tutar; o anki path ETX'i daha yüksek olabilir. Simülasyon tam bunu gösteriyor.</span></button>
-  </div>
-  <!-- Kaynak: RFC 6550 §3.2.1 (OF, OCP), §8.2 (upward route discovery, parent set, preferred parent) · RFC 6552 §4.1 (R(N) = R(P) + rank_increase; DEFAULT_STEP_OF_RANK 3, MINIMUM 1, MAXIMUM 9, DEFAULT_RANK_FACTOR 1, DEFAULT_RANK_STRETCH 0) · RFC 6719 §3.1–3.5 (path cost, parent selection, hysteresis, Rank = ETX·128), §5 (MAX_LINK_METRIC 512, MAX_PATH_COST 32768, PARENT_SWITCH_THRESHOLD 192, PARENT_SET_SIZE 3) · W2 slayt 40 (hysteresis 0.8/0.5, hoca) · W5 Orchestra slaytları (parent change → cell update). Widget ağı özgün; varsayılan tree'ler python ile doğrulandı (verify/v3.py). -->
-</section>
-
-<!-- 9 -->
-<section class="lsec" id="rank-loops" data-min="5">
-  <h2>Rank kuralı, loop ve repair</h2>
-  <div class="quiz" id="q-rank-1">
-    <p class="quiz__q">Node 3'ün rank'ı 420, child'ı node 4'ün rank'ı 569. Node 3'ün parent'ı koptu ve tek komşusu node 4. Node 4'ü parent seçerse ne olur?</p>
-    <button class="quiz__opt">Sorun yok; node 4 zaten komşu<span class="why">Node 4'ün yolu node 3'ten geçiyor. Node 3, node 4'e verirse packet ikisinin arasında döner.</span></button>
-    <button class="quiz__opt" data-correct>Loop oluşur; RPL'in rank kuralı buna izin vermez<span class="why">Doğru. Bir node, rank'ı kendisininkinden küçük olmayan bir komşuyu parent seçemez (rank'ını o komşunun üstüne çıkarmadıkça), ve kendi child'ını seçmek kesin loop'tur.</span></button>
-    <button class="quiz__opt">Node 4'ün rank'ı düşer ve her şey düzelir<span class="why">Node 4'ün rank'ı node 3'e bağlı; node 3 artık node 4'e bağlanırsa ikisi birbirinin rank'ını sonsuza kadar artırır (count-to-infinity).</span></button>
-  </div>
-  <div class="box box--rule">
-    <span class="box__label">Kural · bir DODAG Version içinde rank hareketi (RFC 6550 §8.2.2.4)</span>
-    <ol>
-      <li>Node, parent set'indeki herhangi bir node'un rank'ına eşit ya da ondan küçük bir rank <strong>ilan edemez</strong>. Yani rank root'tan uzaklaştıkça kesin olarak artar. Loop'ları önleyen kural budur.</li>
-      <li>Node rank'ını <strong>düşürebilir</strong> (root'a yaklaşmak, "moving up"); bu loop riski taşımaz.</li>
-      <li>Node rank'ını <strong>artırmak</strong> ("moving down") isterse sınır var: bu version'da ilan ettiği en düşük rank $L$ ise, en fazla $L + \text{DAGMaxRankIncrease}$ ilan edebilir. Daha fazlası gerekiyorsa rank'ını INFINITE_RANK (0xFFFF) ilan etmelidir. İstisna: DAGMaxRankIncrease $= 0$ ise bu mekanizma kapalıdır ("this mechanism is disabled", RFC 6550 §6.7.6); bu sınır rank artışını engellemez.</li><!-- Kaynak: RFC 6550 §6.7.6 (MaxRankIncrease: "If DAGMaxRankIncrease is 0, then this mechanism is disabled"), §8.2.2.4 kural 3. Contiki RPL acceptable_rank() de max_rankinc == 0 iken sınırı uygulamaz. -->
-    </ol>
-    <ul>
-      <li><strong>Poisoning:</strong> INFINITE_RANK ilan etmek. Child'lar onu parent set'ten çıkarır.</li>
-      <li><strong>Detaching:</strong> parent bulamayan node kendi <em>floating DODAG</em>'ının root'u olur ve bunu DIO ile duyurur.</li>
-      <li><strong>Local repair:</strong> aynı version içinde, bu kurallara uyarak başka parent bulmak.</li>
-      <li><strong>Global repair:</strong> root DODAGVersionNumber'ı artırır. Yeni version'da node'lar eski rank'larıyla sınırlı değildir; DODAG baştan, temiz kurulur. DSDV'deki sequence number fikrinin akrabası: yeni version, eski bilgiyi geçersiz kılar.</li>
-    </ul>
-  </div>
-  <div class="box box--rule">
-    <span class="box__label">Kural · data-path validation (loop tespiti)</span>
-    <p>Kurallar loop'u önlemeye çalışır, ama kaybolan DIO'larla geçici loop'lar yine olabilir. RPL bunu data packet'iyle yakalar: packet'in taşıdığı RPL Packet Information'da yön biti (<strong>O</strong>, down), <strong>R</strong> (Rank-Error), <strong>F</strong> (Forwarding-Error) ve <strong>SenderRank</strong> vardır. Yukarı giden bir packet, rank'ı alıcınınkinden küçük bir node'dan geliyorsa ilerleme yok demektir: tutarsızlık. İlk tespitte R biti set edilir ve packet devam eder; aynı packet'te ikinci tespitte packet atılır ve Trickle timer sıfırlanır (local repair başlar).</p>
-  </div>
-  <div class="w-collection-rpl-box" id="w-rank">
-    <p class="w-collection-rpl-guess"><b>Önce tahmin et:</b> Varsayılan ETX DODAG'ında node 5, node 3'ü parent seçmek istese rank'ı ne olur, DAGMaxRankIncrease = 256 ile izin var mı? Node 7 için node 6? Node 1 için node 3?</p>
-    <div class="w-collection-rpl-ctl">
-      <label>Node <select id="wr-n"></select></label>
-      <label>Önerilen parent <select id="wr-q"></select></label>
-      <label>DAGMaxRankIncrease <input type="text" id="wr-max" value="256" inputmode="numeric" /></label>
-      <button class="btn btn--sm btn--accent" id="wr-go">Kontrol et</button>
-    </div>
-    <div class="w-collection-rpl-err" id="wr-err"></div>
-    <div class="w-collection-rpl-out" id="wr-out"></div>
-    <div class="table-wrap" id="wr-tbl"></div>
-    <p class="src">DODAG, bir önceki widget'ın varsayılan ağından MRHOF ile kurulur. Rank $= 128 \cdot (1 + \text{path ETX})$, yuvarlanmış; $L$ = node'un şimdiki rank'ı (kararlı durumda ilan ettiği en düşük rank). Sadeleştirme: yeni parent set'te yalnızca önerilen parent kalıyor.</p>
-  </div>
-  <div class="box box--trap">
-    <span class="box__label">Tuzaklar</span>
-    <ul>
-      <li>Rank kuralını "her zaman rank'ı en küçük komşuyu seç" diye okumak. Kural kimin parent <em>olamayacağını</em> söyler; kimin seçileceğini objective function söyler.</li>
-      <li>Global ve local repair'ı karıştırmak. Version numarasını yalnızca <strong>root</strong> artırır (global). Bir node'un kendi başına yaptığı onarım local'dir ve aynı version'da kalır.</li>
-      <li>Poisoning'i "node kapanıyor" sanmak. Node data göndermeye devam edebilir; sadece kimsenin onu parent olarak kullanmamasını ilan eder.</li>
-    </ul>
-  </div>
-  <div class="quiz" id="q-rank-2">
-    <p class="quiz__q">Ağın büyük kısmında rank'lar karıştı ve local repair'lar yetişmiyor. Kim, ne yapmalı?</p>
-    <button class="quiz__opt">Her node kendi DODAGVersionNumber'ını artırmalı<span class="why">Version numarası root'a aittir. Her node kendi version'ını açsa tek bir DODAG kalmaz.</span></button>
-    <button class="quiz__opt" data-correct>Root DODAGVersionNumber'ı artırarak global repair başlatmalı<span class="why">Doğru. Yeni version'da node'lar eski rank sınırlarından bağımsız olarak yeniden yerleşir. Yeni version bir Trickle tutarsızlığıdır, bu yüzden DIO'lar hızla yayılır.</span></button>
-    <button class="quiz__opt">Bütün node'lar INFINITE_RANK ilan etmeli<span class="why">Bu herkesi DODAG'dan kopartır ve root'un yeniden başlatması gerekir. Global repair aynı sonucu kontrollü biçimde verir.</span></button>
-  </div>
-  <!-- Kaynak: RFC 6550 §3.2.2 (global vs local repair), §3.4 / §11.2 (loop avoidance, data-path validation; RPL Packet Information O/R/F/SenderRank), §11.2.2.2 (ilk tespit R bit, ikinci tespit drop + Trickle reset), §8.2.2.4 (rank kuralları 1–5), §8.2.2.5 (poisoning), §8.2.2.6 (detaching, floating DODAG), §17 (INFINITE_RANK 0xFFFF) · D&P §7.5.1 (DSDV sequence number fikri) · widget örnekleri python ile doğrulandı (5→3: 725 > 437+256; 7→6: 638 ≤ 595+256). -->
-</section>
-
-<!-- 10 -->
-<section class="lsec" id="trickle" data-min="6">
-  <h2>Trickle timer: sakin ağda sus, değişince konuş</h2>
-  <div class="quiz" id="q-tr-1">
-    <p class="quiz__q">Trickle'da bir node, $c &lt; k$ olduğunda gönderir. Tek bir broadcast alanında 8 node var ve $k = 1$. Her şey tutarlıyken bir interval'de kaç DIO gönderilir (interval'ler senkronsa)?</p>
-    <button class="quiz__opt">8: her node bir tane<span class="why">Bu periyodik yayın olurdu. Trickle'ın amacı tam bunu bastırmak (suppression).</span></button>
-    <button class="quiz__opt" data-correct>1: ilk gönderen diğerlerinin $c$'sini 1 yapar, onlar susar<span class="why">Doğru. $t$'si en erken gelen node gönderir; diğerleri o tutarlı mesajı duyunca $c = 1 \geq k$ olur ve kendi $t$'lerinde susar.</span></button>
-    <button class="quiz__opt">0: her şey tutarlıysa kimse göndermez<span class="why">Tamamen susmak, yeni bir node'un ya da bir değişikliğin fark edilmemesi demek. Trickle her interval'de en az $k$ mesaja izin verir.</span></button>
-  </div>
-  <p>DIO'lar ne sıklıkta gönderilmeli? Sık gönderirsen ağ değişikliğe hızlı uyar ama sürekli enerji yakarsın. Seyrek gönderirsen ucuz olur ama kopan bir parent geç fark edilir. Trickle (RFC 6206) ikisini birden ister: ağ sakinken mesajlar üstel olarak seyrekleşir, bir tutarsızlık görülünce hemen sıklaşır. Fikir ilk olarak sensor ağlarında kod yayımı için ortaya çıktı (D&amp;P s.296: Levis et al. 2004; Maté ve Deluge aynı yaklaşımı kullanır). RPL, DIO'ları bununla zamanlar.</p>
-  <div class="box box--rule">
-    <span class="box__label">Kural · Trickle'ın altı kuralı (RFC 6206 §4.2)</span>
-    <p>Parametreler: $I_{\min}$, $I_{\max}$ ($I_{\min}$'in kaç kez ikiye katlanacağı: "doublings") ve redundancy constant $k$. Değişkenler: interval $I$, zaman $t$, sayaç $c$.</p>
-    <ol>
-      <li>Başlarken $I$, $[I_{\min}, I_{\max}]$ aralığında bir değer alır.</li>
-      <li>Her interval başında $c = 0$ ve $t$, $[I/2, I)$ aralığından rastgele seçilir.</li>
-      <li>Tutarlı (consistent) bir mesaj duyunca $c$ bir artar.</li>
-      <li>$t$ anında node <strong>yalnızca $c &lt; k$ ise</strong> gönderir (suppression).</li>
-      <li>Interval bitince $I$ ikiye katlanır, ama $I_{\max}$'ı geçmez.</li>
-      <li>Tutarsız (inconsistent) bir mesaj duyulursa ve $I &gt; I_{\min}$ ise timer sıfırlanır: $I = I_{\min}$, yeni interval (kural 2). $I$ zaten $I_{\min}$ ise hiçbir şey yapılmaz.</li>
-    </ol>
-  </div>
-  <div class="box box--rule">
-    <span class="box__label">Kural · RPL'de "tutarlı" ve "tutarsız"</span>
-    <ul>
-      <li><strong>Tutarlı:</strong> daha küçük DAGRank'lı bir göndericiden gelen ve alıcının parent set'ini, preferred parent'ını ya da rank'ını değiştirmeyen bir DIO.</li>
-      <li><strong>Tutarsız (timer reset):</strong> data-path validation'da bir tutarsızlık; multicast DIS; yeni bir DODAG Version'a katılmak (örneğin root version'ı artırdığında). Unicast DIS timer'ı sıfırlamaz; ona tek bir unicast DIO ile cevap verilir.</li>
-      <li>RPL'de parametreler DIO'dan öğrenilir: $I_{\min} = 2^{\text{DIOIntervalMin}}$ ms, $I_{\max}$ = $I_{\min}$'in DIOIntervalDoublings kez ikiye katlanmışı, $k$ = DIORedundancyConstant. Varsayılanlar: DIOIntervalMin = 3 ($I_{\min} = 8$ ms), doublings = 20 ($I_{\max} = 8 \text{ ms} \cdot 2^{20} \approx 8389$ s $\approx 2.3$ saat), $k = 10$. RPL'de $k = 0$, "sonsuz" demektir: Trickle hiç bastırmaz.</li>
-    </ul>
-  </div>
-  <div class="box box--example">
-    <span class="box__label">Örnek · bir saatte kaç DIO</span>
-    <p>8 node, tek broadcast alanı, $I_{\min} = 1$ s, 6 doubling ($I_{\max} = 64$ s), $k = 1$, interval'ler senkron. Interval'ler: 1, 2, 4, 8, 16, 32 s (toplam 63 s), sonra hep 64 s. Bir saat (3600 s) içinde ilk 6 interval ve 55 tam 64 s'lik interval biter (son biten 3583 s'de). Sonraki interval'in $t$'si en erken $3583 + 32 = 3615$ s'ye düşer, yani saatin dışında kalır. Her interval'de tam bir DIO çıkar: <strong>61 DIO</strong>. Her node'un saniyede bir DIO yaydığı saf periyodik yayında $8 \times 3600 = 28\,800$ DIO olurdu. Root version'ı artırsa bütün node'lar $I_{\min}$'e döner ve ilk saniyelerde yine hızlı konuşur.</p>
-  </div>
-  <div class="w-collection-rpl-box" id="w-trickle">
-    <p class="w-collection-rpl-guess"><b>Önce tahmin et:</b> $k$'yı 1'den 2'ye çıkarırsan toplam DIO sayısı kabaca ne olur? "Başlangıçlar kaydırılmış" seçeneğini açınca interval başına mesaj sayısı $k$'nın üstüne çıkar mı?</p>
-    <div class="w-collection-rpl-ctl">
-      <label>Node <input type="number" id="wt-n" value="8" min="2" max="12" step="1" /></label>
-      <label>$I_{\min}$ (s) <input type="number" id="wt-imin" value="1" min="0.1" max="10" step="0.1" /></label>
-      <label>Doublings <input type="number" id="wt-dbl" value="4" min="0" max="8" step="1" /></label>
-      <label>$k$ <input type="number" id="wt-k" value="1" min="1" max="10" step="1" /></label>
-      <label>Süre (s) <input type="number" id="wt-T" value="120" min="10" max="600" step="10" /></label>
-    </div>
-    <div class="w-collection-rpl-ctl">
-      <label><input type="checkbox" id="wt-inc" checked /> Tutarsızlık anı (s) <input type="number" id="wt-tinc" value="70" min="0" max="600" step="1" /></label>
-      <label><input type="checkbox" id="wt-desync" /> Başlangıçlar kaydırılmış</label>
-      <label>Seed <input type="number" id="wt-seed" value="7" min="1" max="9999" step="1" /></label>
-      <button class="btn btn--sm btn--accent" id="wt-go">Simüle et</button>
-    </div>
-    <div class="w-collection-rpl-err" id="wt-err"></div>
-    <div class="w-collection-rpl-out" id="wt-out"></div>
-    <div id="wt-step"></div>
-    <p class="w-collection-rpl-legend"><span>● gönderdi</span><span>○ bastırıldı ($c \geq k$)</span><span>| interval sınırı</span><span>kırmızı çizgi: tutarsızlık</span></p>
-    <p class="src">Model: bütün node'lar birbirini duyar ve kayıp yok. Tutarsızlık anında her node bunu duymuş sayılır (örneğin root version'ı artırdı). Karşılaştırma: her node'un $I_{\min}$'de bir yaydığı periyodik yayın.</p>
-  </div>
-  <div class="box box--trap">
-    <span class="box__label">Tuzaklar</span>
-    <ul>
-      <li>$t$'nin $[0, I)$'den seçildiğini sanmak. RFC $[I/2, I)$ der. İlk yarı "listen-only"dir: interval'leri senkron olmayan node'larda, interval'i yeni başlamış bir node'un hemen gönderip başkalarını bastırmadan konuşmasını (short-listen sorunu) engeller.</li>
-      <li>RPL'in varsayılan $k = 10$'unu unutmak. Komşu sayısı 10'dan azsa suppression neredeyse hiç devreye girmez; seyreltmeyi interval'in büyümesi yapar.</li>
-      <li>Tutarsızlıkta node'un hemen gönderdiğini sanmak. Timer sıfırlanır, gönderim yeni ve kısa interval'in $t$ anında olur. Bu bilerek böyledir: herkesin aynı anda cevap vermesi bir broadcast storm yaratırdı.</li>
-      <li>Duty-cycled bir MAC'te broadcast pahalıdır (LPL'de uzun preamble ya da tekrarlı gönderim; TSCH'de shared cell). Trickle'ın tasarrufu bu yüzden enerjide büyük fark yapar.</li>
-    </ul>
-  </div>
-  <div class="box box--exam" data-exam="DP-ex7.1">
-    <span class="box__label">D&amp;P Exercise 7.1 · kitap alıştırması</span>
-    <p>"The previous chapter presented several MAC protocols, while this chapter introduced routing protocols. Can you think of examples how the choice of MAC protocol affects the design, performance, and efficiency of the routing protocol?"</p>
-    <details class="hint"><summary>İpucu 1</summary><div><p>Routing'in control mesajları (DIO, RREQ, flood) hangi tür gönderim? W4'teki LPL MAC'leri o tür gönderimi nasıl yapıyordu?</p></div></details>
-    <details class="hint"><summary>İpucu 2</summary><div><p>ETX'teki "transmission" sayısını MAC'in retry'ı mı yapıyor? TSCH'de bir parent değişince ne güncellenmeli (W5)?</p></div></details>
-    <details class="reveal"><summary>Çözümü göster</summary><div>
-      <ol>
-        <li><strong>Broadcast maliyeti:</strong> duty-cycled (LPL) MAC'lerde komşular farklı anlarda uyanır; bir broadcast ya uzun bir preamble ya da wake-up interval boyunca tekrarlı gönderim ister (W4). Flooding'e ve sık DIO'ya dayanan routing pahalılaşır; Trickle gibi seyreltme mekanizmaları bu yüzden önemli. K&amp;W'nin "wireless multicast advantage"ı da ancak komşular aynı anda dinliyorsa geçerlidir.</li>
-        <li><strong>Link metric'i:</strong> ETX'teki gönderimleri MAC'in ACK ve retransmission'ları yapar; MAC'in retry sayısı ve CCA davranışı ölçülen ETX'i değiştirir. Hidden terminal'ler ve collision'lar (W4) link'i gerçekte olduğundan kötü gösterebilir.</li>
-        <li><strong>Gecikme ve topoloji:</strong> scheduled MAC'lerde (TDMA, TSCH) bir hop'un gecikmesi schedule'a bağlıdır; routing ile schedule birlikte tasarlanmalı ("Scheduling is temporal routing support", W5). Parent değişince TSCH cell'leri de değişmeli (Orchestra parent'tan cell türetir). Sık parent değişimi bu yüzden pahalı: MRHOF hysteresis'inin bir gerekçesi.</li>
-        <li><strong>Asymmetry ve ACK:</strong> MAC ACK kullanmıyorsa $d_r$ ölçülemez; ACK'li bir MAC reverse yönü de test eder.</li>
-        <li><strong>Enerji dağılımı:</strong> sink'e yakın relay'lerin MAC'i daha çok uyanık kalmak zorundadır (çok child, çok RX cell); routing'in yük dengesi MAC'in enerji dağılımını belirler.</li>
-      </ol>
-    </div></details>
-    <p class="src"><a href="https://github.com/AkdenizOS/CSE-427-Wireless-Sensor-Networks/blob/main/resources/books/dargie-poellabauer-fundamentals-of-wireless-sensor-networks.pdf" target="_blank" rel="noopener">Orijinal kitap (D&amp;P, s. 197)</a></p>
-    <!-- Kaynak: D&P Exercise 7.1 (s.197) · cevap W4 (LPL broadcast), W5 (TSCH, Orchestra, "Scheduling is temporal routing support", çok child'lı parent'ın RX cell'leri), K&W §11.2.1 (wireless multicast advantage MAC'e bağlı) ve bu dersin ETX bölümünden derlendi. -->
-  </div>
-  <div class="quiz" id="q-tr-2">
-    <p class="quiz__q">Bir node'un Trickle interval'i şu an $I_{\max}$'ta. Komşusundan, kendisinin bulunduğundan daha yeni bir DODAG Version'lı bir DIO duyuyor ve o version'a katılıyor. Ne olur?</p>
-    <button class="quiz__opt">Hiçbir şey; tutarlı mesajlar sadece $c$'yi artırır<span class="why">Yeni bir DODAG Version'a katılmak RFC 6550'de açıkça bir tutarsızlık olarak sayılıyor.</span></button>
-    <button class="quiz__opt" data-correct>Timer sıfırlanır: $I = I_{\min}$; node kısa süre içinde yeni version'ı DIO ile yayar<span class="why">Doğru. Global repair'ın ağda hızla yayılmasını sağlayan mekanizma bu.</span></button>
-    <button class="quiz__opt">Node hemen, beklemeden bir DIO gönderir<span class="why">Trickle tek gönderim anı olarak $t$'yi kullanır; reset'ten sonra yeni interval'in $t$'sini bekler. Hemen cevap broadcast storm'a yol açardı.</span></button>
-  </div>
-  <!-- Kaynak: RFC 6206 §4.1 (Imin, Imax doublings, k; 100 ms · 2^16 örneği), §4.2 (altı kural, gecikmeli cevabın gerekçesi), §5 (listen-only period) · RFC 6550 §8.3 (consistent/inconsistent listesi, unicast DIS), §8.3.1 (Imin = 2^DIOIntervalMin ms, k = 0 sonsuz), §17 (DEFAULT_DIO_INTERVAL_MIN 3 → 8 ms, DOUBLINGS 20 → 2.3 h, REDUNDANCY 10) · D&P s.295–296 (Trickle, Maté, Deluge) · örnek: 1+2+4+8+16+32 = 63 s, (3600−63)/64 = 55.27 → 6 + 55 = 61 DIO (kısmi interval'in t'si ≥ 3615 s); 8·3600 = 28 800; widget simülasyonu da 61 veriyor (node ile doğrulandı). -->
-</section>
-
-<!-- 11 -->
-<section class="lsec" id="downward" data-min="6">
-  <h2>Downward route: DAO, storing ve non-storing</h2>
-  <div class="quiz" id="q-down-1">
-    <p class="quiz__q">Upward route'lar DIO ile kuruldu. Root, derindeki node 9'a bir komut göndermek istiyor. Neden DIO'lar yetmez?</p>
-    <button class="quiz__opt" data-correct>DIO'lar her node'a sadece "yukarısı nerede" bilgisini verir; kimse altında hangi adreslerin olduğunu bilmez<span class="why">Doğru. Aşağı yön için her hedefin kendini yukarı bildirmesi gerekir: DAO.</span></button>
-    <button class="quiz__opt">DIO'lar sadece root'tan gönderilir<span class="why">Her node kendi DIO'sunu yayar. Sorun yönde değil, içerikte: DIO bir adres listesi taşımaz.</span></button>
-    <button class="quiz__opt">Yeter; packet DIO'ların geldiği yolu izler<span class="why">DIO'lar broadcast'tir; bir node'un hangi child'ının altında 9 olduğunu söylemez.</span></button>
-  </div>
-  <p>RPL'in aşağı yönü, DIO'daki <strong>MOP</strong> (Mode of Operation) alanıyla bütün DODAG için root tarafından seçilir:</p>
-  <div class="table-wrap"><table>
-    <tr><th>MOP</th><th>Anlamı</th></tr>
-    <tr><td>0</td><td>Downward route yok; DAO gönderilmez. Sadece collection.</td></tr>
-    <tr><td>1</td><td>Non-storing mode</td></tr>
-    <tr><td>2</td><td>Storing mode, multicast desteği yok</td></tr>
-    <tr><td>3</td><td>Storing mode, multicast desteğiyle</td></tr>
-  </table></div>
-  <div class="box box--rule">
-    <span class="box__label">Kural · iki mod</span>
-    <ul>
-      <li><strong>Storing mode:</strong> DAO, link-local adreslerle bir hop yukarı, DAO parent'a gider. Her router "bu hedef şu child'ımın altında" diye bir satır saklar ve kendi DAO'sunu yukarı iletir. Downward packet her hop'ta tabloya bakılarak, IPv6 destination adresine göre iletilir. P2P packet ortak bir ataya kadar çıkar, oradan iner.</li>
-      <li><strong>Non-storing mode:</strong> node'lar route saklamaz. Her node DAO'sunu doğrudan root'a (global ya da unique-local adresle) gönderir ve içinde parent'ını bildirir. Root, bu "child → parent" kayıtlarından her hedefe yolu kendisi kurar ve packet'e bir <strong>source routing header</strong> (SRH, RFC 6554, IPv6 Routing Header type 3) ekler. P2P packet önce root'a çıkar, root onu (bir IPv6-in-IPv6 tünelinde) source route ile indirir.</li>
-      <li>Bir node, root'un ilan ettiği MOP'u destekleyemiyorsa ancak <em>leaf</em> olarak katılabilir.</li>
-      <li>Parent değişince eski parent'a bir <strong>No-Path DAO</strong> ile route silinir (storing).</li>
-    </ul>
-  </div>
-  <div class="box box--rule">
-    <span class="box__label">Kural · bedeller</span>
-    <div class="table-wrap"><table>
-      <tr><th></th><th>Storing</th><th>Non-storing</th></tr>
-      <tr><td>Bellek</td><td>Her router alt ağacının bütün hedeflerini saklar; root'a yakın node'larda tablo büyür (W1: "Where does this state live?").</td><td>Yalnızca root saklar (her node için bir parent kaydı). Node'lar sadece default route tutar.</td></tr>
-      <tr><td>Header</td><td>Ek header yok.</td><td>SRH, path uzadıkça büyür: $8 + (n-1)(16 - \text{CmprI}) + (16 - \text{CmprE})$ byte, 8'in katına tamamlanır ($n$ = SRH'deki adres sayısı).</td></tr>
-      <tr><td>P2P yolu</td><td>Ortak ataya kadar; çoğu zaman kısa.</td><td>Hep root üzerinden; root bir darboğaz ve single point of failure.</td></tr>
-      <tr><td>Parent değişimi</td><td>Ara node'ların tabloları güncellenmeli (DAO, No-Path DAO).</td><td>Sadece yeni parent'ı root'a bildiren tek bir DAO.</td></tr>
-    </table></div>
-  </div>
-  <div class="w-collection-rpl-box" id="w-down">
-    <p class="w-collection-rpl-guess"><b>Önce tahmin et:</b> Node 4'ten node 8'e bir packet: storing mode'da kaç hop, non-storing mode'da kaç hop? Root'tan node 9'a (derinlik 5) non-storing'de, adresler sıkıştırılmadan SRH kaç byte?</p>
-    <div class="w-collection-rpl-ctl">
-      <label>Mod <select id="wn-mode"><option value="s">Storing</option><option value="n">Non-storing</option></select></label>
-      <label>Kaynak <select id="wn-src"></select></label>
-      <label>Hedef <select id="wn-dst"></select></label>
-      <label>Adres sıkıştırma <select id="wn-cmp"><option value="0">yok (16 B/adres)</option><option value="8">ortak /64 prefix (8 B)</option><option value="14">16-bit kısa (2 B)</option></select></label>
-      <button class="btn btn--sm btn--accent" id="wn-go">Yolu göster</button>
-    </div>
-    <div class="w-collection-rpl-err" id="wn-err"></div>
-    <div class="w-collection-rpl-out" id="wn-out"></div>
-    <div id="wn-step"></div>
-    <div class="table-wrap" id="wn-tbl"></div>
-    <p class="src">SRH boyu RFC 6554 §3'e göre: 8 byte'lık sabit kısım + adresler + 8'in katına padding. İlk hop'un adresi IPv6 destination alanında taşınır, bu yüzden $h$ hop'luk bir inişte SRH'de $n = h - 1$ adres bulunur. Kaynak root değilse root'un eklediği 40 byte'lık dış IPv6 header'ı ayrıca gösterilir.</p>
-  </div>
-  <div class="box box--trap">
-    <span class="box__label">Tuzaklar</span>
-    <ul>
-      <li>Storing mode'da sadece root'un tablo tuttuğunu sanmak. Tersine: storing'de bütün router'lar tutar, non-storing'de yalnızca root.</li>
-      <li>Non-storing mode'da DAO'nun parent'a gittiğini sanmak. DAO doğrudan root'a gider (uçtan uca), içinde parent bilgisi vardır.</li>
-      <li>Non-storing'i "bedava" sanmak. Node'ların RAM'i kurtulur, ama header byte'ları ve root çevresindeki trafik artar. 127 byte'lık bir 802.15.4 frame'inde birkaç onluk byte'lık bir SRH fragmentation'a yol açabilir (naming-6lowpan dersi).</li>
-      <li>Upward trafiğin mod'dan etkilendiğini sanmak. İki modda da upward route aynıdır: preferred parent.</li>
-    </ul>
-  </div>
-  <div class="quiz" id="q-down-2">
-    <p class="quiz__q">RAM'i çok küçük (birkaç KB) mote'lardan oluşan, root'u güçlü bir border router olan bir ağ için hangi MOP daha uygun? Root'un mote'lara komut gönderebilmesi de gerekiyor.</p>
-    <button class="quiz__opt" data-correct>Non-storing (MOP 1): route state'i güçlü root'ta tutulur<span class="why">Doğru. Mote'lar sadece default route tutar. Bedel: SRH header'ı ve her downward/P2P packet'in root'tan geçmesi.</span></button>
-    <button class="quiz__opt">Storing (MOP 2): her mote kendi alt ağacını bilir<span class="why">Root'a yakın mote'lar yüzlerce satır saklamak zorunda kalabilir; küçük RAM'de bu en riskli seçenek.</span></button>
-    <button class="quiz__opt">MOP 0: downward route gerekmez<span class="why">Ancak ağa hiç komut ya da sorgu gönderilmeyecekse. Burada root komut gönderecek, yani downward route gerekiyor.</span></button>
-  </div>
-  <!-- Kaynak: RFC 6550 §4.2 (P2MP), §4.3 (P2P ortak ata), §6.3.1 (MOP tablosu, Şekil 15), §6.4.3 (No-Path DAO), §9.1–9.2 (DAO parent, link-local vs global adres, storing'de bütün non-root non-leaf node'lar saklar, non-storing'de root), §9.7 (non-storing: DAO root'a, transit info'da parent), §9.8 (storing) · RFC 6554 §2–3 (SRH format, CmprI/CmprE/Pad, type 3, IPv6-in-IPv6) · W1 xml slayt 14 ("Where does this state live?") · W5 (RPL control shared cell) · widget sayıları node + python ile doğrulandı. -->
-</section>
-
-<!-- 12 -->
-<section class="lsec" id="final" data-min="5">
-  <h2>Son kontrol</h2>
-  <div class="quiz" id="q-final-1">
-    <p class="quiz__q">Bir link'in $d_f = 0.8$, $d_r = 0.5$. Link ETX'i kaç?</p>
-    <button class="quiz__opt">1.3<span class="why">$d_f$ ile $d_r$ toplanmaz. Başarı ikisinin birlikte olmasıdır: çarp, sonra tersini al.</span></button>
-    <button class="quiz__opt" data-correct>2.5<span class="why">Doğru: $1/(0.8 \times 0.5) = 1/0.4 = 2.5$.</span></button>
-    <button class="quiz__opt">1.25<span class="why">Bu sadece forward yönü ($1/0.8$). ACK dönmezse de yeniden gönderilir.</span></button>
-  </div>
-  <div class="quiz" id="q-final-2">
-    <p class="quiz__q">Hangisi RPL'de bir Trickle timer reset'ine (tutarsızlık) yol açmaz?</p>
-    <button class="quiz__opt">Multicast DIS almak<span class="why">RFC 6550 bunu açıkça tutarsızlık sayıyor: yeni bir node DODAG bilgisi istiyor, hızlı DIO gerekli.</span></button>
-    <button class="quiz__opt">Yeni bir DODAG Version'a katılmak<span class="why">Bu da tutarsızlık: global repair'ın hızlı yayılması buna dayanıyor.</span></button>
-    <button class="quiz__opt" data-correct>Daha küçük rank'lı bir komşudan, kendi parent'ını ve rank'ını değiştirmeyen bir DIO almak<span class="why">Doğru. Bu tutarlı bir mesajdır; sadece $c$'yi artırır ve suppression'a katkı yapar.</span></button>
-  </div>
-  <div class="quiz" id="q-final-3">
-    <p class="quiz__q">Storing mode'da root'un hemen altındaki bir node'un 40 node'luk bir alt ağacı var. Non-storing'e geçilirse bu node'un routing tablosu ne olur?</p>
-    <button class="quiz__opt">40 satırdan 80 satıra çıkar<span class="why">Non-storing'de ara node'lar downward route saklamaz.</span></button>
-    <button class="quiz__opt" data-correct>Downward satırları kalkar; sadece parent'a giden default route kalır<span class="why">Doğru. 40 hedefin bilgisi artık root'ta, source route olarak. Bu node'dan geçen downward packet'ler SRH'yi izler.</span></button>
-    <button class="quiz__opt">Değişmez; MOP sadece root'u etkiler<span class="why">MOP bütün DODAG'ın davranışını belirler ve her node uymak zorundadır (uymayan yalnızca leaf olabilir).</span></button>
-  </div>
-  <div class="quiz" id="q-final-4">
-    <p class="quiz__q">MRHOF'ta threshold 1.5 ETX. Mevcut yol 4.0, yeni bulunan yol 2.4. Node ne yapar?</p>
-    <button class="quiz__opt">Kalır; hysteresis değişimi engeller<span class="why">Kazanç $4.0 - 2.4 = 1.6$, eşikten (1.5) büyük. Hysteresis yalnızca küçük kazançları yok sayar.</span></button>
-    <button class="quiz__opt" data-correct>Yeni parent'a geçer; kazanç (1.6) eşiği aşıyor<span class="why">Doğru. Eşiği aşan bir iyileşme gerçek bir değişim sayılır.</span></button>
-    <button class="quiz__opt">Global repair ister<span class="why">Parent değişimi node'un yerel kararıdır; version'ı yalnızca root artırır ve buna gerek yok.</span></button>
-  </div>
-  <div class="quiz" id="q-final-5">
-    <p class="quiz__q">Hocanın W3'teki uyarısı ("The shortest or lowest-ETX path is not always the best long-term choice") RPL'in hangi parçasıyla ele alınabilir?</p>
-    <button class="quiz__opt">Trickle timer'la<span class="why">Trickle control mesajlarının zamanlamasını yönetir; hangi parent'ın seçileceğine karışmaz.</span></button>
-    <button class="quiz__opt">MOP seçimiyle<span class="why">MOP downward route'ların nasıl tutulacağını belirler, upward yükü dağıtmaz.</span></button>
-    <button class="quiz__opt" data-correct>Objective function ve metric seçimiyle: kalan enerji gibi node metric'leri ya da yük hesaba katılabilir<span class="why">Doğru. RPL, OF ile metric'leri (RFC 6551'de node energy dahil) protokolden ayırır. ETX'e dayalı MRHOF sadece bir seçenek.</span></button>
-  </div>
-  <!-- Sıradaki konu (W8): Routing II, robustness ve mobility. Bu derste kısa geçilen multipath ve mobile sink orada genişleyecek. -->
 </section>
 
         </article>

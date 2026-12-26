@@ -17,7 +17,7 @@ No past papers yet. Add any you find here as `<year>-<type>.pdf`
   - Out of scope: W6 slide 32 onward (Neighbor Discovery, 6LN/6LR/6LBR, CoAP, MQTT-SN) and W7.
 - [ ] [AkdenizOS Lab · CSE 427](https://akdenizos.org/lab/cse-427/) — lessons aligned with the study guide; every guide question placed in its lesson.
 - [ ] [Practice midterm](practice-midterm/practice-midterm.pdf) (weeks 1-7, 90 min) — check with the [answer key](practice-midterm/practice-midterm-answers.pdf). Practice paper, not issued by the instructor; HTML sources next to the PDFs.
-- [ ] Week slides and the "Key concepts" of each week file
+- [ ] The instructor's [slides](../resources/2026-2027-fall/)
 
 ## Final
 
@@ -26,11 +26,11 @@ No past papers yet. Add any you find here as `<year>-<type>.pdf`
 
   | Part | Topics | Read with |
   |------|--------|-----------|
-  | A — Week 6, part 2 | Neighbor Discovery, CoAP, MQTT-SN, choosing a protocol, byte budget | [weeks/06](../weeks/06-naming-addressing-and-6lowpan.md) |
-  | B — Week 7 | ETX, DODAG and Rank, OF0/MRHOF, DIO/DIS/DAO, Trickle, storing vs non-storing, churn | [weeks/07](../weeks/07-routing-i-collection-and-rpl.md) |
-  | C — Coverage and topology control | Rs vs Rc, k-coverage, density, sleep scheduling, TX power, LEACH, Lab 9 | [weeks/08](../weeks/08-routing-ii-robustness-and-mobility.md) |
-  | D — In-network processing | TAG, compression, event detection, TinyML, Lab 10 | [weeks/13](../weeks/13-data-processing-and-edge-intelligence.md) |
+  | A — Week 6, part 2 | Neighbor Discovery, CoAP, MQTT-SN, choosing a protocol, byte budget | [Neighbor Discovery, CoAP ve MQTT-SN](https://akdenizos.org/lab/cse-427/?konu=nd-coap-mqttsn) |
+  | B — Week 7 | ETX, DODAG and Rank, OF0/MRHOF, DIO/DIS/DAO, Trickle, storing vs non-storing, churn | [Collection tree, ETX ve RPL](https://akdenizos.org/lab/cse-427/?konu=collection-rpl) |
+  | C — Coverage and topology control | Rs vs Rc, k-coverage, density, sleep scheduling, TX power, LEACH, Lab 9 | [Coverage ve topology control](https://akdenizos.org/lab/cse-427/?konu=coverage-topology) |
+  | D — In-network processing | TAG, compression, event detection, TinyML, Lab 10 | [In-network processing](https://akdenizos.org/lab/cse-427/?konu=in-network-processing) |
 
 - [ ] The instructor exempted the class from the final topic whose recording was not shared; the announcement does not name the topic.
 - [ ] The instructor also asks you to go over the existing lecture notes, so use the [recitation sheet with answers](../resources/2026-2027-fall/27G%20427%20WSN%20Recitation.pdf) to refresh weeks 1–6.
-- [ ] Week slides and the "Key concepts" of each week file
+- [ ] The instructor's [slides](../resources/2026-2027-fall/)

@@ -34,12 +34,13 @@
     .w-intro-hardware-tl i { display: block; height: 100%; }
   </style>
 <header class="lesson-head">
-          <div class="lesson-head__meta"><span class="chip">W1</span><span class="chip chip--exam">Vize kapsamı</span><span class="chip">W1 lab</span><span class="src">~74 dk · 12 bölüm</span></div>
+          <div class="lesson-head__meta"><span class="chip">W1</span><span class="chip chip--vize">Vize kapsamı</span><span class="chip">W1 lab</span><span class="src">~74 dk · 12 bölüm</span></div>
           <h1>WSN nedir, constraint'ler ve mote anatomy</h1>
           <p class="lead">Dersin temeli: bir wireless sensor network (WSN) nedir, tasarımı hangi altı constraint zorlar, bir application nasıl sınıflanır, bir mote'un içinde hangi bloklar vardır ve Contiki 3.0 ile Cooja'da ilk simülasyon nasıl kurulur. Hepsi W1 slaytlarının sırasıyla.</p>
+          <p>Hocanın slaytları: <a href="https://github.com/AkdenizOS/CSE-427-Wireless-Sensor-Networks/blob/main/resources/2026-2027-fall/Week_1_WSN_Introduction_Hardware_Anatomy.pptm" target="_blank" rel="noopener">W1</a></p>
           <p class="src">Not: Hocanın W1 hedefi, slayt 2: "Evaluation in Week 1 should check vocabulary, mental model, and tool readiness." Yani bu haftadan kelimeleri doğru kullanmak, bir ölçümün yolunu anlatabilmek ve Cooja'yı tanımak beklenir. Dersin sınavı İngilizce; bu sayfa hocanın study guide'ına hizalıdır. Bu sayfadaki "slayt N" numaraları PowerPoint'teki sıradır; slaytın alt köşesinde yazan numara 3 fazladır (slayt 26 = sayfa 29).</p>
           <p class="src">Hocanın study guide'ı: <a href="https://manolya.github.io/WSNMidtermStudyGuide/#s1">§1</a> — çelişki varsa guide geçerli.</p>
-          <!-- Kaynak: resources/2026-2027-fall/Week_1_WSN_Introduction_Hardware_Anatomy.pptm (xml slayt 1–57; sayfa altındaki numara = xml + 3) · weeks/01-introduction-and-hardware-anatomy.md (Key concepts, Lab, Practice, Notes — Efe: Lab ve Exam-worthy) · assignments/2026-2027-fall-efe/week1 (README, Week1-Hello.csc, Week1-Broadcast.csc, video-script.md) · course-info.md · Karl & Willig Ch.1 (1.3, 1.4) ve Ch.2.1 · Dargie & Poellabauer Ch.3 (3.3) ve Ch.4 (4.1.7, 4.3.3) · W3 lab tutorial slayt 27 (akım modeli). -->
+          <!-- Kaynak: resources/2026-2027-fall/Week_1_WSN_Introduction_Hardware_Anatomy.pptm (xml slayt 1–57; sayfa altındaki numara = xml + 3) · W1 haftalık plan (git geçmişi) (Key concepts, Lab, Practice, Notes — Efe: Lab ve Exam-worthy) · assignments/2026-2027-fall-efe/week1 (README, Week1-Hello.csc, Week1-Broadcast.csc, video-script.md) · course-info.md · Karl & Willig Ch.1 (1.3, 1.4) ve Ch.2.1 · Dargie & Poellabauer Ch.3 (3.3) ve Ch.4 (4.1.7, 4.3.3) · W3 lab tutorial slayt 27 (akım modeli). -->
         </header>
 
 <article class="lesson">
@@ -483,9 +484,9 @@
       <span id="gh-score" class="src" aria-live="polite"></span>
     </div>
   </div>
-  <div class="box box--exam" data-exam="W1-s26-greenhouse"><span class="box__label">W1 slayt 26 + weeks/01 Practice · slayt sorusu · Rec 1f</span>
+  <div class="box box--exam" data-exam="W1-s26-greenhouse"><span class="box__label">W1 slayt 26 + W1 alıştırması · slayt sorusu · Rec 1f</span>
     <p>Slayt 26'nın sorusu: "Mini case: greenhouse WSN. Periodic: temperature and humidity every minute. Event-driven: report overheating or irrigation failure immediately. Query-driven: operator requests current battery level or last 24-hour trend. Control: actuator nodes open vents or start irrigation. Gateway: forwards measurements to a dashboard and logs commands. <strong>Which messages need reliability, low latency, or authentication?</strong>"</p>
-    <p>weeks/01 Practice listesindeki karşılığı: "Classify a greenhouse WSN's messages: periodic, event-driven, query-driven, control — which need reliability, low latency or authentication?"</p>
+    <p>W1 alıştırma listesindeki karşılığı: "Classify a greenhouse WSN's messages: periodic, event-driven, query-driven, control — which need reliability, low latency or authentication?"</p>
     <details class="hint"><summary>İpucu 1</summary><div><p>Her mesaj için iki soru sor: "Bu kaybolursa ne olur?" (reliability) ve "Bu geç gelirse ne olur?" (latency). Sonra yönüne bak: mote'tan gateway'e mi (ölçüm), gateway'den mote'a mı (komut)?</p></div></details>
     <details class="hint"><summary>İpucu 2</summary><div><p>Authentication, sahte bir mesajın fiziksel bir şeyi değiştirebildiği yerde zorunlu hale gelir (slayt 18: "Actuation links need stronger safety and authentication requirements"). Gateway'in komutları logladığını da unutma.</p></div></details>
     <details class="reveal"><summary>Çözümü göster</summary><div>
@@ -503,9 +504,9 @@
       <p><strong>Answer.</strong> "Periodic readings tolerate loss and delay: a missed value is replaced one minute later (monitoring, slide 25). Event reports (overheating, irrigation failure) need reliability and low latency because they are rare and time-critical. Queries need moderate reliability and no tight deadline; the operator can repeat the query. Control commands (open vents, start irrigation) need authentication, integrity and reliable delivery, above all authentication: a forged or wrong valve command changes the physical state and can cause damage. That is why the gateway also logs commands."</p>
       <p>Neden: soru hocanın "monitoring vs control" ayrımını test ediyor. Puanın çoğu şu cümleden gelir: control mesajları authentication ister, çünkü fiziksel durumu değiştirir.</p>
     </div></details>
-    <p class="src"><a href="https://github.com/AkdenizOS/CSE-427-Wireless-Sensor-Networks/blob/main/resources/2026-2027-fall/Week_1_WSN_Introduction_Hardware_Anatomy.pptm">Orijinal slayt (W1, slayt 26; sayfa altında 29)</a> · <a href="https://github.com/AkdenizOS/CSE-427-Wireless-Sensor-Networks/blob/main/weeks/01-introduction-and-hardware-anatomy.md">weeks/01 Practice</a></p>
+    <p class="src"><a href="https://github.com/AkdenizOS/CSE-427-Wireless-Sensor-Networks/blob/main/resources/2026-2027-fall/Week_1_WSN_Introduction_Hardware_Anatomy.pptm">Orijinal slayt (W1, slayt 26; sayfa altında 29)</a></p>
     <!-- Kaynak: hocanın study guide'ı §8, Rec 1f (G006, mevcut kutuyla birleştirildi) -->
-    <!-- Kaynak: W1 xml slayt 26 (alt köşe 29) · weeks/01 ## Practice ilk madde. Referans cevap yok; tablo slayt 18, 23, 25'ten türetildi. -->
+    <!-- Kaynak: W1 xml slayt 26 (alt köşe 29) · W1 haftalık plan (git geçmişi) ## Practice ilk madde. Referans cevap yok; tablo slayt 18, 23, 25'ten türetildi. -->
   </div>
   <div class="box box--trap">
     <span class="box__label">Tuzaklar</span>
@@ -588,7 +589,7 @@
     <svg class="w-intro-hardware-svg" id="bd-svg" viewBox="0 0 640 200" role="img" aria-label="Kurduğun block diagram"></svg>
     <div class="w-intro-hardware-ctl"><button class="btn btn--sm" id="bd-reset">Baştan</button><span class="src" id="bd-step"></span></div>
   </div>
-  <div class="box box--exam" data-exam="W1-practice-block-diagram"><span class="box__label">weeks/01 Practice · ödev sorusu · Rec 1e</span>
+  <div class="box box--exam" data-exam="W1-practice-block-diagram"><span class="box__label">W1 alıştırması · ödev sorusu · Rec 1e</span>
     <p>"Draw the mote block diagram from memory." (Rec 1e: "Draw the mote block diagram and state which two subsystems dominate lifetime.") (Slayt 2'deki öğrenme hedefi: "Draw and explain a mote hardware architecture.")</p>
     <details class="hint"><summary>İpucu 1</summary><div><p>Önce veri akışını soldan sağa yaz: fiziksel dünyadan havaya. Beş blok.</p></div></details>
     <details class="hint"><summary>İpucu 2</summary><div><p>Sonra zincirin dışında kalan iki bloğu ekle: biri MCU'nun yanında, biri hepsinin altında. "Explain" kısmı için her bloğa bir cümle ve lifetime cümlesi.</p></div></details>
@@ -597,7 +598,7 @@
       <p><strong>Answer.</strong> "Sensors convert a physical quantity into an electrical signal. The ADC turns the analog signal into numbers. The MCU runs the OS, the application and the protocol stack, and decides when and what to transmit. The radio transceiver sends and receives frames (states: TX, RX, idle, sleep) through the antenna. Memory holds the firmware (flash) and the runtime state: buffers, queues, neighbor and routing tables (RAM). The power subsystem (battery, regulator, sometimes a harvester) feeds every block. The radio and the power subsystem dominate lifetime: the radio is the largest consumer, especially in idle listening, and the battery fixes the energy budget."</p>
     </div></details>
     <!-- Kaynak: hocanın study guide'ı §8, Rec 1e (G005, mevcut kutuyla birleştirildi) -->
-    <!-- Kaynak: weeks/01 ## Practice ikinci madde · W1 xml slayt 2, 28, 29, 33. -->
+    <!-- Kaynak: W1 haftalık plan (git geçmişi) ## Practice ikinci madde · W1 xml slayt 2, 28, 29, 33. -->
   </div>
   <div class="box box--trap">
     <span class="box__label">Tuzaklar</span>
@@ -723,7 +724,7 @@
       <li>"MSPSim simüle eder" deme; MSPSim <em>emulate</em> eder (gerçek makine kodunu çalıştırır). Simülasyon yapan Cooja'nın radio medium'udur.</li>
     </ul>
   </div>
-  <!-- Kaynak: W1 xml slayt 37–39 · weeks/01 Notes — Efe (Exam-worthy: MSPSim emulation vs simulation, cross-compilation) · video-script.md Part 5. Datasheet değerleri Moteiv Tmote Sky datasheet'inden, slaytta yok. -->
+  <!-- Kaynak: W1 xml slayt 37–39 · W1 haftalık plan (git geçmişi) Notes — Efe (Exam-worthy: MSPSim emulation vs simulation, cross-compilation) · video-script.md Part 5. Datasheet değerleri Moteiv Tmote Sky datasheet'inden, slaytta yok. -->
   <div class="quiz" id="q-plat-faithful">
     <p class="quiz__q">CPU'nun bir işlemde ne kadar süre aktif kaldığını Sky donanımına en yakın biçimde ölçmek istiyorsun. Hangi mote type?</p>
     <button class="quiz__opt" data-correct>Sky mote (MSPSim ile emulate edilen)<span class="why">Doğru. Gerçek MSP430 makine kodu instruction instruction çalışır; timing donanıma yakındır.</span></button>
@@ -847,7 +848,7 @@ PROCESS_WAIT_EVENT_UNTIL(etimer_expired(&amp;timer));</code></pre>
       <li>Rime "channel 129" ile radio channel 26'yı karıştırma: biri yazılım seviyesinde bir bağlantı numarası, diğeri IEEE 802.15.4 fiziksel kanalı.</li>
     </ul>
   </div>
-  <!-- Kaynak: W1 xml slayt 41, 51–53 · Dargie & Poellabauer §4.1.7, §4.3.3 · weeks/01 Notes — Efe (boot line, Exam-worthy) · video-script.md Part 4 (example-broadcast.c, Rime channel 129, etimer 4–8 s) · W3 lab tutorial slayt 27 (CPU 1.8 mA, LPM 0.0545 mA). Stepper'daki kod sense_process özgün bir örnek. -->
+  <!-- Kaynak: W1 xml slayt 41, 51–53 · Dargie & Poellabauer §4.1.7, §4.3.3 · W1 haftalık plan (git geçmişi) Notes — Efe (boot line, Exam-worthy) · video-script.md Part 4 (example-broadcast.c, Rime channel 129, etimer 4–8 s) · W3 lab tutorial slayt 27 (CPU 1.8 mA, LPM 0.0545 mA). Stepper'daki kod sense_process özgün bir örnek. -->
   <div class="quiz" id="q-ct-wait">
     <p class="quiz__q">Process <code>PROCESS_WAIT_EVENT_UNTIL(…)</code> satırına geldi; koşul <code>etimer_expired(&amp;timer)</code> henüz yanlış. Ne olur?</p>
     <button class="quiz__opt">CPU timer dolana kadar döngüde koşul kontrol eder.<span class="why">Bu busy waiting olurdu. Makro tam tersini yapar: koşul yanlışsa process kontrolü kernel'a geri verir.</span></button>
@@ -936,18 +937,17 @@ PROCESS_WAIT_EVENT_UNTIL(etimer_expired(&amp;timer));</code></pre>
       <li><strong>Timeline</strong>: her mote'ta kısa ve periyodik channel check'ler (8 Hz), sadece gönderende uzun bir transmit patlaması.</li>
     </ul>
   </div>
-  <div class="box box--exam" data-exam="W1-practice-cooja-windows"><span class="box__label">weeks/01 Practice + slayt 47 · slayt sorusu</span>
+  <div class="box box--exam" data-exam="W1-practice-cooja-windows"><span class="box__label">W1 alıştırması + slayt 47 · slayt sorusu</span>
     <p>"Point to each Cooja window and say what it shows." Slayt 47: "Ask students to point to each window before starting the lab task."</p>
     <details class="hint"><summary>İpucu 1</summary><div><p>Beş pencere var. Her biri için "ne görürüm?" sorusunun tek kelimelik cevabını düşün: konum, metin, zaman, kontrol, paket.</p></div></details>
     <details class="hint"><summary>İpucu 2</summary><div><p>Efe'nin lab gözlemlerini pencerelere eşle: range daireleri hangisinde, "broadcast message sent" hangisinde, 8 Hz channel check'ler hangisinde, <code>11418+36</code> hangisinde?</p></div></details>
     <details class="reveal"><summary>Çözümü göster</summary><div>
       <p><strong>Answer.</strong> "<em>Network</em> shows mote positions and radio links (with the UDGM view: the green transmission range and the grey interference range). <em>Mote Output</em> shows each mote's serial/printf output, e.g. 'broadcast message sent'. <em>Timeline</em> shows radio, LED and execution activity over time; with ContikiMAC it shows the short 8 Hz channel checks. <em>Simulation Control</em> starts and pauses the simulation and sets its speed. <em>Radio Messages</em> lists the frames on the air with source, destination and payload bytes."</p>
     </div></details>
-    <p class="src"><a href="https://github.com/AkdenizOS/CSE-427-Wireless-Sensor-Networks/blob/main/weeks/01-introduction-and-hardware-anatomy.md">weeks/01 Practice</a></p>
-    <!-- Kaynak: weeks/01 ## Practice üçüncü madde · W1 xml slayt 47 (alt köşe 50) · weeks/01 Notes — Efe → Lab. -->
+    <!-- Kaynak: W1 haftalık plan (git geçmişi) ## Practice üçüncü madde · W1 xml slayt 47 (alt köşe 50) · W1 haftalık plan (git geçmişi) Notes — Efe → Lab. -->
   </div>
   <div class="box box--exam" data-exam="W1-lab-video"><span class="box__label">W1 lab teslimi (bonus puan) · lab görevi</span>
-    <p>Teams'teki görev (weeks/01 Submission'dan): "A video showing your work: VMware installation, Instant Contiki 3.0, the configuration. A basic Sky mote project that <strong>sends packets while the simulation is running</strong>." Video kuralları: en az 10 dakika, tam ekran, kamerada sen, "how you completed the task and why you got your results" İngilizce anlatılacak.</p>
+    <p>Teams'teki görev (W1 lab): "A video showing your work: VMware installation, Instant Contiki 3.0, the configuration. A basic Sky mote project that <strong>sends packets while the simulation is running</strong>." Video kuralları: en az 10 dakika, tam ekran, kamerada sen, "how you completed the task and why you got your results" İngilizce anlatılacak.</p>
     <details class="hint"><summary>İpucu 1</summary><div><p>hello-world paket göndermez; sadece bir kez basar. Paket gönderen hazır bir örnek gerek: <code>examples/rime/</code> klasörüne bak.</p></div></details>
     <details class="hint"><summary>İpucu 2</summary><div><p>"Why you got your results" kısmı puanın asıl yeri: her gözlemi bir mekanizmaya bağla (UDGM range, broadcast'te ACK olmaması, ContikiMAC tekrarları, duty cycling).</p></div></details>
     <details class="reveal"><summary>Çözümü göster</summary><div>
@@ -961,8 +961,8 @@ PROCESS_WAIT_EVENT_UNTIL(etimer_expired(&amp;timer));</code></pre>
       </ol>
       <p>Anlatım cümlesi örneği: "One 'Hello' appears as many frames in Radio Messages because ContikiMAC repeats a broadcast for a whole wake-up interval, so that every sleeping neighbor catches it during one of its channel checks. A broadcast is never acknowledged, so the sender cannot know who received it."</p>
     </div></details>
-    <p class="src"><a href="https://github.com/AkdenizOS/CSE-427-Wireless-Sensor-Networks/blob/main/assignments/2026-2027-fall-efe/week1/Week1-Broadcast.csc">Efe'nin Week1-Broadcast.csc dosyası</a> · <a href="https://github.com/AkdenizOS/CSE-427-Wireless-Sensor-Networks/blob/main/weeks/01-introduction-and-hardware-anatomy.md">weeks/01 Lab ve Submission</a></p>
-    <!-- Kaynak: weeks/01 ## Submission ve ## Lab · assignments/2026-2027-fall-efe/week1/README.md ve video-script.md · course-info.md Known issues. W1 lab ve devamı bonus sayıldı (weeks/01 üst not). -->
+    <p class="src"><a href="https://github.com/AkdenizOS/CSE-427-Wireless-Sensor-Networks/blob/main/assignments/2026-2027-fall-efe/week1/Week1-Broadcast.csc">Efe'nin Week1-Broadcast.csc dosyası</a></p>
+    <!-- Kaynak: W1 haftalık plan (git geçmişi) ## Submission ve ## Lab · assignments/2026-2027-fall-efe/week1/README.md ve video-script.md · course-info.md Known issues. W1 lab ve devamı bonus sayıldı (W1 haftalık plan (git geçmişi) üst not). -->
   </div>
   <div class="box box--example">
     <span class="box__label">Örnek · kaydedilmiş dosyadan kim kimi duyar?</span>
@@ -974,10 +974,10 @@ PROCESS_WAIT_EVENT_UNTIL(etimer_expired(&amp;timer));</code></pre>
       <tr><td>1–3</td><td>72.62 m</td><td>50–100 m: duyamaz, ama birbirinin alımlarını bozabilir</td></tr>
     </table></div>
     <p>Mote 1 ile mote 3 birbirini duymuyor ama ikisi de mote 2'ye ulaşıyor. W4'te bu yerleşimin adı hidden terminal olacak.</p>
-    <p class="src">Not: weeks/01 notlarında "her gönderimden sonra diğer iki mote alıyor" yazıyor. Kaydedilen dosyadaki konumlarda bu sadece mote 2 için doğru; notlar büyük olasılıkla mote'lar kaydedilmeden önceki yerleşime ait.</p>
+    <p class="src">Not: W1 lab notlarında "her gönderimden sonra diğer iki mote alıyor" yazıyor. Kaydedilen dosyadaki konumlarda bu sadece mote 2 için doğru; notlar büyük olasılıkla mote'lar kaydedilmeden önceki yerleşime ait.</p>
     <!-- Kaynak: assignments/2026-2027-fall-efe/week1/Week1-Broadcast.csc <radiomedium> ve <mote> Position; uzaklıklar python ile hesaplandı. -->
   </div>
-  <div class="box box--exam" data-exam="W1-s54-observe"><span class="box__label">W1 slayt 54 + weeks/01 Lab · lab sorusu</span>
+  <div class="box box--exam" data-exam="W1-s54-observe"><span class="box__label">W1 slayt 54 + W1 Lab · lab sorusu</span>
     <p>Slayt 54, "What students should observe in Cooja": "How many motes are present and what program they run. What each mote prints and when it prints it. Whether motes are positioned within communication range. Which radio medium model is selected. Whether the simulation can be saved and reopened reproducibly." Slaytın son cümlesi: "A good lab report describes observations, not merely screenshots."</p>
     <p>Beş soruyu Efe'nin iki simülasyonu için cevapla: <code>Week1-Hello.csc</code> ve <code>Week1-Broadcast.csc</code>.</p>
     <details class="hint"><summary>İpucu 1</summary><div><p>"Ne zaman basıyor" için koda bak. hello-world'de bir döngü var mı? <code>example-broadcast.c</code>'deki <code>etimer</code> kaç saniye bekliyor?</p></div></details>
@@ -994,7 +994,7 @@ PROCESS_WAIT_EVENT_UNTIL(etimer_expired(&amp;timer));</code></pre>
       <p><strong>Answer (English):</strong> "Both simulations have three Sky motes in UDGM (50 m range, 100 m interference, success ratios 1.0). In Week1-Hello every mote prints its boot lines and 'Hello, world' once, then nothing, because the program has no loop and sends no packets. In Week1-Broadcast every mote prints 'broadcast message sent' every 4 to 8 seconds, and neighbours inside 50 m print 'received from X.0'. In the saved positions motes 1 and 3 are 72.6 m apart, so they cannot hear each other, but both reach mote 2. The .csc file stores the motes, positions, radio medium and random seed, so the run can be reopened and repeated."</p>
     </div></details>
     <p class="src"><a href="https://github.com/AkdenizOS/CSE-427-Wireless-Sensor-Networks/blob/main/resources/2026-2027-fall/Week_1_WSN_Introduction_Hardware_Anatomy.pptm">W1 deck</a> · <a href="https://github.com/AkdenizOS/CSE-427-Wireless-Sensor-Networks/blob/main/assignments/2026-2027-fall-efe/week1/Week1-Hello.csc">Week1-Hello.csc</a> · <a href="https://github.com/AkdenizOS/CSE-427-Wireless-Sensor-Networks/blob/main/assignments/2026-2027-fall-efe/week1/Week1-Broadcast.csc">Week1-Broadcast.csc</a></p>
-    <!-- Kaynak: W1 xml slayt 54 (alt köşe 57) · weeks/01 ## Lab "Observe:" satırı · assignments/2026-2027-fall-efe/week1/*.csc (radiomedium, randomseed, Position) ve README.md · video-script.md Part 5–6. Uzaklıklar python ile: Hello 102.1 / 15.6 / 111.0 m, Broadcast 31.1 / 72.6 / 46.0 m. -->
+    <!-- Kaynak: W1 xml slayt 54 (alt köşe 57) · W1 haftalık plan (git geçmişi) ## Lab "Observe:" satırı · assignments/2026-2027-fall-efe/week1/*.csc (radiomedium, randomseed, Position) ve README.md · video-script.md Part 5–6. Uzaklıklar python ile: Hello 102.1 / 15.6 / 111.0 m, Broadcast 31.1 / 72.6 / 46.0 m. -->
   </div>
   <div class="box box--trap">
     <span class="box__label">Tuzaklar</span>
@@ -1005,7 +1005,7 @@ PROCESS_WAIT_EVENT_UNTIL(etimer_expired(&amp;timer));</code></pre>
       <li>Cooja'yı host'un (Windows) terminalinden çalıştırmaya çalışma; VM'in terminalinden çalışır.</li>
     </ul>
   </div>
-  <!-- Kaynak: W1 xml slayt 42–50, 54–57 · weeks/01 ## Lab ve Notes — Efe · course-info.md Lab environment. -->
+  <!-- Kaynak: W1 xml slayt 42–50, 54–57 · W1 haftalık plan (git geçmişi) ## Lab ve Notes — Efe · course-info.md Lab environment. -->
   <div class="quiz" id="q-cj-interf">
     <p class="quiz__q">UDGM'de bir mote, göndericinin yeşil dairesinin dışında ama gri dairesinin içinde. Ne olur?</p>
     <button class="quiz__opt">Paketi alır ama yavaş.<span class="why">Yeşil dairenin dışında paket çözülemez. Hız bir ölçüt değil; UDGM'de alım ya vardır ya yoktur.</span></button>

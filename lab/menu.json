@@ -1,5 +1,5 @@
 {
- "lead": "Radio'dan RPL'e kablosuz sensör ağları: etkileşimli dersler, notlar ve deneme vizesi.",
+ "lead": "Radio'dan in-network processing'e kablosuz sensör ağları: etkileşimli dersler, hocanın slaytları ve sınav hazırlığı.",
  "start": {
   "title": "İlk dersten başla",
   "page": "?konu=intro-hardware"
@@ -8,6 +8,7 @@
   {
    "title": "Temeller",
    "note": "WSN, constraint'ler ve mote anatomy",
+   "exam": "vize",
    "items": [
     {
      "slug": "intro-hardware",
@@ -24,6 +25,7 @@
   {
    "title": "Radio ve link",
    "note": "Link budget, RSSI, LQI ve PRR",
+   "exam": "vize",
    "items": [
     {
      "slug": "radio-propagation",
@@ -51,6 +53,7 @@
   {
    "title": "Enerji",
    "note": "Duty cycle, batarya ömrü ve energy harvesting",
+   "exam": "vize",
    "items": [
     {
      "slug": "energy-accounting",
@@ -78,6 +81,7 @@
   {
    "title": "MAC",
    "note": "CSMA/CA, duty-cycled MAC'ler, TDMA ve TSCH",
+   "exam": "vize",
    "items": [
     {
      "slug": "mac-contention-hidden-exposed",
@@ -122,157 +126,27 @@
    ]
   },
   {
-   "title": "Ağ katmanı",
-   "note": "6LoWPAN, ETX ve RPL",
+   "title": "Addressing ve 6LoWPAN",
+   "note": "IPv6'yı 127 byte'lık frame'e sığdırmak",
+   "exam": "vize",
    "items": [
     {
      "slug": "naming-6lowpan",
      "title": "Addressing ve 6LoWPAN",
      "lecture": "W6",
-     "min": 92,
-     "desc": "Name ve address, data-centric addressing, IPv6'nın 802.15.4'e sığmaması, IPHC header compression, fragmentation, CoAP ve MQTT-SN.",
+     "min": 80,
+     "desc": "Name ve address, data-centric addressing, IPv6'nın 802.15.4'e sığmaması, IPHC header compression ve fragmentation.",
      "tags": [
-      "Guide §6 · vize: slayt 1–31"
-     ]
-    },
-    {
-     "slug": "collection-rpl",
-     "title": "Collection tree, ETX ve RPL",
-     "lecture": "W7",
-     "min": 62,
-     "desc": "Collection traffic, hop count tuzağı ve ETX, RPL DODAG ve rank kuralı, Trickle timer, storing ve non-storing downward route.",
-     "tags": [
-      "Vize dışı · final",
-      "Ders kitabı + RFC"
+      "Slayt 1–31"
      ]
     }
    ]
   },
   {
-   "title": "Finale hazırlık",
-   "note": "Final çalışma dersi",
+   "title": "Vize sınavı",
+   "note": "Hocanın çalışma rehberi, recitation ve deneme vizesi",
+   "exam": "vize",
    "items": [
-    {
-     "slug": "final-review",
-     "title": "Final çalışma dersi",
-     "lecture": "Final",
-     "min": 63,
-     "desc": "Radyo, enerji, MAC ve yönlendirmeyi aynı sensör ağı üzerinde incele."
-    }
-   ]
-  },
-  {
-   "title": "Haftalık notlar",
-   "note": "Her haftanın hedefleri, kavramları ve okuma listesi (İngilizce)",
-   "items": [
-    {
-     "title": "1 · Introduction & Hardware Anatomy",
-     "file": "weeks/01-introduction-and-hardware-anatomy.md"
-    },
-    {
-     "title": "2 · Radio & Physical Layer",
-     "file": "weeks/02-radio-and-physical-layer.md"
-    },
-    {
-     "title": "3 · Energy",
-     "file": "weeks/03-energy.md"
-    },
-    {
-     "title": "4 · MAC I: Contention-Based",
-     "file": "weeks/04-mac-i-contention-based.md"
-    },
-    {
-     "title": "5 · MAC II: Scheduled & Hybrid",
-     "file": "weeks/05-mac-ii-scheduled-and-hybrid.md"
-    },
-    {
-     "title": "6 · Naming, Addressing & 6LoWPAN",
-     "file": "weeks/06-naming-addressing-and-6lowpan.md"
-    },
-    {
-     "title": "7 · Routing I: Collection & RPL",
-     "file": "weeks/07-routing-i-collection-and-rpl.md"
-    },
-    {
-     "title": "8 · Routing II: Robustness & Mobility",
-     "file": "weeks/08-routing-ii-robustness-and-mobility.md"
-    },
-    {
-     "title": "9 · Transport & Reliability",
-     "file": "weeks/09-transport-and-reliability.md"
-    },
-    {
-     "title": "10 · Time Synchronization",
-     "file": "weeks/10-time-synchronization.md"
-    },
-    {
-     "title": "11 · Security Foundations",
-     "file": "weeks/11-security-foundations.md"
-    },
-    {
-     "title": "12 · Secure WSN Protocols",
-     "file": "weeks/12-secure-wsn-protocols.md"
-    },
-    {
-     "title": "13 · Data Processing & Edge Intelligence",
-     "file": "weeks/13-data-processing-and-edge-intelligence.md"
-    },
-    {
-     "title": "14 · Integration & Project Demo",
-     "file": "weeks/14-integration-and-project-demo.md"
-    }
-   ]
-  },
-  {
-   "title": "Slaytlar",
-   "note": "2026–2027 güz slaytları",
-   "items": [
-    {
-     "title": "W1 · Introduction and hardware",
-     "file": "resources/2026-2027-fall/Week_1_WSN_Introduction_Hardware_Anatomy.pptm"
-    },
-    {
-     "title": "W2 · Radio and PHY",
-     "file": "resources/2026-2027-fall/Week_2_WSN_Radio_PHY_60slides_Contiki3.pptx"
-    },
-    {
-     "title": "W3 · Energy",
-     "file": "resources/2026-2027-fall/Week_3_WSN_Energy_60slides_InstantContiki3_Cooja.pptx"
-    },
-    {
-     "title": "W4 · MAC I",
-     "file": "resources/2026-2027-fall/Week_4_WSN_MAC_I_Contention_theo.pptx"
-    },
-    {
-     "title": "W5 · MAC II",
-     "file": "resources/2026-2027-fall/Week_5_WSN_MAC_II_Self_Study.pptx"
-    },
-    {
-     "title": "W6 · Naming, addressing and 6LoWPAN",
-     "file": "resources/2026-2027-fall/Week_6_WSN_Naming_Addressing_6LoWPAN_Self_Study.pptx"
-    },
-    {
-     "title": "W7 · Routing and RPL",
-     "file": "resources/2026-2027-fall/Week_7_WSN_Routing_I_Collection_RPL_Self_Study.pptx"
-    },
-    {
-     "title": "W9–10 · Coverage and in-network processing",
-     "file": "resources/2026-2027-fall/WSN_Weeks9-10_Coverage_InNetwork_Processing_Self_Study.pptx"
-    },
-    {
-     "title": "How to Read the Powertrace",
-     "file": "resources/2026-2027-fall/How to Read the Powertrace.pdf"
-    }
-   ]
-  },
-  {
-   "title": "Sınav hazırlığı",
-   "note": "Hocanın çalışma rehberi ve deneme vizesi",
-   "items": [
-    {
-     "title": "Final Exam Guide",
-     "page": "https://manolya.github.io/CSE427_Final_Exam_Guide/index.html"
-    },
     {
      "title": "Recitation soruları ve cevapları",
      "file": "resources/2026-2027-fall/27G 427 WSN Recitation.pdf"
@@ -288,6 +162,92 @@
     {
      "title": "Deneme vizesi cevapları",
      "file": "exams/practice-midterm/practice-midterm-answers.pdf"
+    }
+   ]
+  },
+  {
+   "title": "CoAP ve MQTT-SN",
+   "note": "Neighbor Discovery ve iki uygulama protokolü",
+   "exam": "final",
+   "items": [
+    {
+     "slug": "nd-coap-mqttsn",
+     "title": "Neighbor Discovery, CoAP ve MQTT-SN",
+     "lecture": "W6",
+     "min": 75,
+     "desc": "Adres kaydı, CoAP mesajları, Observe ve Block-Wise, DTLS ve OSCORE, MQTT-SN topic'leri ve uyuyan client.",
+     "tags": [
+      "Final A"
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Routing",
+   "note": "Collection tree, ETX ve RPL",
+   "exam": "final",
+   "items": [
+    {
+     "slug": "collection-rpl",
+     "title": "Collection tree, ETX ve RPL",
+     "lecture": "W7",
+     "min": 75,
+     "desc": "Collection traffic, ETX, RPL DODAG ve rank kuralı, MRHOF, Trickle timer, storing ve non-storing, parent churn.",
+     "tags": [
+      "Final B"
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Topoloji ve veri",
+   "note": "Coverage, LEACH, TAG ve TinyML",
+   "exam": "final",
+   "items": [
+    {
+     "slug": "coverage-topology",
+     "title": "Coverage ve topology control",
+     "lecture": "W9",
+     "min": 82,
+     "desc": "Rs ve Rc, k-coverage, node yoğunluğu, sleep scheduling, TX power, LEACH, Lab 9 ve bağ planı.",
+     "tags": [
+      "Final C"
+     ]
+    },
+    {
+     "slug": "in-network-processing",
+     "title": "In-network processing",
+     "lecture": "W10",
+     "min": 68,
+     "desc": "Bir bitin bedeli, TAG ve PSR, compression, event detection, TinyML, Lab 10 ve otonom araçlar.",
+     "tags": [
+      "Final D"
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Final sınavı",
+   "note": "Konu haritası, hocanın çalışma rehberi ve genel tekrar",
+   "exam": "final",
+   "items": [
+    {
+     "slug": "final-map",
+     "title": "Final haritası",
+     "lecture": "Final",
+     "min": 36,
+     "desc": "Rehberin A–D bölümleri hangi derste, formül sayfası, karışan çiftler, karma sorular ve hesap provası."
+    },
+    {
+     "title": "Final Exam Guide",
+     "page": "https://manolya.github.io/CSE427_Final_Exam_Guide/index.html"
+    },
+    {
+     "slug": "final-review",
+     "title": "Genel tekrar: bir ağ, on bir soru",
+     "lecture": "W1–W11",
+     "min": 63,
+     "desc": "Radyo, enerji, MAC, yönlendirme, güvenilirlik, zaman ve güvenliği aynı sensör ağı üzerinde bağla."
     }
    ]
   }

@@ -1,0 +1,548 @@
+<style>
+  .w-inp-box { border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 12px 16px; margin: 16px 0; background: var(--bg-elevated); min-width: 0; }
+  .w-inp-guess { margin: 4px 0 12px; padding: 8px 12px; border-left: 3px solid var(--accent); background: var(--blue-050); }
+  .w-inp-ctl { display: flex; flex-wrap: wrap; gap: 8px 18px; align-items: center; margin: 8px 0; }
+  .w-inp-ctl label { font-size: .92rem; font-weight: 600; display: inline-flex; align-items: center; gap: 8px; }
+  .w-inp-ctl input[type="range"] { width: 150px; max-width: 100%; accent-color: var(--blue-600); }
+  .w-inp-ctl output { font-family: 'JetBrains Mono', monospace; min-width: 5ch; }
+  .w-inp-svg { display: block; width: 100%; height: auto; max-width: 600px; margin: 8px auto; }
+  .w-inp-svg text { font-family: 'JetBrains Mono', monospace; }
+  .w-inp-out { margin: 8px 0; }
+  .w-inp-legend { font-size: .85rem; color: var(--fg-subtle); }
+</style>
+<header class="lesson-head">
+  <div class="lesson-head__meta"><span class="chip">W10</span><span class="chip chip--final">Final · D bölümü</span><span class="src">~68 dk · 11 bölüm</span></div>
+  <h1>In-network processing</h1>
+  <p class="lead">Bir binada 14 sensör var ve sen yalnızca ortalama sıcaklığı istiyorsun. 14 ölçümün hepsi sink'e kadar taşınmalı mı, yoksa cevap yolda mı hesaplanmalı?</p>
+  <p>Hocanın slaytları: <a href="https://github.com/AkdenizOS/CSE-427-Wireless-Sensor-Networks/blob/main/resources/2026-2027-fall/WSN_Weeks9-10_Coverage_InNetwork_Processing_Self_Study.pptx" target="_blank" rel="noopener">W9–10, slayt 32–50</a></p>
+  <!-- Kaynak: WSN_Weeks9-10_Coverage_InNetwork_Processing_Self_Study.pptx slayt 32–50; Final Exam Guide "Week 10: in-network processing" D1–D66. Sayılar python ile yeniden hesaplandı. -->
+</header>
+
+<article class="lesson">
+
+<section class="lsec" id="bit-cost" data-min="6">
+  <h2>Bir bit kaç komut eder?</h2>
+  <p>Sky mote bir biti tek hop öteye taşırken gönderen 209 nJ, alan 226 nJ harcar. Aynı enerjiyle işlemci kaç komut çalıştırabilir?</p>
+  <div class="box box--rule">
+    <span class="box__label">Kural · hesapla, haberleşme</span>
+    <p>$$\frac{\text{bir bit, bir hop}}{\text{bir komut}} = \frac{209 + 226\text{ nJ}}{1.4\text{ nJ}} \approx 310\text{ komut}$$</p>
+    <p>Bir MSP430 komutu ≈ 1.4 nJ'dür (1.8 mA × 3 V, ≈ 4 MIPS).</p>
+  </div>
+  <p>10 okumanın ortalaması yaklaşık 100 komut, yani ≈ 0.14 µJ tutar. Bu, tek bir biti taşımanın yaklaşık üçte biridir. Yani yolda hesap yapmak neredeyse bedavadır.</p>
+    <p><strong>1.4 nJ nereden geliyor?</strong> İşlemci çalışırken $1.8\text{ mA} \times 3\text{ V} = 5.4$ mW çeker ve saniyede yaklaşık 4 milyon komut işler: $5.4\text{ mW}/4\text{ M} \approx 1.4$ nJ. Radyonun 209 ve 226 nJ'lük bit bedeli <a href="coverage-topology.html#tx-power">TX power</a> bölümünden.</p>
+  <p>Bu oran donanıma göre değişir ama yönü değişmez. Pottie ve Kaiser 2000'de, 1 kbit'i 100 m'ye göndermenin yaklaşık 3 milyon komuta denk geldiğini hesaplamıştı. Haftanın sloganı da oradan: <em>compute, don't communicate</em>.</p>
+  <h3>Asıl pahalı olan paket</h3>
+  <p>20 byte'lık bir frame'i yalnızca göndermek ≈ 33 µJ. Ama ContikiMAC'te gönderen, alıcının ne zaman uyanacağını bilmiyorsa frame'i 125 ms'lik aralığın ortalama yarısı boyunca tekrarlar: ≈ <strong>3.3 mJ</strong>, yani 100 kat fazla.</p>
+    <p>İki sayıyı da kendin bul. Frame: $160\text{ bit} \times 209\text{ nJ} = 33$ µJ. Tekrar: ortalama 62.5 ms boyunca radyo gönderimde, $52.2\text{ mW} \times 0.0625\text{ s} \approx 3.3$ mJ. Yani enerjinin %99'u veriye değil, <em>alıcıyı uyanık yakalamaya</em> gider. Bu buluşmaya <strong>rendezvous</strong> denir.</p>
+  <p>Şimdi 9 okuma daha ekle: 18 byte, $144 \times 209 \approx 30$ µJ. 3.3 mJ'ün yanında yaklaşık %1. Oysa aynı 9 okumayı ayrı paketlerle yollasan 9 rendezvous daha öderdin: ≈ 30 mJ.</p>
+  <div class="box box--rule">
+    <span class="box__label">Kural</span>
+    <p>Duty-cycled MAC'te maliyet byte başına değil <strong>paket başınadır</strong>. 10 okuma taşıyan bir paket, 1 okuma taşıyanla neredeyse aynı fiyattadır.</p>
+  </div>
+  <div class="quiz" id="q-inp-instr">
+    <p class="quiz__q">20 byte'lık bir frame'i bir hop taşımak kaç MSP430 komutuna denk? (TX + RX = 435 nJ/bit, komut 1.4 nJ)</p>
+    <button class="quiz__opt">≈ 6,200<span class="why">20 bit üzerinden hesaplanmış. 20 byte = 160 bit.</span></button>
+    <button class="quiz__opt" data-correct>≈ 50,000<span class="why">$160 \times 435 = 69.6$ µJ; $/1.4$ nJ ≈ 50,000. Final rehberi D45.</span></button>
+    <button class="quiz__opt">≈ 310<span class="why">Bu tek bir bitin karşılığı.</span></button>
+  </div>
+</section>
+
+<section class="lsec" id="funnel" data-min="6">
+  <h2>Ham veri önce sink'in komşularını öldürür</h2>
+  <p>100 node, sink'in 5 çocuğu var ve herkes dakikada bir paket üretiyor. Yaprak dakikada 1 paket gönderir. Sink'in çocuğu ise kendi alt ağacını da taşır: 20 paket. Buna <strong>funnelling</strong> (huni etkisi) denir.</p>
+    <p>20 nereden geliyor? 100 node'un paketi eninde sonunda sink'in 5 çocuğundan birinden geçmek zorunda: $100/5 = 20$. Yaprağa bir şey olmazken, sink'e en yakın beş node ağın bütün yükünü sırtlar.</p>
+  <div class="box box--example">
+    <span class="box__label">Örnek · slayt 34: 27 kJ pil, listening 49 J/gün, iletilen paket başına 1 mJ</span>
+    <div class="table-wrap"><table>
+      <tr><th>Node</th><th>Paket yükü</th><th>Ömür</th></tr>
+      <tr><td>Yaprak, ham</td><td>1/dk → 1.44 J/gün</td><td>$27000/50.4 \approx 536$ gün</td></tr>
+      <tr><td>Sink çocuğu, ham</td><td>20/dk → 28.8 J/gün</td><td>$27000/77.8 \approx 346$ gün</td></tr>
+      <tr><td>Sink çocuğu, aggregated</td><td>≈ 4 mJ/dk → 5.8 J/gün</td><td>≈ 490 gün</td></tr>
+      <tr><td>Sink çocuğu, ham, 3.3 mJ/paket</td><td>95 J/gün</td><td>≈ 190 gün</td></tr>
+    </table></div>
+  </div>
+    <p><strong>Bir satırı baştan sona hesapla.</strong> Listening herkes için aynıdır: %1 duty cycle ile $0.01 \times 18.8\text{ mA} \times 3\text{ V} \times 86{,}400\text{ s} \approx 49$ J/gün. Sink çocuğu dakikada 20 paket iletir: $20 \times 1440 \times 1\text{ mJ} = 28.8$ J/gün. Toplam 77.8 J/gün ve $27{,}000/77.8 \approx 346$ gün. Aggregation ile paket yükü 5.8 J/gün'e iner, ömür 490 güne çıkar ve yaprağın 536 gününe yaklaşır. Kazanç, en kötü durumdaki node'da en büyüktür; ağın ömrünü belirleyen de odur.</p>
+  <p>Sink'in komşusu ölünce arkasındakilerin pili dolu olsa da yolu kalmaz. Ham rapor üç yerden zarar verir: paket başına enerji (rendezvous, header, ACK, retry), huni ve sink çevresindeki kanal kapasitesi (paylaşılan 250 kbit/s).</p>
+    <p>Bu, <strong>hotspot</strong> ya da <strong>energy hole</strong> diye de anılır. Toplam enerjiye bakarsan ağ sağlıklı görünür: 95 node'un pili yarı dolu. Ama veri artık sink'e ulaşmıyordur.</p>
+  <p>Çareler: aggregation ya da batching, sink komşularını şebeke veya güneşle beslemek, birden çok sink, phase lock.</p>
+  <div class="quiz" id="q-inp-funnel">
+    <p class="quiz__q">27 kJ pil, listening 49 J/gün, iletilen paket başına 1 mJ. Dakikada bir paket üreten 30 alt node'u ham taşıyan (kendi paketi de var) sink çocuğunun ömrü?</p>
+    <button class="quiz__opt" data-correct>≈ 288 gün<span class="why">$31 \times 1440 \times 1$ mJ $= 44.6$ J/gün; toplam 93.6; $27000/93.6 \approx 288$. Final rehberi D57.</span></button>
+    <button class="quiz__opt">≈ 605 gün<span class="why">Yalnızca paket yükü hesaplanmış ($27000/44.6$). Listening herkesin ödediği sabit bedel.</span></button>
+    <button class="quiz__opt">≈ 536 gün<span class="why">Bu yaprağın ömrü: dakikada yalnızca 1 paket.</span></button>
+  </div>
+</section>
+
+<section class="lsec" id="tag" data-min="7">
+  <h2>TAG: soruyu ağın içine gönder</h2>
+  <p><strong>TAG</strong> (Tiny AGgregation, OSDI 2002) ağı bir tablo gibi sorgulatır. TinyDB içinde uygulanmıştır.</p>
+<pre><code>SELECT   room, AVG(temp)
+FROM     sensors
+WHERE    floor = 6
+GROUP BY room
+HAVING   AVG(temp) > 20
+EPOCH DURATION 30 s</code></pre>
+  <p><code>sensors</code> sanal bir tablodur: her epoch'ta node başına bir satır. <strong>EPOCH DURATION</strong> örnekleme periyodudur.</p>
+    <p><strong>Sorguyu satır satır oku:</strong></p>
+  <ul>
+    <li><code>WHERE floor = 6</code>: hangi <em>node'lar</em> katılacak? Node bunu kendisi kontrol eder; 6. katta değilse okuma üretmez (ama başkasının kaydını taşıyabilir).</li>
+    <li><code>GROUP BY room</code>: tek bir ortalama değil, oda başına bir ortalama. Yolda oda başına ayrı bir kayıt taşınır.</li>
+    <li><code>HAVING AVG(temp) > 20</code>: hangi <em>gruplar</em> cevapta görünecek? Ortalama ancak birleştirme bitince bilinir, bu yüzden genelde sink'te elenir.</li>
+    <li><code>EPOCH DURATION 30 s</code>: bu soruyu 30 saniyede bir yeniden cevapla.</li>
+  </ul>
+  <p>Fark şurada: klasik yolda bütün ham veriyi toplar, sorguyu sunucuda çalıştırırsın. TAG'de sorgu ağa iner, cevap yukarı çıkarken oluşur.</p>
+  <div class="box box--rule">
+    <span class="box__label">Kural · iki faz</span>
+    <ol>
+      <li><strong>Distribution:</strong> sink sorguyu flood eder. Her node bir parent seçer ve derinliğini öğrenir. Routing tree böyle kurulur.</li>
+      <li><strong>Collection:</strong> epoch, derinliğe göre slot'lara bölünür. <strong>En derindekiler önce</strong> gönderir. Parent, çocuklarının slot'unda dinler, birleştirir, kendi slot'unda <em>tek</em> kayıt gönderir.</li>
+    </ol>
+    <p>Node'lar kendi slot'ları dışında uyur. Parent tam çocuğu konuşurken uyanık olmalı, bu yüzden <strong>loose time synchronization</strong> gerekir.</p>
+  </div>
+    <div class="box box--example">
+    <span class="box__label">Örnek · 30 saniyelik epoch, derinlik 3</span>
+    <p>Epoch'u üç slot'a böl, her biri 10 s:</p>
+    <ol>
+      <li><strong>0–10 s:</strong> derinlik 3 gönderir, derinlik 2 dinler. Derinlik 1 uyur.</li>
+      <li><strong>10–20 s:</strong> derinlik 2, çocuklarının kayıtlarını kendi okumasıyla birleştirip tek kayıt gönderir; derinlik 1 dinler. Derinlik 3 uyur.</li>
+      <li><strong>20–30 s:</strong> derinlik 1 gönderir, sink cevabı hesaplar.</li>
+    </ol>
+    <p>Sıra ters olsaydı, yani önce derinlik 1 gönderseydi, elinde henüz çocuklarının verisi olmazdı.</p>
+  </div>
+  <p>Slayttaki küçük ağaçla başla: sink'in A ve B adında iki çocuğu, her birinin de üç yaprağı var. Ham toplamada 6 yaprak birer paket yollar, A ve B ise üç yaprağın paketini ve kendininkini taşır, yani dörder paket: $6 + 4 + 4 = 14$. TAG'de A ve B dört okumayı tek kayda indirir: $6 + 1 + 1 = 8$.</p>
+  <p>Aşağıda 14 sensörlü ağaçta (derinlik 3, tam ikili) aynı epoch iki yöntemle oynuyor. Node'un üstündeki sayı, o ana kadar yaptığı gönderim.</p>
+  <div id="w-inp-tree"></div>
+  <div class="box box--rule">
+    <span class="box__label">Kural · bir epoch'un gönderim sayısı</span>
+    <p>Ham toplama = <strong>node derinliklerinin toplamı</strong> (her okuma kendi derinliği kadar hop yapar). TAG = <strong>node sayısı</strong> (herkes bir kayıt).</p>
+    <p>Derinlik 3 ikili ağaç: ham $2 \times 1 + 4 \times 2 + 8 \times 3 = 34$, TAG $2 + 4 + 8 = 14$.</p>
+  </div>
+  <div class="quiz" id="q-inp-tree">
+    <p class="quiz__q">Derinliği 4 olan tam ikili ağaç (sink kök, seviyelerde 2, 4, 8, 16 node). Ham ve TAG gönderim sayısı?</p>
+    <button class="quiz__opt">Ham 30, TAG 4<span class="why">30 node sayısıdır, 4 ise derinlik. TAG'de her node bir kez gönderir.</span></button>
+    <button class="quiz__opt" data-correct>Ham 98, TAG 30<span class="why">$2 + 8 + 24 + 64 = 98$; node sayısı $2 + 4 + 8 + 16 = 30$. Final rehberi D46.</span></button>
+    <button class="quiz__opt">Ham 120, TAG 30<span class="why">120, her node'u en derin seviyede saymak demek ($30 \times 4$). Her okuma kendi derinliği kadar hop yapar.</span></button>
+  </div>
+</section>
+
+<section class="lsec" id="psr" data-min="7">
+  <h2>PSR: yolda ne taşınır?</h2>
+  <p>A'nın altında 10 node var, ortalamaları 20 °C. B'nin altında 2 node var, ortalamaları 26 °C. Sink iki ortalamanın ortalamasını alırsa 23 °C bulur. Doğru cevap ise $(10 \times 20 + 2 \times 26)/12 = 21$ °C. Demek ki ortalama yetmez, <em>kaç node olduğu</em> da taşınmalı.</p>
+  <div class="box box--rule">
+    <span class="box__label">Kural · her aggregate bir kayıt ve üç fonksiyondur</span>
+    <p><strong>PSR</strong> (partial state record) yolda taşınan ara kayıttır. $i(x)$ bir okumadan kayıt yapar, $f(a,b)$ iki kaydı birleştirir, $e$ sink'te sonucu hesaplar.</p>
+  </div>
+  <div class="table-wrap"><table>
+    <tr><th>Aggregate</th><th>PSR</th><th>$i(x)$</th><th>$f$</th><th>$e$</th></tr>
+    <tr><td>COUNT</td><td>⟨c⟩</td><td>⟨1⟩</td><td>⟨c₁ + c₂⟩</td><td>c</td></tr>
+    <tr><td>SUM</td><td>⟨s⟩</td><td>⟨x⟩</td><td>⟨s₁ + s₂⟩</td><td>s</td></tr>
+    <tr><td>MIN / MAX</td><td>⟨m⟩</td><td>⟨x⟩</td><td>⟨min / max(m₁, m₂)⟩</td><td>m</td></tr>
+    <tr><td>AVG</td><td>⟨s, c⟩</td><td>⟨x, 1⟩</td><td>⟨s₁ + s₂, c₁ + c₂⟩</td><td>s / c</td></tr>
+    <tr><td>VARIANCE</td><td>⟨s, q, c⟩</td><td>⟨x, x², 1⟩</td><td>alan alan topla</td><td>q/c − (s/c)²</td></tr>
+  </table></div>
+  <div class="box box--example">
+    <span class="box__label">Örnek · 20, 22 ve 27 °C'nin ortalaması, adım adım</span>
+    <ol>
+      <li>$i$: ⟨20, 1⟩, ⟨22, 1⟩, ⟨27, 1⟩</li>
+      <li>Ara node ilk ikisini birleştirir: ⟨42, 2⟩</li>
+      <li>Üst node üçüncüyü ekler: ⟨69, 3⟩</li>
+      <li>Sink $e$'yi uygular: $69/3 = 23$ °C</li>
+    </ol>
+  </div>
+    <p>Birleştirmenin sırası sonucu değiştirmez: önce 22 ile 27'yi birleştirseydin ⟨49, 2⟩, sonra 20'yi ekleyince yine ⟨69, 3⟩ olurdu. Ağacın şekli ne olursa olsun cevap aynı kalır; bu yüzden $f$'nin toplama ya da max gibi sıradan bağımsız bir işlem olması gerekir.</p>
+  <div class="box box--example">
+    <span class="box__label">Örnek · aynı üç okumanın varyansı</span>
+    <ol>
+      <li>$i$: ⟨20, 400, 1⟩, ⟨22, 484, 1⟩, ⟨27, 729, 1⟩</li>
+      <li>$f$ ile hepsi: ⟨69, 1613, 3⟩</li>
+      <li>$e$: $1613/3 - (69/3)^2 = 537.67 - 529 = 8.67$</li>
+    </ol>
+    <p>Varyans "her okumayı ortalamayla karşılaştır" der, ama ortalama henüz bilinmiyor. Kareler toplamını taşımak bu sorunu çözer: ortalamaya ancak sink'te ihtiyaç duyulur.</p>
+  </div>
+  <details class="reveal"><summary>Dene: "25 °C'nin üstündeki node'ların yüzdesi" için PSR, i, f, e yaz (slayt 37)</summary><div>
+    <p>PSR ⟨h, c⟩: üstteki node sayısı ve toplam. $i(x)$ = ⟨1, 1⟩ eğer $x > 25$, değilse ⟨0, 1⟩. $f$ = ⟨h₁ + h₂, c₁ + c₂⟩. $e = 100\,h/c$.</p>
+  </div></details>
+  <div class="quiz" id="q-inp-psr">
+    <p class="quiz__q">A'nın kaydı ⟨s, c⟩ = ⟨60, 3⟩, B'ninki ⟨50, 2⟩. Üst node AVG için ne gönderir?</p>
+    <button class="quiz__opt">⟨22.5, 1⟩<span class="why">Ortalamaların ortalaması: $(20 + 25)/2$. A'nın üç node'u olduğu kayboldu.</span></button>
+    <button class="quiz__opt" data-correct>⟨110, 5⟩<span class="why">Doğru. Alan alan toplanır; sink $110/5 = 22$ bulur. (Kendi okuması varsa onu da ekler.)</span></button>
+    <button class="quiz__opt">⟨22, 5⟩<span class="why">$e$ yalnızca sink'te uygulanır. Yolda toplam taşınır, ortalama değil.</span></button>
+  </div>
+</section>
+
+<section class="lsec" id="classes" data-min="7">
+  <h2>Hangi soru yolda birleşir? Kayıp ve güvenlik</h2>
+    <p>Bir sorunun TAG'den ne kadar kazanacağını tek bir şey belirler: iki alt ağacın özetini birleştirince kayıt <em>büyüyor mu</em>?</p>
+  <div class="table-wrap"><table>
+    <tr><th>Sınıf</th><th>Örnek</th><th>PSR boyu</th><th>Kazanç</th></tr>
+    <tr><td>Distributive</td><td>COUNT, SUM, MIN, MAX</td><td>Sonuçla aynı</td><td>Tam</td></tr>
+    <tr><td>Algebraic</td><td>AVG, VARIANCE</td><td>Sabit</td><td>Tam</td></tr>
+    <tr><td>Holistic</td><td>MEDIAN, kesin quantile</td><td>Okuma sayısıyla büyür</td><td>Yok</td></tr>
+    <tr><td>Unique</td><td>COUNT DISTINCT</td><td>Farklı değer sayısıyla büyür</td><td>Veriye bağlı</td></tr>
+    <tr><td>Content-sensitive</td><td>Histogram, yaklaşık quantile</td><td>Dağılıma bağlı</td><td>Kısmi</td></tr>
+  </table></div>
+    <ul>
+    <li><strong>Distributive:</strong> yarım cevaplar, cevabın kendisiyle aynı türdendir. İki alt ağacın MAX'ından büyüğünü seç, bitti.</li>
+    <li><strong>Algebraic:</strong> cevap doğrudan birleşmez ama sabit sayıda parçadan hesaplanır. AVG iki parça, VARIANCE üç parça ister. 10 node da olsa 10,000 node da olsa kayıt aynı boydadır.</li>
+    <li><strong>Holistic:</strong> cevap için bütün değerler gerekir. Kayıt yukarı çıktıkça şişer ve ham toplamaya döner: 14 node'luk ağaçta yine 34 gönderim.</li>
+    <li><strong>Unique:</strong> "kaç farklı oda numarası var?" için görülen farklı değerlerin listesi taşınır. Az çeşit varsa ucuz, çok çeşit varsa pahalı.</li>
+    <li><strong>Content-sensitive:</strong> kaydın boyu verinin dağılımına bağlıdır. Histogramda kutu sayısı kadar.</li>
+  </ul>
+  <p>TAG aggregate'leri üç özellikle daha etiketler. <strong>Duplicate sensitivity:</strong> aynı okuma iki kez gelirse cevap değişir mi (COUNT evet, MAX hayır)? <strong>Exemplary / summary:</strong> cevap tek bir gerçek okuma mı (MAX), yoksa hepsinin özeti mi (AVG)? <strong>Monotonicity:</strong> birleştirdikçe kayıt hep aynı yönde mi ilerler? MAX yalnızca büyür; bu yüzden küçük değerler erken susturulabilir.</p>
+  <p><strong>MEDIAN neden holistic?</strong> {1, 2, 9}'un medyanı 2, {3, 4, 5}'inki 4. Birleşik kümenin medyanı 3.5'tir ve bu sayı 2 ile 4'ten çıkarılamaz: bütün değerler gerekir. Çözüm: fixed-bin histogram ya da quantile digest gibi birleşebilen, hatası sınırlı <strong>yaklaşık</strong> özetler.</p>
+  <h3>Kayıt kaybolursa</h3>
+  <p>TAG'de bir PSR kaybolunca bir okuma değil <strong>bütün alt ağaç</strong> kaybolur. Üç çare: <strong>child caching</strong> (çocuğun son PSR'ını bir iki epoch daha kullan), sink yakınında link-layer ACK, ve <strong>multi-path</strong>.</p>
+  <div class="box box--trap">
+    <span class="box__label">Tuzak · iki yoldan gelen SUM iki kez sayılır</span>
+    <p>Aynı kayıt iki yoldan gelirse MAX değişmez, ama SUM ve COUNT şişer: bunlar <strong>duplicate-sensitive</strong>'dir. <strong>Synopsis diffusion</strong> bu yüzden tekrarı fark etmeyen Flajolet–Martin (FM) sketch'leri kullanır.</p>
+  </div>
+    <p>Kaybın boyutunu gör: 14 node'luk ağaçta bir yaprağın paketi kaybolursa cevap 13 okumadan hesaplanır. Sink'in çocuğunun tek paketi kaybolursa 7 okuma, yani ağın yarısı birden gider. Ham toplamada aynı kayıp tek bir okumaya mal olurdu. Aggregation paketleri azaltır ama kalan her paketi daha değerli yapar; ACK'leri önce sink yakınına koymanın nedeni budur.</p>
+  <h3>TAG'in iki tasarrufu ve bir riski</h3>
+  <ul>
+    <li><strong>Snooping:</strong> komşusundan daha büyük bir MAX duyan node kendi değerini göndermez.</li>
+    <li><strong>Hypothesis testing:</strong> sink bir tahmin yayar ("MAX en az 40"), yalnızca bunu değiştirecek node'lar cevap verir.</li>
+    <li><strong>Güvenlik:</strong> ele geçirilen aggregator bütün alt ağacı adına yalan söyleyebilir. <strong>SIA</strong> (secure aggregation) commitment ve rastgele örnekleme ile sink'in bunu denetlemesini sağlar.</li>
+  </ul>
+  <div class="quiz" id="q-inp-class">
+    <p class="quiz__q">Bina yöneticisi 200 sensörden 30 s'de bir kat başına <em>medyan</em> istiyor. En iyi öneri?</p>
+    <button class="quiz__opt">TAG ile medyanların medyanını al<span class="why">Alt ağaçların medyanlarından bütünün medyanı çıkmaz.</span></button>
+    <button class="quiz__opt" data-correct>AVG ya da birleşebilen histogramla yaklaşık medyan<span class="why">Doğru. MEDIAN holistic olduğu için TAG'in kazancı sıfırlanır. Final rehberi D60.</span></button>
+    <button class="quiz__opt">Epoch'u 15 s'ye indir<span class="why">Paket sayısını iki katına çıkarır, birleşme sorununu çözmez.</span></button>
+  </div>
+</section>
+
+<section class="lsec" id="compression" data-min="6">
+  <h2>Compression ne zaman enerji kazandırır?</h2>
+  <p>Bir saatlik sıcaklık: 60 okuma × 16 bit = 120 byte. Üç yazma biçimi:</p>
+  <div class="table-wrap"><table>
+    <tr><th>Yöntem</th><th>Hesap</th><th>Byte</th></tr>
+    <tr><td>Ham</td><td>60 × 2</td><td>120</td></tr>
+    <tr><td>Delta + 4 bit kod</td><td>2 + 59 × 0.5 = 31.5</td><td>32</td></tr>
+    <tr><td>Send-on-delta, ε = 0.2 °C</td><td>≈ 6 değişim × 3 byte</td><td>18</td></tr>
+  </table></div>
+    <p><strong>Delta kodlamayı elle yap.</strong> Okumalar 21.50, 21.51, 21.51, 21.49 °C olsun. Yüzde bir derece birimiyle 2150, 2151, 2151, 2149. İlkini 2 byte'la yaz, sonrakilerin yalnızca farkını: +1, 0, −2. Sıcaklık bir dakikada ±0.07 °C'den fazla değişmiyorsa her fark 4 bite sığar ve hiçbir bilgi kaybolmaz.</p>
+  <p><strong>Send-on-delta'yı elle yap.</strong> ε = 0.2 °C ve son gönderilen 21.50. Okuma 21.58 → sus. 21.66 → sus. 21.72 → fark 0.22, gönder ve yeni referans 21.72 olsun. Sink aradaki dakikalarda 21.50'yi doğru sayar ve en fazla 0.2 °C yanılır. Referansın <em>bir önceki okuma</em> değil <em>son gönderilen</em> olduğuna dikkat et: yoksa yavaş bir ısınma hiç bildirilmezdi.</p>
+  <div class="box box--rule">
+    <span class="box__label">Kural</span>
+    <p>Compression, <strong>paket sayısını azaltınca</strong> kazandırır. Node zaten saatte bir paket gönderiyorsa üçü de tek frame'e sığar ve enerji neredeyse değişmez. Dakikada bir gönderiyorsa, bir saati tek pakete toplamak 59 rendezvous'yu siler. Bedeli bir saate varan gecikmedir, bu yüzden alarm ayrı yoldan gitmeli.</p>
+  </div>
+    <h3>Hangi yöntem ne zaman?</h3>
+  <p><strong>Lossless</strong> yöntem her biti geri verir. <strong>Lossy</strong> yöntem ±ε kadar yanılmayı kabul edip çok daha fazla kısaltır. SHT11 zaten ±0.4 °C hatalıysa her okumayı 0.01 °C'ye kadar saklamak anlamsızdır. Önce uygulamanın toleransını sor.</p>
+  <div class="table-wrap"><table>
+    <tr><th>Yöntem</th><th>Kayıp?</th><th>Fikir</th></tr>
+    <tr><td>Delta, run-length</td><td>Lossless</td><td>Farkları ya da tekrar sayısını yaz</td></tr>
+    <tr><td>LEC</td><td>Lossless</td><td>Delta'ları sabit tablolu Huffman ile kodla, sözlük yok</td></tr>
+    <tr><td>S-LZW</td><td>Lossless</td><td>Sözlük tabanlı, büyük bloklar için</td></tr>
+    <tr><td>Send-on-delta</td><td>±ε</td><td>Değer son gönderilenden ε'dan çok saparsa gönder</td></tr>
+    <tr><td>LTC</td><td>±ε</td><td>±ε içinde kalan doğru parçaları, yalnızca uç noktalar gider</td></tr>
+    <tr><td>Dual prediction</td><td>±ε</td><td>Node ve sink aynı modeli taşır; hata > ε ise gönder</td></tr>
+    <tr><td>DCT, wavelet</td><td>Lossy</td><td>Büyük katsayıları tut; ses ve titreşim için iyi, 10 KB RAM için ağır</td></tr>
+  </table></div>
+    <ul>
+    <li><strong>LTC</strong> okumaları tek tek değil, çizgi olarak düşünür. Yeni okuma mevcut doğrunun ±ε bandında kaldıkça susar; band bozulunca doğrunun uç noktasını yollar. Yavaş değişen sıcaklıkta saatler iki noktayla anlatılır.</li>
+    <li><strong>Dual prediction</strong>'da node ile sink aynı tahmini yapar ("bir önceki gibi artmaya devam eder"). Node gerçeği de bildiği için tahmin ε'dan fazla yanılırsa düzeltme yollar. Sessizlik "tahminin doğru" anlamına gelir. Riski: node ölürse sessizlik de aynı görünür, bu yüzden ara sıra "yaşıyorum" mesajı gerekir.</li>
+    <li><strong>LEC</strong> sık görülen küçük farklara kısa kod verir ve sabit tablo kullanır; MSP430'da rahat çalışır. <strong>S-LZW</strong> tekrar eden kalıpları sözlüğe yazar, bunun için daha büyük blok ve RAM ister.</li>
+  </ul>
+  <div class="quiz" id="q-inp-comp">
+    <p class="quiz__q">Bir node dakikada bir 2 byte'lık okuma gönderiyor. Arkadaşın okumayı 1 byte'a sıkıştırmayı öneriyor. En iyi cevap?</p>
+    <button class="quiz__opt">Kabul: veri yarıya inerse enerji de yarıya iner<span class="why">Paket sayısı aynı kaldı. Enerjiyi rendezvous ve header belirler, 1 byte değil.</span></button>
+    <button class="quiz__opt" data-correct>Okumaları biriktirip tek pakette gönder, alarmlara ayrı bir yol bırak<span class="why">Doğru. Paketleri silmek asıl kazançtır. Final rehberi D63.</span></button>
+    <button class="quiz__opt">Wavelet kullan, daha çok sıkıştırır<span class="why">2 byte üzerinde sıkıştıracak bir şey yok; ayrıca 10 KB RAM'e ağır.</span></button>
+  </div>
+  <details class="reveal"><summary>Dene: iki saat, dakikada bir 16 bit. Ham ve delta (4 bit kod) kaç byte? (D52)</summary><div>
+    <p>Ham $120 \times 2 = 240$ B. Delta $2 + 119 \times 0.5 = 61.5 \to 62$ B.</p>
+  </div></details>
+</section>
+
+<section class="lsec" id="events" data-min="9">
+  <h2>Event detection: önemli olana kadar sus</h2>
+  <p>Don alarmı sıcaklık 1.0 °C'nin altına inince çalıyor. Sıcaklık tam 1.0 °C civarında gürültüyle oynarsa çiftçi gece kaç kez uyanır?</p>
+  <div class="box box--rule">
+    <span class="box__label">Kural · dört dedektör</span>
+    <ul>
+      <li><strong>Threshold + hysteresis:</strong> $x &lt; T_{on}$ olunca alarma gir, ancak $x > T_{off}$ olunca çık ($T_{off} > T_{on}$). İki eşik vardır.</li>
+      <li><strong>Persistence:</strong> eşiğin ötesinde art arda $m$ örnek iste.</li>
+      <li><strong>CUSUM:</strong> $S_t = \max(0,\; S_{t-1} + x_t - \mu_0 - \kappa)$, $S_t > h$ olunca alarm. Küçük ama kalıcı kaymayı yakalar, çok az bellek ister.</li>
+      <li><strong>k-of-n voting:</strong> cluster head, $n$ üyeden en az $k$'si bildirirse olayı kabul eder. Tek node'un gördüğü olayı kaçırabilir.</li>
+    </ul>
+    <p>Hepsi aynı takası yapar: <strong>algılama gecikmesi ↔ yanlış alarm</strong>.</p>
+  </div>
+    <div class="box box--example">
+    <span class="box__label">Örnek · aynı okumalar, tek eşik ve iki eşik ($T_{on} = 1.0$, $T_{off} = 1.5$)</span>
+    <div class="table-wrap"><table>
+      <tr><th>Okuma (°C)</th><th>1.2</th><th>0.9</th><th>1.1</th><th>0.8</th><th>1.3</th><th>0.9</th><th>1.6</th></tr>
+      <tr><td>Tek eşik</td><td>–</td><td><strong>alarm</strong></td><td>kapandı</td><td><strong>alarm</strong></td><td>kapandı</td><td><strong>alarm</strong></td><td>kapandı</td></tr>
+      <tr><td>Hysteresis</td><td>–</td><td><strong>alarm</strong></td><td>sürüyor</td><td>sürüyor</td><td>sürüyor</td><td>sürüyor</td><td>kapandı</td></tr>
+    </table></div>
+    <p>Aynı gece: üç telefon ya da bir telefon. İki eşik arasındaki 0.5 °C, gürültünün oynayabileceği boşluktur; gürültüden geniş seçilir.</p>
+  </div>
+  <p><strong>Persistence</strong> neden işe yarar? Bir örneğin gürültüden dolayı eşiği aşma olasılığı 0.01 ise ve gürültü bağımsızsa, iki ardışık örneğin ikisinin de aşma olasılığı $0.01^2 = 0.0001$'dir. Bedeli $m - 1$ örneklik gecikme: dakikada bir örnekte 1 dakika, 15 dakikada bir örnekte 15 dakika.</p>
+  <div class="w-inp-box" id="w-inp-frost">
+    <p class="w-inp-guess"><b>Önce tahmin et:</b> $T_{off}$'u 1.0'dan 1.5 °C'ye çıkarmak alarm sayısını nasıl değiştirir? $m$'yi 2 yapmak neyi geciktirir?</p>
+    <div class="w-inp-ctl">
+      <label>T_off <input type="range" data-in="off" min="1" max="2.5" step="0.1" value="1"><output data-out="off"></output></label>
+      <label>Persistence m <input type="range" data-in="m" min="1" max="5" value="1"><output data-out="m"></output></label>
+      <label>Gürültü <input type="range" data-in="noise" min="0" max="0.8" step="0.1" value="0.4"><output data-out="noise"></output></label>
+    </div>
+    <div data-out="svg"></div>
+    <div class="w-inp-out" data-out="text" aria-live="polite"></div>
+    <p class="w-inp-legend">Çizgi: ölçülen sıcaklık, 4 saat, dakikada bir. Boyalı aralık: alarm açık. Üçgen: yeni alarm mesajı. T_on = 1.0 °C. Veri bu sayfa için üretildi.</p>
+  </div>
+  <div class="box box--example">
+    <span class="box__label">Örnek · oylama ve CUSUM</span>
+    <ul>
+      <li>$P_{FA}(2\text{-of-}3) = 3p^2(1-p) + p^3$. $p = 0.01$ için 0.000298: tek node'a göre ≈ 33 kat az.</li>
+      <li>CUSUM, $\mu_0 = 20$, $\kappa = 0.5$, $h = 3$. Okuma 21'de kalırsa her adım +0.5 ekler: 0.5, 1.0, … 3.0, <strong>3.5</strong>. Alarm 7. örnekte ($S > h$ gerekir, 3.0 yetmez). Okuma 20.4'te kalırsa adım −0.1 olur, $S$ hep 0: alarm çalmaz.</li>
+    </ul>
+  </div>
+    <p><strong>Oylama formülünü kur.</strong> Üç node'dan tam ikisinin yanılması üç farklı ikiliyle olabilir (AB, AC, BC); her biri $p^2(1-p)$. Üçünün birden yanılması $p^3$. Toplam $3p^2(1-p) + p^3$. $p = 0.01$: $3 \times 0.0001 \times 0.99 + 0.000001 = 0.000298$.</p>
+  <p><strong>CUSUM'u bir birikim kavanozu gibi düşün.</strong> Her okuma, beklenen $\mu_0$'dan ne kadar yukarıdaysa kavanoza o kadar ekler, ama her adımda $\kappa$ kadarı sızar. Sıradan gürültü sızıntıyı geçemez, kavanoz boş kalır. Küçük ama <em>sürekli</em> bir sapma her adımda biraz biriktirir ve sonunda $h$'yi aşar.</p>
+  <div class="table-wrap"><table>
+    <tr><th>$x_t$ ($\mu_0 = 20$, $\kappa = 0.5$, $h = 3$)</th><th>20.2</th><th>21.5</th><th>21.4</th><th>20.1</th><th>21.8</th><th>21.9</th></tr>
+    <tr><td>Adım $x_t - 20.5$</td><td>−0.3</td><td>+1.0</td><td>+0.9</td><td>−0.4</td><td>+1.3</td><td>+1.4</td></tr>
+    <tr><td>$S_t$</td><td>0</td><td>1.0</td><td>1.9</td><td>1.5</td><td>2.8</td><td><strong>4.2 → alarm</strong></td></tr>
+  </table></div>
+  <p>Hiçbir okuma tek başına korkutucu değil; 22 °C'lik bir eşik hiç çalmazdı.</p>
+  <p><strong>Bağın don alarmı</strong> hepsini birleştirir: gündüz 15 dakikada bir, gece 3 °C altında dakikada bir örnekle. 2 ardışık örnek &lt; 1.0 °C ise alarm, > 1.5 °C ise temizle. Zone head 2-of-3 ile onaylar, gateway'e tek öncelikli paket gider. Normal okumalar saatlik özet olarak yol alır. MSP430'da FPU olmadığından hesap fixed point yapılır (sıcaklık × 100).</p>
+    <p>MSP430'da bu mantık birkaç satırdır. Sıcaklık yüzde bir derece birimiyle tam sayı tutulur, 1.0 °C yerine 100 yazılır:</p>
+<pre><code>static uint8_t alarm, low;             /* bütün durum: 2 byte */
+if(!alarm) {
+  low = (t &lt; 100) ? low + 1 : 0;       /* T_on, persistence */
+  if(low >= 2) { alarm = 1; send_alarm(); }
+} else if(t > 150) {                   /* T_off */
+  alarm = 0; low = 0;
+}</code></pre>
+  <p>Test ederken dedektörün verdiği kararları da logla. Yalnızca alarmı loglarsan neden <em>çalmadığını</em> sonradan anlayamazsın.</p>
+  <div class="quiz" id="q-inp-vote">
+    <p class="quiz__q">2-of-3 voting, node başına yanlış alarm olasılığı $p = 0.02$. $P_{FA}$?</p>
+    <button class="quiz__opt" data-correct>≈ 0.00118<span class="why">$3 \times 0.0004 \times 0.98 + 0.000008 \approx 0.00118$. Final rehberi D47.</span></button>
+    <button class="quiz__opt">0.0004<span class="why">Bu belirli iki node'un birlikte yanılması ($p^2$). Üç farklı ikili var.</span></button>
+    <button class="quiz__opt">0.06<span class="why">Bu yaklaşık olarak <em>en az bir</em> node'un yanılması (1-of-3).</span></button>
+  </div>
+</section>
+
+<section class="lsec" id="tinyml" data-min="5">
+  <h2>TinyML: sinyal yerine etiket gönder</h2>
+  <p>Bir pompa 1 kHz × 16 bit titreşim üretiyor: dakikada 960,000 bit, hop başına ≈ 0.42 J. Oysa sorulan tek şey "arıza var mı?".</p>
+  <p><strong>Akış:</strong> hedef sensörde topla ve etiketle → PC'de eğit → int8'e quantise et (≈ 4 kat küçük) → LiteRT'ye çevir → MCU'da TFLM ile çalıştır → olayı bildir.</p>
+    <ol>
+    <li><strong>Topla ve etiketle:</strong> aynı sensör, aynı montaj. Laboratuvarda toplanan titreşim, sahadaki pompaya benzemeyebilir.</li>
+    <li><strong>Eğit:</strong> PC'de ya da bulutta. Pahalı kısım bir kez yapılır, mote'ta değil.</li>
+    <li><strong>Quantise et:</strong> 32 bit float ağırlıkları 8 bit tam sayıya yuvarla. Model 4 kat küçülür ve FPU gerekmez; doğruluk genelde biraz düşer, ölçmen gerekir.</li>
+    <li><strong>Çevir ve çalıştır:</strong> TFLM işletim sistemi, standart kütüphane ya da dinamik bellek istemez.</li>
+    <li><strong>Olayı bildir:</strong> sinyal yerine tek byte'lık etiket, hatta etiket değişmediyse hiçbir şey.</li>
+  </ol>
+  <div class="box box--example">
+    <span class="box__label">Örnek · pompada üç seçenek (slayt 45)</span>
+    <ul>
+      <li><strong>Ham sinyal:</strong> 960,000 bit/dk, yani 120,000 byte. $960{,}000 \times 435\text{ nJ} \approx 0.42$ J, her hop'ta, her dakika. 250 kbit/s'lik kanalın 16'sını tek node doldurur.</li>
+      <li><strong>Node'da özellik çıkar:</strong> FFT ile frekans bantlarının enerjisi, dakikada ≈ 20 byte. $120{,}000/20 = 6{,}000$ kat daha az radyo.</li>
+      <li><strong>Node'da sınıflandır:</strong> 1 byte ya da hiç. Inference'ın bedeli µJ ile mJ arası.</li>
+    </ul>
+    <p>Kalıp aggregation'daki ile aynı: ucuz hesabı harca, pahalı bitleri gönderme.</p>
+  </div>
+  <div class="table-wrap"><table>
+    <tr><th>Donanım</th><th>Bellek</th><th>Gerçekçi model</th></tr>
+    <tr><td>Sky (MSP430, <strong>16 bit</strong>)</td><td>10 KB RAM, 48 KB flash</td><td>Eşik, CUSUM, decision tree, logistic regression</td></tr>
+    <tr><td>Cortex-M4F</td><td>256 KB RAM, 1 MB flash</td><td>Keyword spotting, titreşim anomalisi, küçük CNN</td></tr>
+    <tr><td>Cortex-M7/M55 + NPU, ESP32-S3</td><td>100'lerce KB – birkaç MB</td><td>Düşük çözünürlüklü görüntü</td></tr>
+    <tr><td>Edge gateway</td><td>GB'lar</td><td>Tam vision modelleri, fusion</td></tr>
+  </table></div>
+  <div class="box box--trap">
+    <span class="box__label">Tuzak · Sky mote TFLM çalıştıramaz</span>
+    <p>TensorFlow Lite Micro'nun çekirdeği ≈ 16 KB'dir ama <strong>32 bit</strong> platform ister. Sığmayı belirleyen de çoğu zaman weight'ler değil, activation'ların RAM tepe değeridir.</p>
+  </div>
+  <p><strong>Riskler:</strong> drift (yeniden eğitmek için biraz ham veri yüklemeye devam et), OTA güncellemenin enerjisi ve bütünlüğü, arkasında ham veri olmayan yanlış etiketi debug etmek, model extraction ve adversarial input.</p>
+  <div class="quiz" id="q-inp-ml">
+    <p class="quiz__q">Ekip, mevcut Sky mote'larda CNN ile pompa arızası sınıflandırmak istiyor. Ne dersin?</p>
+    <button class="quiz__opt">Olur, int8 ile model 4 kat küçülür<span class="why">Quantisation boyutu küçültür, ama TFLM'in 32 bit şartını kaldırmaz.</span></button>
+    <button class="quiz__opt" data-correct>Sky'da FFT bant enerjileri üzerinde eşik, CUSUM ya da küçük bir decision tree; CNN için Cortex-M4F sınıfı node<span class="why">Doğru. Final rehberi D62.</span></button>
+    <button class="quiz__opt">Ham titreşimi buluta gönderin<span class="why">Hop başına dakikada ≈ 0.42 J ve 250 kbit/s kanalın 16'sı. Tam da kaçınmak istediğimiz şey.</span></button>
+  </div>
+</section>
+
+<section class="lsec" id="lab10" data-min="5">
+  <h2>Lab 10: RAW, BATCH ve AVG</h2>
+  <div class="table-wrap"><table>
+    <tr><th>Mod</th><th>Ne gönderir</th><th>Paket/dk</th><th>Payload</th></tr>
+    <tr><td>RAW</td><td>Her 10 s'lik örneği ayrı</td><td>6</td><td>2 B</td></tr>
+    <tr><td>BATCH</td><td>6 örneği tek pakette</td><td>1</td><td>12 B</td></tr>
+    <tr><td>AVG</td><td>mean, min, max, count</td><td>1</td><td>7 B</td></tr>
+  </table></div>
+    <p>Lab 9'un kodu, Makefile'ı ve <code>.csc</code> dosyası aynen kullanılır; yalnızca gönderme kısmı değişir. Cooja'nın taklit ettiği SHT11 işe yarar bir değer vermediği için <code>read_temp()</code> 20.00–20.49 °C arası yapay değer üretir.</p>
+<pre><code>int16_t t = read_temp();
+#if MODE == MODE_RAW
+packetbuf_copyfrom(&amp;t, sizeof(t));        /* 2 byte, hemen */
+collect_send(&amp;tc, 15);
+#else
+buf[nbuf++] = t;
+if(nbuf == 6) {                           /* bir dakika doldu */
+#if MODE == MODE_BATCH
+  packetbuf_copyfrom(buf, sizeof(buf));   /* 6 x 2 = 12 byte */
+#else                                     /* AVG: mean, min, max, n */
+  summarise(buf, &amp;s);
+  packetbuf_copyfrom(&amp;s, sizeof(s));      /* 2 + 2 + 2 + 1 = 7 byte */
+#endif
+  collect_send(&amp;tc, 15);
+  nbuf = 0;
+}
+#endif</code></pre>
+  <p>Makefile'a <code>MODE ?= 0</code> ve <code>CFLAGS += -DMODE=$(MODE)</code> eklenir. Her mod 30 simülasyon dakikası koşar. Node başına saatte RAW 360, BATCH ve AVG 60 paket üretir.</p>
+  <ul>
+    <li><strong>Beklenen:</strong> AVG ≈ BATCH, ikisi de RAW'ın çok altında. 5 byte'lık fark header, rendezvous ve ACK yanında kaybolur.</li>
+    <li>Sink komşuları her modda daha çok harcar, fark en çok RAW'da açılır.</li>
+    <li><strong>BATCH</strong> tek tek değerler gerekiyorsa, <strong>AVG</strong> yalnızca özet yetiyorsa.</li>
+    <li><strong>Kurulum:</strong> Lab 9'da ağın tamamen bağlı kaldığı en düşük PA_LEVEL, artı bir seviye margin. Aynı yerleşim ve seed; böylece değişen tek şey raporlama modudur.</li>
+  </ul>
+    <h3>Raporda sorulanlar</h3>
+  <ul>
+    <li><strong>RAW / AVG oranı neden 6 değil?</strong> Paket sayısı 6 kat azalır ama listening üç modda da aynı kalır. Oran, toplam enerjide 6'nın epey altında çıkar; sink komşularında yapraklardakinden büyüktür çünkü onlarda paket yükünün payı fazladır.</li>
+    <li><strong>Bir paket ve bir byte kaça mal oluyor?</strong> İki farkı kullan. BATCH ile AVG arasında paket sayısı aynı, yalnızca 5 byte fark var: buradan byte bedeli çıkar. RAW ile BATCH arasında taşınan veri aynı, paket sayısı farklı: buradan paket bedeli çıkar.</li>
+    <li><strong>Enerjiyi hop sayısına göre çiz.</strong> RAW'da eğri sink'e yaklaştıkça dikleşir; bu, funnelling'in resmidir.</li>
+    <li><strong>Bu gerçek TAG mı?</strong> Hayır. Lab yalnızca <em>node'un kendi</em> okumalarını özetler; ara node'lar çocuklarının paketlerini birleştirmeden iletir. Çocukların özetini birleştirmek ek görev olarak bırakılmıştır.</li>
+  </ul>
+  <div class="quiz" id="q-inp-lab">
+    <p class="quiz__q">30 dakikalık koşuda node başına RAW ve BATCH kaç paket üretir? (örnek 10 s'de bir, BATCH 6 örneği toplar)</p>
+    <button class="quiz__opt" data-correct>180 ve 30<span class="why">RAW 6/dk, BATCH 1/dk. Final rehberi D56.</span></button>
+    <button class="quiz__opt">180 ve 180, BATCH yalnızca payload'u büyütür<span class="why">BATCH altı örneği tek pakete koyar; paket sayısı altıda bire iner.</span></button>
+    <button class="quiz__opt">30 ve 5<span class="why">RAW dakikada 1 değil 6 paket gönderir.</span></button>
+  </div>
+</section>
+
+<section class="lsec" id="vehicles" data-min="5">
+  <h2>Aynı problem, bir milyon kat büyük: otonom araç</h2>
+  <p>Bir araçtaki sensörler yaklaşık 3 Gbit/s üretir (≈ 1.4 TB/saat). Uplink ise onlarca Mbit/s, yani ≈ 100 kat küçük. Ham veri dışarı çıkamaz.</p>
+    <div class="table-wrap"><table>
+    <tr><th>Sensör</th><th>Tek sensörün ham hızı</th></tr>
+    <tr><td>Kamera</td><td>500–3,500 Mbit/s</td></tr>
+    <tr><td>LiDAR</td><td>20–100 Mbit/s</td></tr>
+    <tr><td>Radar</td><td>0.1–15 Mbit/s</td></tr>
+    <tr><td>Ultrasonik; GNSS ve IMU</td><td>&lt; 0.01; &lt; 0.1 Mbit/s</td></tr>
+  </table></div>
+  <p>Mote'ta sorun "bu biti göndermeye pilim yeter mi?" idi. Araçta enerji var ama bant genişliği ve zaman yok. Sonuç aynı: ham veri yerinde kalmak zorunda.</p>
+  <div class="box box--rule">
+    <span class="box__label">Kural · neden araçta işlenmeli?</span>
+    <p><strong>Latency</strong> (100 km/h'de 100 ms'de 2.8 m), <strong>bandwidth</strong>, <strong>availability</strong> (tünel, kırsal yol), <strong>privacy ve maliyet</strong>.</p>
+  </div>
+  <p><strong>Object list</strong> kararın ihtiyacı olan özettir: 100 nesne × 50 B × 20 Hz = 100 kB/s = 0.8 Mbit/s. $3000/0.8 = 3{,}750$ kat azalma.</p>
+    <p>Zincir şöyle işler: <strong>smart sensor</strong> → <strong>perception</strong> (kamera karesinde "yaya" bul) → <strong>fusion ve localisation</strong> (kamera, radar ve LiDAR'ın gördüğü aynı yayayı tek nesnede birleştir) → <strong>prediction ve planning</strong> (nereye gidecek, ben ne yapayım?) → <strong>control</strong>. Her adım bir öncekinden az veri çıkarır. Planlayıcı piksel görmez; konumu, hızı ve türü olan nesneler görür.</p>
+  <div class="table-wrap"><table>
+    <tr><th>Bu hafta</th><th>Araçtaki karşılığı</th></tr>
+    <tr><td>Aggregation (TAG)</td><td>Sensor fusion ile tek object list</td></tr>
+    <tr><td>Compression</td><td>Kayıt için video codec</td></tr>
+    <tr><td>Event detection</td><td>Tetiklemeli kayıt ve yükleme</td></tr>
+    <tr><td>TinyML</td><td>Araçtaki NN accelerator</td></tr>
+    <tr><td>Mote enerji bütçesi</td><td>İşlem gücü ↔ menzil</td></tr>
+    <tr><td>Clustering (LEACH)</td><td>Zonal architecture</td></tr>
+  </table></div>
+  <p><strong>Dışarı ne çıkar?</strong> Olay tetikli klipler (sert fren, nadir durum), harita güncellemeleri, küçük V2X mesajları. Sürekli video çoğunlukla tekrar içerir; modeli iyileştiren nadir durumlardır.</p>
+  <div class="quiz" id="q-inp-av">
+    <p class="quiz__q">50 nesne × 40 B, 10 Hz. Veri hızı ve 3 Gbit/s'ye göre azalma?</p>
+    <button class="quiz__opt">0.02 Mbit/s, 150,000 kat<span class="why">Byte bite çevrilmemiş: 20 kB/s = 160 kbit/s.</span></button>
+    <button class="quiz__opt" data-correct>0.16 Mbit/s, ≈ 18,750 kat<span class="why">$50 \times 40 \times 10 = 20$ kB/s $= 0.16$ Mbit/s; $3000/0.16 = 18{,}750$. Final rehberi D55.</span></button>
+    <button class="quiz__opt">0.8 Mbit/s, 3,750 kat<span class="why">Bu 100 nesne × 50 B × 20 Hz'in cevabı.</span></button>
+  </div>
+</section>
+
+<section class="lsec" id="son-kontrol" data-min="5">
+  <h2>Son kontrol</h2>
+  <p>Önce kâğıtta çöz.</p>
+  <div class="quiz" id="q-inp-f1">
+    <p class="quiz__q">Sink'in altında 5 node'luk bir zincir var (derinlik 1–5). Epoch başına ham ve TAG gönderim?</p>
+    <button class="quiz__opt" data-correct>15 ve 5<span class="why">Ham $1 + 2 + 3 + 4 + 5$, TAG node sayısı. Final rehberi D50.</span></button>
+    <button class="quiz__opt">25 ve 5<span class="why">25, herkesin 5 hop yaptığını varsayar.</span></button>
+    <button class="quiz__opt">5 ve 1<span class="why">TAG'de her node bir kayıt gönderir, yalnızca sonuncusu değil.</span></button>
+  </div>
+  <div class="quiz" id="q-inp-f2">
+    <p class="quiz__q">Güvenilirlik için aynı PSR iki yoldan sink'e geliyor. Hangi sorgu yine doğru sonuç verir?</p>
+    <button class="quiz__opt">SUM<span class="why">Aynı kayıt iki kez toplanır.</span></button>
+    <button class="quiz__opt">COUNT<span class="why">Duplicate-sensitive: aynı alt ağaç iki kez sayılır.</span></button>
+    <button class="quiz__opt" data-correct>MAX<span class="why">Doğru. Aynı değeri ikinci kez görmek maksimumu değiştirmez.</span></button>
+  </div>
+  <div class="quiz" id="q-inp-f3">
+    <p class="quiz__q">Lab 10'da BATCH (12 B) ile AVG (7 B) neden neredeyse aynı enerjiyi harcar?</p>
+    <button class="quiz__opt">Çünkü ikisi de aynı sayıda örnek alır<span class="why">RAW da aynı sayıda örnek alır, ama çok daha pahalıdır. Fark paket sayısında.</span></button>
+    <button class="quiz__opt" data-correct>İkisi de dakikada bir paket yollar; 5 byte, sabit paket bedelinin yanında küçüktür<span class="why">Doğru. Final rehberi D42.</span></button>
+    <button class="quiz__opt">Çünkü AVG'de işlemci çok çalışır ve farkı kapatır<span class="why">10 okumanın ortalaması ≈ 0.14 µJ; mJ'lerle yarışamaz.</span></button>
+  </div>
+  <div class="quiz" id="q-inp-f4">
+    <p class="quiz__q">Tek bir node'un gördüğü küçük bir yangını kaçırmamak en önemli hedef. Hangi dedektör kötü bir seçim?</p>
+    <button class="quiz__opt">Hysteresis'li eşik<span class="why">Her node kendi eşiğiyle karar verir; tek node'un gördüğü olay bildirilir.</span></button>
+    <button class="quiz__opt" data-correct>3-of-5 voting<span class="why">Doğru. Yanlış alarmı çok azaltır, ama yalnızca bir node'un gördüğü olayı bastırır.</span></button>
+    <button class="quiz__opt">CUSUM<span class="why">Node kendi okumasıyla çalışır; kalıcı bir artışı yakalar.</span></button>
+  </div>
+  <details class="reveal"><summary>Sözlü anlat: MIN için PSR, i, f, e nedir ve MIN hangi sınıfta? (D32)</summary><div>
+    <p>PSR ⟨m⟩, $i(x)$ = ⟨x⟩, $f$ = ⟨min(m₁, m₂)⟩, $e = m$. Distributive: PSR sonuçla aynı boyda, kazanç tam. Ayrıca duplicate-insensitive'dir.</p>
+  </div></details>
+</section>
+
+</article>
+<script>
+(() => {
+  "use strict";
+  // One epoch in a complete binary tree of depth 3; the transmission counts come from walking each reading up the tree.
+  const tree = document.getElementById("w-inp-tree");
+  if (tree) {
+    const DEPTH = 3, nodes = [];
+    for (let id = 1; id < 2 ** (DEPTH + 1); id++) nodes.push(id);
+    const depth = (id) => Math.floor(Math.log2(id)), parent = (id) => id >> 1;
+    const at = (id) => { const d = depth(id); return [600 * (id - 2 ** d + 0.5) / 2 ** d, 28 + d * 62]; };
+    const frames = [];
+    const sum = (sent) => Object.values(sent).reduce((a, b) => a + b, 0);
+    const run = (name, sendsOf, note) => {
+      const sent = {};
+      frames.push({ name, sent: { ...sent }, active: 0, caption: `<b>${name}</b>: epoch başlıyor. ${note}` });
+      for (let d = DEPTH; d > 0; d--) {
+        nodes.filter((id) => depth(id) === d).forEach((id) => { sent[id] = sendsOf(id); });
+        const one = sendsOf(2 ** d);
+        frames.push({ name, sent: { ...sent }, active: d, caption: `<b>${name}</b>: derinlik ${d} gönderiyor, node başına ${one} paket. Toplam: <b>${sum(sent)}</b>${d === 1 ? `. Sink'in her çocuğu ${one} paket gönderdi.` : ""}` });
+      }
+    };
+    const subtree = (id) => nodes.filter((n) => { while (n > id) n = parent(n); return n === id; }).length;
+    run("Ham toplama", subtree, "Her node kendi okumasını ve altından gelenleri ayrı ayrı iletir.");
+    run("TAG", () => 1, "Her node altından gelenleri birleştirip tek kayıt gönderir.");
+    Lab.stepper(tree, {
+      title: "Bir epoch: ham toplama ve TAG", interval: 1700, frames,
+      render: (f, _, stage) => {
+        const lines = nodes.slice(1).map((id) => { const [a, b] = at(id), [c, d] = at(parent(id)); return `<line x1="${a}" y1="${b}" x2="${c}" y2="${d}" stroke="${depth(id) === f.active ? "var(--accent)" : "var(--border-strong)"}" stroke-width="${depth(id) === f.active ? 1.5 + f.sent[id] / 1.6 : 1}"/>`; }).join("");
+        const dots = nodes.map((id) => { const [x, y] = at(id), on = id > 1 && depth(id) === f.active; return `<circle cx="${x}" cy="${y}" r="15" fill="${on ? "var(--accent)" : "var(--bg-elevated)"}" stroke="var(--accent)"/><text x="${x}" y="${y + 4.5}" text-anchor="middle" font-size="12" font-weight="700" fill="${on ? "var(--fg-on-accent)" : "var(--fg)"}">${id === 1 ? "S" : f.sent[id] ?? 0}</text>`; }).join("");
+        stage.innerHTML = `<svg class="w-inp-svg" viewBox="0 0 600 236" role="img" aria-label="${f.name}: ${sum(f.sent)} gönderim">${lines}${dots}</svg>`;
+      },
+    });
+  }
+
+  // Frost alarm: one fixed night, noise scaled by the slider, detector run sample by sample.
+  const frost = document.getElementById("w-inp-frost");
+  if (frost) {
+    const input = (k) => frost.querySelector(`[data-in="${k}"]`), out = (k) => frost.querySelector(`[data-out="${k}"]`);
+    const T_ON = 1, LEN = 240;
+    let seed = 11;
+    const rand = () => { seed = (seed * 48271) % 2147483647; return seed / 2147483647; };
+    const wiggle = Array.from({ length: LEN }, () => rand() + rand() + rand() - 1.5);
+    const calm = (t) => 1.7 - 1.5 * Math.sin(Math.PI * t / LEN);
+    const firstBelow = Array.from({ length: LEN }, (_, t) => t).find((t) => calm(t) < T_ON);
+    const draw = () => {
+      const tOff = +input("off").value, m = +input("m").value, noise = +input("noise").value;
+      out("off").textContent = `${tOff.toFixed(1)} °C`; out("m").textContent = m; out("noise").textContent = `±${noise.toFixed(1)}`;
+      const x = wiggle.map((w, t) => calm(t) + w * noise);
+      let on = false, run = 0, start = 0;
+      const alarms = [], spans = [];
+      x.forEach((v, t) => {
+        run = v < T_ON ? run + 1 : 0;
+        if (!on && run >= m) { on = true; start = t; alarms.push(t); }
+        else if (on && v > tOff) { on = false; spans.push([start, t]); }
+      });
+      if (on) spans.push([start, LEN - 1]);
+      const X = (t) => 34 + 556 * t / (LEN - 1), Y = (v) => 168 - 52 * (v + 0.3);
+      const rule = (v, label, color) => `<line x1="34" x2="590" y1="${Y(v)}" y2="${Y(v)}" stroke="${color}" stroke-dasharray="5 4"/><text x="0" y="${Y(v) + 4}" font-size="11" fill="${color}">${label}</text>`;
+      out("svg").innerHTML = `<svg class="w-inp-svg" viewBox="0 0 600 190" role="img" aria-label="Dört saatlik sıcaklık ve ${alarms.length} alarm">${spans.map(([a, b]) => `<rect x="${X(a)}" y="6" width="${Math.max(1.5, X(b) - X(a))}" height="162" fill="var(--hot)" fill-opacity=".18"/>`).join("")}${tOff > T_ON ? rule(tOff, tOff.toFixed(1), "var(--ok)") : ""}${rule(T_ON, "1.0", "var(--bad)")}<polyline fill="none" stroke="var(--accent)" stroke-width="1.4" points="${x.map((v, t) => `${X(t).toFixed(1)},${Y(v).toFixed(1)}`).join(" ")}"/>${alarms.map((t) => `<path d="M${X(t)} 172l5 10h-10z" fill="var(--hot)"/>`).join("")}</svg>`;
+      const late = alarms.length ? alarms[0] - firstBelow : null;
+      out("text").innerHTML = alarms.length
+        ? `Gece boyunca <b>${alarms.length}</b> alarm mesajı. İlk alarm, gürültüsüz sıcaklığın 1.0 °C'nin altına inmesinden ${late >= 0 ? `<b>${late} dakika sonra</b>` : `<b>${-late} dakika önce</b> (gürültü yüzünden)`}.`
+        : "Hiç alarm çalmadı: dedektör bu ayarlarla gerçek donu kaçırdı.";
+    };
+    for (const k of ["off", "m", "noise"]) input(k).addEventListener("input", draw);
+    draw();
+  }
+})();
+</script>

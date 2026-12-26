@@ -20,11 +20,12 @@
     .w-link-metrics-802154-kv { font-family: 'JetBrains Mono', monospace; font-size: .88rem; }
   </style>
 <header class="lesson-head">
-          <div class="lesson-head__meta"><span class="chip">W2 Part B–E</span><span class="chip">W2 Cooja lab</span><span class="chip chip--exam">Vize kapsamı</span><span class="src">~83 dk · 12 bölüm</span></div>
+          <div class="lesson-head__meta"><span class="chip">W2 Part B–E</span><span class="chip">W2 Cooja lab</span><span class="chip chip--vize">Vize kapsamı</span><span class="src">~83 dk · 12 bölüm</span></div>
           <h1>RSSI, LQI, PRR ve IEEE 802.15.4 PHY</h1>
           <p class="lead">Bir link'in ne kadar iyi olduğunu üç ayrı sayıyla ölçeriz: RSSI, LQI ve PRR. Üçü aynı şeyi söylemez. Bu derste her birinin neyi ölçtüğünü ve neyi göremediğini, transitional region'ı, link asymmetry'yi, IEEE 802.15.4'ün 2.4 GHz PHY'ını ve Cooja'da yaptığın radio lab'ını göreceksin.</p>
+          <p>Hocanın slaytları: <a href="https://github.com/AkdenizOS/CSE-427-Wireless-Sensor-Networks/blob/main/resources/2026-2027-fall/Week_2_WSN_Radio_PHY_60slides_Contiki3.pptx" target="_blank" rel="noopener">W2</a> · <a href="https://github.com/AkdenizOS/CSE-427-Wireless-Sensor-Networks/blob/main/resources/2026-2027-fall/week2_cooja_radio_lab_contiki3.pptx" target="_blank" rel="noopener">W2 Cooja lab</a></p>
           <p class="src">Hocanın study guide'ı: <a href="https://manolya.github.io/WSNMidtermStudyGuide/#s2">§2</a> (2.3–2.6) — çelişki varsa guide geçerli. Bench: <a href="https://manolya.github.io/WSNMidtermStudyGuide/#b-hy">B2 · PRR window ve hysteresis</a>, <a href="https://manolya.github.io/WSNMidtermStudyGuide/#b-lb">B1 · frame success</a>.</p>
-          <!-- Kaynak: resources/2026-2027-fall/Week_2_WSN_Radio_PHY_60slides_Contiki3.pptx slayt 3, 25–60 (Part B: metrics, Part C: transitional/asymmetry, Part D: IEEE 802.15.4 PHY, Part E: Cooja lab) · resources/2026-2027-fall/week2_cooja_radio_lab_contiki3.pptx (xml slayt 1–40; deck'in üstünde yazan numara xml numarasından bir fazla, slayt 8'den itibaren) · weeks/02-radio-and-physical-layer.md (Key concepts, Lab pitfalls, Practice, Notes — Efe) · assignments/2026-2027-fall-efe/week2/ (README, sender.c, receiver.c, Makefile, Week2-Radio.csc, video-script.md) · Karl & Willig Bölüm 2.1 (Table 2.1, 802.15.4 PHY'ları), 4.3 ve 6.4 (link quality). Bütün sayılar python3 ile kontrol edildi. -->
+          <!-- Kaynak: resources/2026-2027-fall/Week_2_WSN_Radio_PHY_60slides_Contiki3.pptx slayt 3, 25–60 (Part B: metrics, Part C: transitional/asymmetry, Part D: IEEE 802.15.4 PHY, Part E: Cooja lab) · resources/2026-2027-fall/week2_cooja_radio_lab_contiki3.pptx (xml slayt 1–40; deck'in üstünde yazan numara xml numarasından bir fazla, slayt 8'den itibaren) · W2 haftalık plan (git geçmişi) (Key concepts, Lab pitfalls, Practice, Notes — Efe) · assignments/2026-2027-fall-efe/week2/ (README, sender.c, receiver.c, Makefile, Week2-Radio.csc, video-script.md) · Karl & Willig Bölüm 2.1 (Table 2.1, 802.15.4 PHY'ları), 4.3 ve 6.4 (link quality). Bütün sayılar python3 ile kontrol edildi. -->
         </header>
 
 <article class="lesson">
@@ -71,7 +72,7 @@
     </ul>
     <p>Slaytın vardığı yer: RSSI tek başına bir kanıttır. Yanında noise floor, LQI, PRR, retransmission sayısı ve application delivery davranışı da olmalı.</p>
   </div>
-  <!-- Kaynak: W2 slayt 29 · SNR örneği weeks/02 Key concepts (radio-propagation dersinin konusu). -->
+  <!-- Kaynak: W2 slayt 29 · SNR örneği W2 haftalık plan (git geçmişi) Key concepts (radio-propagation dersinin konusu). -->
   <div class="box box--trap">
     <span class="box__label">Tuzaklar</span>
     <ul>
@@ -331,7 +332,7 @@
     <!-- Kaynak: W2 slayt 3 ("Mini-break: ask “what does RSSI NOT tell us?”"), cevap slayt 27, 29, 36'dan. Hocanın study guide'ı §8 G009 (W2 s3): bu kutuyla birleştirildi, cevap guide'ın cevabıyla uyumlu. -->
   </div>
   <div class="box box--exam" data-exam="w02-practice-3"><span class="box__label">W2 Practice listesi S3 · ödev sorusu</span>
-    <p>"Why can strong RSSI coexist with low PRR? high LQI with low PRR?" (weeks/02, ## Practice; sorunun tamamı)</p>
+    <p>"Why can strong RSSI coexist with low PRR? high LQI with low PRR?" (W2 alıştırması; sorunun tamamı)</p>
     <details class="hint"><summary>İpucu 1</summary><div><p>Her metric hangi paketler üzerinden hesaplanır? RSSI ve LQI hangi paketlerde hiç yoktur?</p></div></details>
     <details class="hint"><summary>İpucu 2</summary><div><p>Collision'da kanaldaki enerji yükselir mi düşer mi? Detect edilmeyen bir paket LQI ortalamasını nasıl etkiler?</p></div></details>
     <details class="reveal"><summary>Çözümü göster</summary><div>
@@ -340,8 +341,7 @@
       <p><em>High LQI + low PRR:</em> LQI is reported only for frames that were successfully detected and received. Packets that are never detected leave no LQI value. So the received packets can all have high LQI while many packets are missing. The missing packets are invisible to LQI; only PRR, counted from sequence numbers, shows them. High LQI for received packets + many missing packets = still a bad link.</p>
       <p>Türkçe özet: RSSI güç ölçer, LQI sadece gelen frame'i anlatır. Kaybı sadece PRR görür.</p>
     </div></details>
-    <p><a href="https://github.com/AkdenizOS/CSE-427-Wireless-Sensor-Networks/blob/main/weeks/02-radio-and-physical-layer.md" target="_blank" rel="noopener">Orijinal soru (weeks/02) ↗</a></p>
-    <!-- Kaynak: weeks/02 ## Practice madde 3; cevap W2 slayt 29, 32, 36. Repoda cevap anahtarı yok. -->
+    <!-- Kaynak: W2 haftalık plan (git geçmişi) ## Practice madde 3; cevap W2 slayt 29, 32, 36. Repoda cevap anahtarı yok. -->
   </div>
   <div class="box box--exam" data-exam="guide-G008"><span class="box__label">Rec 1h · recitation sorusu</span>
     <p>RSSI, LQI, PRR: one sentence each on what they measure.</p>
@@ -532,7 +532,7 @@
   <div class="w-link-metrics-802154-err" id="wd-err" aria-live="polite"></div>
   <div class="w-link-metrics-802154-out" id="wd-out" aria-live="polite"></div>
   <div class="box box--exam" data-exam="w02-practice-4"><span class="box__label">W2 Practice listesi S4 · ödev sorusu</span>
-    <p>"Forward PRR 0.9, reverse 0.5 — probability of a successful data+ACK exchange?" (weeks/02, ## Practice; sorunun tamamı)</p>
+    <p>"Forward PRR 0.9, reverse 0.5 — probability of a successful data+ACK exchange?" (W2 alıştırması; sorunun tamamı)</p>
     <details class="hint"><summary>İpucu 1</summary><div><p>Exchange'in başarılı olması için hangi iki olayın birlikte gerçekleşmesi gerekir?</p></div></details>
     <details class="hint"><summary>İpucu 2</summary><div><p>"Ve" ile bağlanan iki bağımsız olayın olasılığı toplanmaz, çarpılır.</p></div></details>
     <details class="reveal"><summary>Çözümü göster</summary><div>
@@ -541,8 +541,7 @@
       <p>So less than half of the attempts succeed, although the forward link looks good. On average the sender needs $1/0.45 \approx 2.2$ attempts per delivered packet, which costs energy and delay. A link must be judged in both directions, especially when ACKs are used.</p>
       <p>Yaygın hata: ortalama almak, $(0.9 + 0.5)/2 = 0.7$. İki yön birlikte başarılı olmalı, bu yüzden çarpım.</p>
     </div></details>
-    <p><a href="https://github.com/AkdenizOS/CSE-427-Wireless-Sensor-Networks/blob/main/weeks/02-radio-and-physical-layer.md" target="_blank" rel="noopener">Orijinal soru (weeks/02) ↗</a></p>
-    <!-- Kaynak: weeks/02 ## Practice madde 4; W2 slayt 42 aynı sayıları kullanır. 0.9×0.5 ve 1/0.45 python ile. -->
+    <!-- Kaynak: W2 haftalık plan (git geçmişi) ## Practice madde 4; W2 slayt 42 aynı sayıları kullanır. 0.9×0.5 ve 1/0.45 python ile. -->
   </div>
   <div class="box box--exam" data-exam="guide-G189"><span class="box__label">Hocanın study guide'ı · senaryo</span>
     <p><strong>Scenario 13 — Which parent?</strong> P1’s advertisements arrive with strong RSSI, but data frames to P1 often go unacknowledged. P2’s advertisements are weaker, yet data and ACKs succeed in both directions. Which parent should the node choose?</p>
@@ -718,7 +717,7 @@
   </div>
   <!-- Kaynak: Karl & Willig 4.3, 4.3.1 Energy usage profile, 4.3.2 Choice of modulation scheme. -->
   <div class="box box--exam" data-exam="w02-practice-5"><span class="box__label">W2 Practice listesi S5 · ödev sorusu</span>
-    <p>"802.15.4 2.4 GHz: channel count, spacing, raw rate, chips per symbol" (weeks/02, ## Practice; sorunun tamamı)</p>
+    <p>"802.15.4 2.4 GHz: channel count, spacing, raw rate, chips per symbol" (W2 alıştırması; sorunun tamamı)</p>
     <details class="hint"><summary>İpucu 1</summary><div><p>Channel'lar 11'den 26'ya kadar numaralanır. Kaç tane eder? İlk ve son merkez frekansı kaç?</p></div></details>
     <details class="hint"><summary>İpucu 2</summary><div><p>Bir symbol kaç bit taşır ve kaç chip ile gönderilir? Chip rate'i bit rate'ten bulmak için bu iki sayıyı kullan.</p></div></details>
     <details class="reveal"><summary>Çözümü göster</summary><div>
@@ -731,8 +730,7 @@
       </ul>
       <p>Check: $250\,000 / 4 = 62\,500$ symbol/s and $62\,500 \times 32 = 2\,000\,000$ chip/s = 2 Mchip/s, which matches the spreading rate on slide 45.</p>
     </div></details>
-    <p><a href="https://github.com/AkdenizOS/CSE-427-Wireless-Sensor-Networks/blob/main/weeks/02-radio-and-physical-layer.md" target="_blank" rel="noopener">Orijinal soru (weeks/02) ↗</a></p>
-    <!-- Kaynak: weeks/02 ## Practice madde 5; cevap W2 slayt 45, 47. -->
+    <!-- Kaynak: W2 haftalık plan (git geçmişi) ## Practice madde 5; cevap W2 slayt 45, 47. -->
   </div>
   <div class="box box--trap">
     <span class="box__label">Tuzaklar</span>
@@ -846,7 +844,7 @@
     $$P_\text{rx}(d) = 1 - \left(\frac{d}{R}\right)^2 (1 - \text{RX}), \qquad \text{RSSI}(d) \approx -10 - 85\,\frac{d}{R}\ \text{dBm}$$
     <p>$d &gt; R$ ise paket alınmaz; $d$ interference range'in içindeyse transmission yine başka bir reception'ı bozabilir. TX success ratio ise transmission'ın tamamını sender tarafında bir kez düşürür, bu yüzden toplam başarı $\text{TX} \times P_\text{rx}(d)$ olur.</p>
   </div>
-  <!-- Kaynak: W2 slayt 54 · lab deck xml slayt 16, 17, 24–27 · weeks/02 Lab pitfalls ("UDGM's RX success ratio is distance-scaled: P = 1 − (d/range)² × (1 − RX) (UDGM.java)") ve Notes — Efe ("RSSI falls linearly with distance (UDGM: −10 − 85 × d/range dBm)"). -->
+  <!-- Kaynak: W2 slayt 54 · lab deck xml slayt 16, 17, 24–27 · W2 haftalık plan (git geçmişi) Lab pitfalls ("UDGM's RX success ratio is distance-scaled: P = 1 − (d/range)² × (1 − RX) (UDGM.java)") ve Notes — Efe ("RSSI falls linearly with distance (UDGM: −10 − 85 × d/range dBm)"). -->
   <h3>Kendin dene: UDGM'in küçük bir kopyası</h3>
   <p>Receiver'ın mesafesini değiştir, parametreleri yaz ve "20 paket gönder"e bas. Her paket için gerçekten zar atılıyor. "Kopya sayısı" ContikiMAC'in her broadcast'i bir wake-up interval boyunca tekrarlamasına kaba bir benzetme: her kopya ayrı bir şans, en az biri gelirse paket gelmiş sayılır.</p>
   <p class="w-link-metrics-802154-guess"><b>Önce tahmin et:</b> R = 20 m ve RX = 0.6 iken receiver 10 m'deyse bir paketin gelme olasılığı kaç? Hangi mesafede gerçekten 0.6 olur?</p>
@@ -884,7 +882,7 @@
       <li>Transmission range: paketin alınabildiği yer. Interference range: transmission'ın başka bir reception'ı hâlâ bozabildiği yer. İki node'lu lab'da ikincisi pek görünmez; hidden terminal ve CCA MAC haftasının konusu.</li>
     </ul>
   </div>
-  <!-- Kaynak: lab deck xml slayt 17, 25, 26 · W2 slayt 59 · weeks/02 Notes — Efe (LQI 37). -->
+  <!-- Kaynak: lab deck xml slayt 17, 25, 26 · W2 slayt 59 · W2 haftalık plan (git geçmişi) Notes — Efe (LQI 37). -->
   <div class="box box--exam" data-exam="guide-G016"><span class="box__label">Rec 2b · recitation sorusu</span>
     <p>A student reports “the Sky mote range is 20 m” from UDGM. Critique the claim and state what the report must include.</p>
     <details class="hint"><summary>İpucu 1</summary><div><p>20 m'yi kim yazdı: radyo fiziği mi, sen mi?</p></div></details>
@@ -964,7 +962,7 @@ printf("RX seq=%u RSSI=%d dBm LQI=%u\n", seq, rssi_dbm, lqi);</code></pre>
     </ol>
     <p>Makefile notu: lab deck'in Makefile'ı Contiki 3.0'da link etmiyor (<code>undefined reference to broadcast_send</code>). Çözüm: <code>CONTIKI_WITH_RIME = 1</code>. Bir de Simulation control'de Speed limit'i %100 yap, yoksa paketler sayamayacağın hızda akar.</p>
   </div>
-  <!-- Kaynak: weeks/02 Lab pitfalls · assignments/2026-2027-fall-efe/week2/week2-radio/Makefile. -->
+  <!-- Kaynak: W2 haftalık plan (git geçmişi) Lab pitfalls · assignments/2026-2027-fall-efe/week2/week2-radio/Makefile. -->
   <div class="box box--exam" data-exam="guide-G015"><span class="box__label">Rec 2a · recitation sorusu</span>
     <p>The receiver prints <code>rssi_dbm = rssi_raw − 45</code>. Explain the −45 and why RSSI thresholds should not be copied between platforms.</p>
     <details class="hint"><summary>İpucu 1</summary><div><p>−45 bir ham sayıyı neye çeviriyor?</p></div></details>
@@ -1000,7 +998,7 @@ printf("RX seq=%u RSSI=%d dBm LQI=%u\n", seq, rssi_dbm, lqi);</code></pre>
     <tr><td>C outside range</td><td>&gt; 20 m</td><td>15</td><td>0</td><td>—</td><td>—</td><td>—</td></tr>
     <tr><td>D RX ratio %60</td><td>≈ 10 m</td><td>20</td><td>20</td><td>−99 dBm</td><td>−54 dBm</td><td>37</td></tr>
   </table></div>
-  <!-- Kaynak: weeks/02 ## Notes — Efe (2026-2027 Fall) ### Lab tablosu. Formül kontrolü: 4 m → −27, 10 m → −52.5, 15 m → −73.75 dBm; −54 dBm → d ≈ 10.35 m → P ≈ 0.893 (Cooja'nın gösterdiği %89.2 ile uyumlu). python ile. -->
+  <!-- Kaynak: W2 haftalık plan (git geçmişi) ## Notes — Efe (2026-2027 Fall) ### Lab tablosu. Formül kontrolü: 4 m → −27, 10 m → −52.5, 15 m → −73.75 dBm; −54 dBm → d ≈ 10.35 m → P ≈ 0.893 (Cooja'nın gösterdiği %89.2 ile uyumlu). python ile. -->
   <div class="box box--exam" data-exam="w02-lab-A"><span class="box__label">W2 lab ödevi, Hands-on A · lab görevi</span>
     <p>"Hands-on A: first packets. Press Start. Watch TX seq=... from sender. Watch RX seq=... RSSI=... LQI=... from receiver. Pause after about 10 packets. Verify that receiver sequence numbers follow sender sequence numbers." (lab deck, sorunun tamamı)</p>
     <details class="hint"><summary>İpucu 1</summary><div><p>"Follow" ne demek: her TX seq için aynı numaralı bir RX satırı olmalı mı? Bir numara atlanırsa ne anlarsın?</p></div></details>
@@ -1026,7 +1024,7 @@ printf("RX seq=%u RSSI=%d dBm LQI=%u\n", seq, rssi_dbm, lqi);</code></pre>
       <p><strong>Interpretation (English):</strong> RSSI decreases as the receiver moves away, and in UDGM it falls linearly with distance, from −10 dBm at the sender to −95 dBm at the edge of the range ($-10 - 85\,d/R$). In my Contiki 3.0 run the printed values were 45 dB lower than UDGM's line because the driver had already applied the offset (add 45 dB to compare). Delivery stays at 100 % inside the range, so distance changed RSSI but not PRR. LQI is constant at 37 because UDGM does not model decoding quality. This shows that RSSI, LQI and PRR are related but not interchangeable, and that the result depends on the radio model.</p>
       <p>Not: Sen her konumda 10 yerine 20 paket gönderdin; bu window'u büyütür, sonucu değiştirmez.</p>
     </div></details>
-    <!-- Kaynak: lab deck xml slayt 19–20, 29 · weeks/02 Notes — Efe. Formül değerleri python ile. -->
+    <!-- Kaynak: lab deck xml slayt 19–20, 29 · W2 haftalık plan (git geçmişi) Notes — Efe. Formül değerleri python ile. -->
   </div>
   <div class="box box--exam" data-exam="w02-slide58-partA"><span class="box__label">W2 slayt 58, Lab Part A · lab görevi</span>
     <p>"Lab Part A — baseline direct link. Start with a clean two-node topology. Sender → Receiver. Radio medium: UDGM Distance Loss. Place nodes close enough for high PRR. Run for at least 100 packets. Export or copy receiver logs. Calculate PRR from sequence numbers." Slaytın alt notu: "Baseline first; chaos later". (W2 deck, görevin tamamı)</p>
@@ -1045,7 +1043,7 @@ printf("RX seq=%u RSSI=%d dBm LQI=%u\n", seq, rssi_dbm, lqi);</code></pre>
       <p>Not: Senin çalıştırmanda en uzun temiz window 20 paketti (B close, 20/20). Slayt 58 en az 100 paket istiyor.</p>
     </div></details>
     <p><a href="https://github.com/AkdenizOS/CSE-427-Wireless-Sensor-Networks/blob/main/resources/2026-2027-fall/Week_2_WSN_Radio_PHY_60slides_Contiki3.pptx" target="_blank" rel="noopener">Orijinal slayt (W2 deck) ↗</a></p>
-    <!-- Kaynak: W2 slayt 58 (ve 34–35: sequence numbers, window) · assignments/2026-2027-fall-efe/week2/week2-radio/sender.c (seq++ önce) · weeks/02 Notes — Efe. Örnek log uydurma; PRR ve window değerleri python ile: 97/100, 0.90 / 0.95 / 0.99. -->
+    <!-- Kaynak: W2 slayt 58 (ve 34–35: sequence numbers, window) · assignments/2026-2027-fall-efe/week2/week2-radio/sender.c (seq++ önce) · W2 haftalık plan (git geçmişi) Notes — Efe. Örnek log uydurma; PRR ve window değerleri python ile: 97/100, 0.90 / 0.95 / 0.99. -->
   </div>
   <div class="box box--exam" data-exam="w02-slide59-partB"><span class="box__label">W2 slayt 59, Lab Part B · lab görevi</span>
     <p>"Lab Part B — distance and transitional region. Move the receiver gradually and watch metrics change. Student task: For each position, record average RSSI, average LQI, received count, missing count and PRR. Identify connected, transitional and disconnected regions." (W2 deck, görevin tamamı; slaytın alt notu: "Do not infer real-world range directly from Cooja distance")</p>
@@ -1065,7 +1063,7 @@ printf("RX seq=%u RSSI=%d dBm LQI=%u\n", seq, rssi_dbm, lqi);</code></pre>
     <details class="reveal"><summary>Çözümü göster</summary><div>
       <p><strong>Cevap (English):</strong> As soon as the receiver leaves the transmission range, RX output stops completely while the sender keeps printing TX. In my run 15 consecutive packets were lost (seq 493–507); when I dragged the receiver back inside, reception resumed immediately. The receiver was still inside the 40 m interference range, but that range only means the transmission can disturb other receptions, not that it can be decoded. UDGM models the range as a perfect disk with a sharp edge, so there is no transitional region. Real links degrade through a transitional zone where packets are lost and received at the same position.</p>
     </div></details>
-    <!-- Kaynak: lab deck xml slayt 21 (notu: "This is the slide students remember. The boundary makes UDGM's simplification very obvious.") · weeks/02 Notes — Efe. -->
+    <!-- Kaynak: lab deck xml slayt 21 (notu: "This is the slide students remember. The boundary makes UDGM's simplification very obvious.") · W2 haftalık plan (git geçmişi) Notes — Efe. -->
   </div>
   <div class="box box--exam" data-exam="w02-lab-D"><span class="box__label">W2 lab ödevi, Hands-on D · lab görevi</span>
     <p>"Hands-on D: create controlled packet loss. Step 1: TX success 1.0, RX success 1.0. Step 2: TX success 1.0, RX success 0.6. Important: Do not move the motes during this step. The only change should be the radio-medium success ratio." Slayttaki örnek çıktı: TX seq=34…38, RX seq=34, 36, 38. (lab deck, görevin tamamı)</p>
@@ -1075,7 +1073,7 @@ printf("RX seq=%u RSSI=%d dBm LQI=%u\n", seq, rssi_dbm, lqi);</code></pre>
       <p><strong>Cevap (English):</strong> With the same geometry, lowering RX success makes sequence numbers disappear (e.g. 35 and 37 missing in 34–38): same distance, different delivery. RSSI and LQI of the packets that still arrive do not change, so only PRR shows the loss. UDGM scales the ratio with distance, $P = 1 - (d/R)^2 (1 - \text{RX})$, so 0.6 is reached only at the edge of the range. The receiver should be placed near the edge for this experiment.</p>
       <p><strong>Senin çalıştırman:</strong> receiver ≈ 10 m'deydi (gerçek RSSI −54 dBm, formülden $d \approx 10.35$ m). Bu mesafede $P = 1 - (10.35/20)^2 \cdot 0.4 \approx 0.89$; Cooja'nın gösterdiği %89.2 bununla uyumlu. Yine de 70 paketin hiçbiri kaybolmadı. Tek kopya ile bunun olasılığı $0.892^{70} \approx 0.0003$, yani neredeyse imkânsız. ContikiMAC broadcast'i tekrarladığı için receiver bir paketi kaçırırsa bir sonraki kopyayı yakalayabiliyor. Basit bir modelle iki bağımsız şans: $1 - 0.108^2 \approx 0.988$ ve $0.988^{70} \approx 0.44$, artık şaşırtıcı değil. Kenarda RX 0.6 ile ölçüm yapmadın; orada kayıp görünürdü.</p>
     </div></details>
-    <!-- Kaynak: lab deck xml slayt 22, 27 · weeks/02 Lab pitfalls ve Notes — Efe ("Cooja showed 89.2%, and none of 70 packets was lost"). Olasılıklar python ile. -->
+    <!-- Kaynak: lab deck xml slayt 22, 27 · W2 haftalık plan (git geçmişi) Lab pitfalls ve Notes — Efe ("Cooja showed 89.2%, and none of 70 packets was lost"). Olasılıklar python ile. -->
   </div>
   <div class="box box--exam" data-exam="guide-G077"><span class="box__label">Hocanın study guide'ı · ek soru</span>
     <p>(5 marks) In Experiment D, RX success goes from 1.0 to 0.6 with the motes fixed. What does this show, and must exactly 12 of 20 packets arrive?</p>
@@ -1116,7 +1114,7 @@ printf("RX seq=%u RSSI=%d dBm LQI=%u\n", seq, rssi_dbm, lqi);</code></pre>
     <!-- Kaynak: lab deck xml slayt 40 (Source basis and closing takeaways) ve notu. Hocanın study guide'ı §8 G017 (W2 lab s40): bu kutuyla birleştirildi, cevap guide ile uyumlu. -->
   </div>
   <div class="box box--exam" data-exam="w02-lab-submission"><span class="box__label">W2 lab teslimi · lab görevi</span>
-    <p>Üç kaynak aynı teslimi tarif ediyor. W2 slayt 55: "Deliverable: One-page lab report with screenshot, topology, radio model, table of results and interpretation." Lab deck, "Expected student deliverables": "Screenshot 1: two Sky motes with UDGM radio range visible. Screenshot 2: Mote Output with TX seq and RX seq/RSSI/LQI. Screenshot 3: reduced-success or boundary-crossing experiment. One completed measurement table. One PRR value from the reduced-success experiment." weeks/02 Submission: bir video (en az 10 dakika, tam ekran, kamerada sen, İngilizce, how ve why anlatılarak).</p>
+    <p>Üç kaynak aynı teslimi tarif ediyor. W2 slayt 55: "Deliverable: One-page lab report with screenshot, topology, radio model, table of results and interpretation." Lab deck, "Expected student deliverables": "Screenshot 1: two Sky motes with UDGM radio range visible. Screenshot 2: Mote Output with TX seq and RX seq/RSSI/LQI. Screenshot 3: reduced-success or boundary-crossing experiment. One completed measurement table. One PRR value from the reduced-success experiment." W2 Submission: bir video (en az 10 dakika, tam ekran, kamerada sen, İngilizce, how ve why anlatılarak).</p>
     <details class="hint"><summary>İpucu 1</summary><div><p>Listeleri yan yana koy. Hangi kalem üçünde de var? Slayt 55'te olup lab deck'te açıkça yazmayan iki kalem hangisi?</p></div></details>
     <details class="hint"><summary>İpucu 2</summary><div><p>"Interpretation" için lab deck'in kapanış slaytındaki "most important observation" cümlesini hatırla.</p></div></details>
     <details class="reveal"><summary>Çözümü göster</summary><div>
@@ -1133,8 +1131,8 @@ printf("RX seq=%u RSSI=%d dBm LQI=%u\n", seq, rssi_dbm, lqi);</code></pre>
       <p><strong>Interpretation (English):</strong> "Moving the receiver changed RSSI, which fell linearly with distance in UDGM, but PRR stayed at 1.00 inside the range and dropped to 0 outside, with a sharp edge. Lowering the RX success ratio did not change RSSI or LQI of the packets that arrived; only PRR can show the loss, and at 10 m it stayed at 1.00 because UDGM scales the ratio with distance and ContikiMAC repeats broadcasts. RSSI, LQI and PRR are related but not interchangeable, and the result belongs to this radio model, not to a real Sky mote."</p>
       <p>Not: Printed RSSI'ı rapora olduğu gibi yazma; gerçek dBm = printed + 45.</p>
     </div></details>
-    <p><a href="https://github.com/AkdenizOS/CSE-427-Wireless-Sensor-Networks/blob/main/resources/2026-2027-fall/week2_cooja_radio_lab_contiki3.pptx" target="_blank" rel="noopener">Orijinal görev (lab deck) ↗</a> · <a href="https://github.com/AkdenizOS/CSE-427-Wireless-Sensor-Networks/blob/main/weeks/02-radio-and-physical-layer.md" target="_blank" rel="noopener">weeks/02 Submission ↗</a></p>
-    <!-- Kaynak: W2 slayt 55 · lab deck xml slayt 29 (deck üstünde "30") ve 40 · weeks/02 ## Submission ve Notes — Efe tablosu. -->
+    <p><a href="https://github.com/AkdenizOS/CSE-427-Wireless-Sensor-Networks/blob/main/resources/2026-2027-fall/week2_cooja_radio_lab_contiki3.pptx" target="_blank" rel="noopener">Orijinal görev (lab deck) ↗</a></p>
+    <!-- Kaynak: W2 slayt 55 · lab deck xml slayt 29 (deck üstünde "30") ve 40 · W2 haftalık plan (git geçmişi) ## Submission ve Notes — Efe tablosu. -->
   </div>
   <div class="box box--trap">
     <span class="box__label">Tuzaklar</span>
@@ -1145,7 +1143,7 @@ printf("RX seq=%u RSSI=%d dBm LQI=%u\n", seq, rssi_dbm, lqi);</code></pre>
       <li>"Sky mote 20 m'ye kadar çalışır" deme. 20 m senin yazdığın bir parametre.</li>
     </ul>
   </div>
-  <!-- Kaynak: lab deck xml slayt 31 (Troubleshooting: no receiver output) · weeks/02 Lab pitfalls. -->
+  <!-- Kaynak: lab deck xml slayt 31 (Troubleshooting: no receiver output) · W2 haftalık plan (git geçmişi) Lab pitfalls. -->
   <div class="quiz" id="q-lab-1">
     <p class="quiz__q">Senin Contiki 3.0 çalıştırmanda (driver offset'i zaten uygulamıştı) lab kodu <code>RSSI=-98 dBm</code> yazdırdı. Gerçek received power kaç dBm?</p>
     <button class="quiz__opt" data-correct>−53 dBm<span class="why">Doğru: offset iki kez çıkarıldığı için printed + 45. UDGM'de bu yaklaşık 10 m'ye karşılık gelir ($R$ = 20 m).</span></button>

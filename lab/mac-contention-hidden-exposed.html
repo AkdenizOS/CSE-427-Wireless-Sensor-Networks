@@ -34,11 +34,12 @@
     .w-mac-contention-hidden-exposed-out { margin-top: 8px; }
   </style>
 <header class="lesson-head">
-          <div class="lesson-head__meta"><span class="chip">W4 Part 1</span><span class="chip chip--exam">Lab A: midterm puanı</span><span class="chip">Vize kapsamı</span><span class="src">~76 dk · 11 bölüm</span></div>
+          <div class="lesson-head__meta"><span class="chip">W4 Part 1</span><span class="chip chip--exam">Lab A: midterm puanı</span><span class="chip chip--vize">Vize kapsamı</span><span class="src">~76 dk · 11 bölüm</span></div>
           <h1>MAC temelleri: CSMA/CA, hidden ve exposed terminal</h1>
           <p class="lead">Bir WSN'de bütün node'lar aynı havayı paylaşır. MAC katmanı kimin ne zaman göndereceğine ve radio'nun ne zaman uyanacağına karar verir. Bu derste önce sözlüğü kuracağız, sonra MAC'in boşa harcadığı enerjiyi, carrier sensing'i (CCA) ve CSMA/CA'yı göreceğiz. Asıl konu şu: sender kanalı kendi bulunduğu yerde dinler, frame ise receiver'da çözülür. Hidden terminal, exposed terminal ve RTS/CTS'in WSN'de neden pek kullanılmadığı bu farktan çıkar.</p>
+          <p>Hocanın slaytları: <a href="https://github.com/AkdenizOS/CSE-427-Wireless-Sensor-Networks/blob/main/resources/2026-2027-fall/Week_4_WSN_MAC_I_Contention_theo.pptx" target="_blank" rel="noopener">W4</a> · <a href="https://github.com/AkdenizOS/CSE-427-Wireless-Sensor-Networks/blob/main/resources/2026-2027-fall/Hidden%20%26%20Exposed%20Terminals%20in%20Real%20WSNs.pptx" target="_blank" rel="noopener">Hidden ve exposed terminal örnekleri</a></p>
           <p class="src">Hocanın study guide'ı: <a href="https://manolya.github.io/WSNMidtermStudyGuide/#s4">§4</a> — çelişki varsa guide geçerli. Hesap aracı: <a href="https://manolya.github.io/WSNMidtermStudyGuide/#b-he">B4 hidden / exposed terminal geometrisi</a>.</p>
-          <!-- Kaynak: Week_4_WSN_MAC_I_Contention_theo.pptx slayt 1–24, 54, 56, 58, 60 · "Hidden & Exposed Terminals in Real WSNs.pptx" slayt 1–20 ve konuşmacı notları · Week_4_React_Duty_Cycle_MAC_Bench_Tutorial.pptx slayt 3, 6–12, 25, 28 · Week_4_Duty_Cycle_MAC_Bench_Lab_Worksheet_FINAL2.docx Experiment A · assignments/2026-2027-fall-efe/week4/video-script.md Part 2 · weeks/01 Exam-worthy notu · W2 slayt 47, 49, 50 · week2_cooja_radio_lab_contiki3.pptx xml 26 · W5 basılı 3/60 ve 4/60 (xml 10–11, sadece slayt gövdesi) · Karl & Willig Bölüm 5.1, 5.3.1, 5.5 · Dargie & Poellabauer Bölüm 6.1–6.3. -->
+          <!-- Kaynak: Week_4_WSN_MAC_I_Contention_theo.pptx slayt 1–24, 54, 56, 58, 60 · "Hidden & Exposed Terminals in Real WSNs.pptx" slayt 1–20 ve konuşmacı notları · Week_4_React_Duty_Cycle_MAC_Bench_Tutorial.pptx slayt 3, 6–12, 25, 28 · Week_4_Duty_Cycle_MAC_Bench_Lab_Worksheet_FINAL2.docx Experiment A · assignments/2026-2027-fall-efe/week4/video-script.md Part 2 · W1 haftalık plan (git geçmişi) Exam-worthy notu · W2 slayt 47, 49, 50 · week2_cooja_radio_lab_contiki3.pptx xml 26 · W5 basılı 3/60 ve 4/60 (xml 10–11, sadece slayt gövdesi) · Karl & Willig Bölüm 5.1, 5.3.1, 5.5 · Dargie & Poellabauer Bölüm 6.1–6.3. -->
         </header>
 
 <article class="lesson">
@@ -360,7 +361,7 @@
     <p>$p = 0.4$, $N = 3$: sender'ın ACK alarak başarı bildirme olasılığı $1 - 0.6^3 = 0.784$, ortalama deneme $0.784/0.4 = 1.96$. Frame'lerin yüzde 21.6'sında sender hiç ACK almaz ve frame'i düşürür.</p>
     <p>Dikkat: $p$ bütün DATA + ACK exchange'inin başarısıdır. Receiver'a en az bir DATA'nın ulaşma olasılığı ayrıca $1-(1-PRR_{fwd})^N$'dir. ACK kaybolduğunda receiver DATA'yı almış olabilir; sender bunu bilmediği için tekrar gönderir ve receiver aynı frame'in kopyasını alır.</p>
   </div>
-  <!-- Kaynak: W4 slayt 18, 56 · weeks/01 Exam-worthy ("Broadcast has no ACK") · retry-limit formülü geometric dağılımın kesilmiş beklenen değeri, verify.py ile kontrol edildi. -->
+  <!-- Kaynak: W4 slayt 18, 56 · W1 haftalık plan (git geçmişi) Exam-worthy ("Broadcast has no ACK") · retry-limit formülü geometric dağılımın kesilmiş beklenen değeri, verify.py ile kontrol edildi. -->
   <h3>Hesapla: kaç deneme?</h3>
   <p>İki yönün PRR'ını ve retry limit'i yaz. Hesap: $p = PRR_{fwd} \cdot PRR_{rev}$, dağılım $P(K=k)$, limitli ve limitsiz ortalama, bir de receiver'a en az bir DATA'nın ulaşma olasılığı. Ondalık için nokta ya da virgül kullanabilirsin; 90 ya da 90% yazarsan yüzde olarak okunur.</p>
   <p class="w-mac-contention-hidden-exposed-guess"><b>Önce tahmin et:</b> İki yön de 0.9 ise $p$ kaç olur ve ortalama deneme 1.1'den büyük mü?</p>
@@ -431,7 +432,7 @@
     <span class="box__label">Ders kitabından · kabloda olan neden havada olmaz?</span>
     <p>Ethernet CSMA/CD kullanır: sender gönderirken hattı okur, çakışma görürse keser. Bu kabloda çalışır, çünkü zayıflama az ve sender ile receiver'daki SNR birbirine yakın. Wireless'ta ikisi de geçersiz: sender'daki interference durumu receiver'daki hakkında pek bir şey söylemez. Ayrıca basit transceiver'lar <strong>half-duplex</strong>'tir: aynı anda ya gönderir ya alır. Bu yüzden wireless'ta collision detection yerine collision <em>avoidance</em> ve ACK kullanılır.</p>
   </div>
-  <!-- Kaynak: W4 slayt 19 · week2_cooja_radio_lab_contiki3.pptx xml 26 (basılı 27) "Parameter lecture: interference range" ve benzetme · W2 slayt 50 · K&W 5.1.1 (basılı s.113–114, PDF s.140–141) · weeks/01 Exam-worthy notu. -->
+  <!-- Kaynak: W4 slayt 19 · week2_cooja_radio_lab_contiki3.pptx xml 26 (basılı 27) "Parameter lecture: interference range" ve benzetme · W2 slayt 50 · K&W 5.1.1 (basılı s.113–114, PDF s.140–141) · W1 haftalık plan (git geçmişi) Exam-worthy notu. -->
   <div class="box box--exam" data-exam="W1-note-interference-range"><span class="box__label">Efe'nin W1 notu (Exam-worthy) · sınavlık soru</span>
     <p>Not: "Transmission range = packet can be received; interference range = cannot be decoded but can corrupt other receptions (root of the hidden-terminal problem, week 4)."</p>
     <p>Soru biçiminde: <em>Define transmission range and interference range. Why is the difference between them a root cause of the hidden-terminal problem?</em></p>
@@ -441,7 +442,6 @@
       <p><strong>Transmission range:</strong> bir frame'in receiver tarafından doğru çözülebildiği mesafe. <strong>Interference range:</strong> frame'in artık çözülemediği, ama sinyalin başka bir receiver'daki reception'ı bozabildiği daha geniş mesafe.</p>
       <p><strong>Neden hidden terminal'in kökü:</strong> CCA sender'da yapılır. C, A'nın sinyalini algılayamıyorsa kanalı boş bulur ve gönderir. C'nin sinyali B'ye A'nınkinden zayıf, hatta çözülemez olsa bile B, C'nin interference range'i içindeyse A'nın frame'i bozulur. Yani bozma mesafesi algılama mesafesinden uzun olduğu sürece, sender'ın "kanal boş" kararı receiver için yanlış olabilir. W4 slayt 21 bunu "Interference range can exceed communication range" diye sayar.</p>
     </div></details>
-    <a class="src" href="https://github.com/AkdenizOS/CSE-427-Wireless-Sensor-Networks/blob/main/weeks/01-introduction-and-hardware-anatomy.md">Orijinal not: weeks/01 (Exam-worthy)</a>
   </div>
   <div class="box box--exam" data-exam="W4-s58-carrier-sense-myth"><span class="box__label">W4 slayt 58 · sınav tuzağı (hocanın işaretlediği)</span>
     <p>"These are exam-trap style misunderstandings. 'Carrier sensing prevents all collisions.' → ?" (slaytın bu dersle ilgili maddesi; diğer maddeler duty-cycled MAC dersinde)</p>

@@ -1,0 +1,703 @@
+<style>
+  .w-nd-box { border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 12px; margin: 12px 0; background: var(--bg-elevated); min-width: 0; }
+  .w-nd-guess { margin: 0 0 8px; padding: 8px 12px; border-left: 3px solid var(--accent); background: var(--blue-050); }
+  .w-nd-ctl { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; margin: 6px 0; }
+  .w-nd-ctl label { font-size: .9rem; font-weight: 600; display: inline-flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .w-nd-ctl input[type="number"] { width: 78px; font: inherit; padding: 2px 6px; border: 1px solid var(--border-strong); border-radius: var(--radius-sm); }
+  .w-nd-ctl input[type="text"] { width: 100%; max-width: 300px; font-family: 'JetBrains Mono', monospace; font-size: .9rem; padding: 3px 6px; border: 1px solid var(--border-strong); border-radius: var(--radius-sm); }
+  .w-nd-ctl select { font: inherit; font-size: .88rem; max-width: 100%; padding: 2px 4px; border: 1px solid var(--border-strong); border-radius: var(--radius-sm); background: var(--paper); }
+  .w-nd-err { color: var(--orange-700); font-weight: 600; font-size: .92rem; min-height: 1.2em; margin: 4px 0; }
+  .w-nd-out { font-size: .97rem; margin: 6px 0; overflow-wrap: anywhere; }
+  .w-nd-mono { font-family: 'JetBrains Mono', monospace; font-size: .86rem; overflow-wrap: anywhere; }
+  .w-nd-svg { display: block; width: 100%; height: auto; }
+  .w-nd-svg text { font-family: 'JetBrains Mono', monospace; font-size: 11px; fill: var(--fg); }
+  .w-nd-svg text.h { font-family: 'Manrope', sans-serif; font-weight: 700; font-size: 11px; fill: var(--fg-brand); }
+  .w-nd-scroll { overflow-x: auto; max-width: 100%; }
+  .w-nd-ctl input[type="range"] { width: 140px; max-width: 100%; accent-color: var(--blue-600); }
+  .w-nd-ctl output { font-family: 'JetBrains Mono', monospace; min-width: 4.5ch; }
+</style>
+<header class="lesson-head">
+  <div class="lesson-head__meta"><span class="chip">W6 · slayt 32–60</span><span class="chip chip--final">Final · A bölümü</span><span class="src">~75 dk · 11 bölüm</span></div>
+  <h1>Neighbor Discovery, CoAP ve MQTT-SN</h1>
+  <p class="lead">Yeni açılan bir sıcaklık sensörü ağa katılıyor. Önce kimsenin kullanmadığı bir adres almalı, sonra ölçümünü bir uygulamaya ulaştırmalı. Bunu pilini bitirmeden nasıl yapar?</p>
+  <p>Hocanın slaytları: <a href="https://github.com/AkdenizOS/CSE-427-Wireless-Sensor-Networks/blob/main/resources/2026-2027-fall/Week_6_WSN_Naming_Addressing_6LoWPAN_Self_Study.pptx" target="_blank" rel="noopener">W6, slayt 32–60</a></p>
+  <p class="src">Önce gerekenler: 6LoWPAN compression ve fragmentation → <a href="naming-6lowpan.html#iphc">Addressing ve 6LoWPAN</a></p>
+  <!-- Kaynak: Week_6_WSN_Naming_Addressing_6LoWPAN_Self_Study.pptx, ders slaytı 32–60; Final Exam Guide "Week 6: Neighbor Discovery, CoAP, MQTT-SN" A1–A69; RFC 4861, 6775, 8505, 7252, 7641, 7959, 8613; MQTT-SN v1.2. Sayılar python ile yeniden hesaplandı. -->
+</header>
+
+<article class="lesson">
+
+<section class="lsec" id="nd-cost" data-min="6">
+  <h2>Neighbor Discovery ne yapar, WSN'de neden pahalı?</h2>
+  <p>Ev ağında yeni bir cihaz herkese birden seslenir: "Bu adresi kullanan var mı?" Kablolu ağda bu ucuzdur. Uyuyan sensörlerin olduğu ağda aynı soru kaç node'u boşuna uyandırır, kaçı soruyu hiç duymaz?</p>
+  <div class="box box--rule">
+    <span class="box__label">Kural · IPv6 Neighbor Discovery'nin (ND) yedi işi</span>
+    <ol>
+      <li><strong>Router discovery:</strong> router'ı bul</li>
+      <li><strong>Prefix discovery:</strong> ağın prefix'ini öğren</li>
+      <li><strong>Address resolution:</strong> IPv6 adresinden link-layer adresini bul</li>
+      <li><strong>Neighbor reachability detection:</strong> komşu hâlâ ulaşılabilir mi?</li>
+      <li><strong>Address autoconfiguration (SLAAC):</strong> prefix + kendi interface identifier'ın</li>
+      <li><strong>Duplicate Address Detection (DAD):</strong> adresi başkası kullanıyor mu?</li>
+      <li><strong>Redirect:</strong> daha iyi bir ilk hop'u bildir</li>
+    </ol>
+    <p>Beş ICMPv6 mesajı: <strong>RS</strong> / <strong>RA</strong> (Router Solicitation / Advertisement), <strong>NS</strong> / <strong>NA</strong> (Neighbor Solicitation / Advertisement) ve <strong>Redirect</strong>.</p>
+  </div>
+    <p>Yeni açılan bir cihazın ilk dakikasını izle, yedi iş kendiliğinden sıraya girer. "Burada router var mı?" (RS). Router cevap verir: "Benim, prefix 2001:db8:1::/64" (RA). Cihaz prefix'e kendi interface identifier'ını ekleyip bir adres kurar (SLAAC). "Bu adresi kullanan var mı?" diye sorar (NS, DAD). Kimse itiraz etmezse adres onundur. Bir komşuya paket atacağı zaman "bu IPv6 adresinin radyo adresi ne?" diye sorar (NS), cevabı alır (NA). Router daha kısa bir yol biliyorsa söyler (Redirect).</p>
+  <p>DAD'ın mantığına dikkat et: <em>sessizlik "sorun yok" demektir</em>. Kablolu ağda bu makuldür. Adresin sahibi uyuyorsa sessizlik hiçbir şey kanıtlamaz.</p>
+  <p>Klasik ND üç şeye güvenir: herkes uyanık, multicast ucuz, aynı link'teki herkes birbirini duyar. Duty-cycled bir ağda üçü de yanlıştır:</p>
+  <ul>
+    <li>Uyuyan node multicast'i kaçırır; duyurmak için tekrar ya da flood gerekir.</li>
+    <li>Tek multicast, ilgisiz birçok node'u uyandırır. Periyodik multicast RA pili tüketir.</li>
+    <li>Link'ler asymmetric ve non-transitive: A–B ve B–C duyuşur, A–C duyuşmaz. "Aynı link" belirsizleşir ve DAD sorusu adresin sahibine hiç ulaşmayabilir.</li>
+    <li>RAM az sayıda komşu kaydı tutar.</li>
+  </ul>
+    <p>Çözüm mesajları biraz kısaltmak değil, soruyu soranı ve cevaplayanı değiştirmektir: "herkese sor, sessizliği bekle" yerine "bilen birine sor, açık bir cevap al".</p>
+  <div class="quiz" id="q-nd-cost">
+    <p class="quiz__q">A node'u multicast DAD sorusunu yolladı, cevap gelmedi. Duty-cycled bir ağda bu ne kanıtlar?</p>
+    <button class="quiz__opt">Adresin boş olduğunu<span class="why">Adresin sahibi uyuyor ya da menzil dışında olabilir. Sessizlik kanıt değil.</span></button>
+    <button class="quiz__opt" data-correct>Hiçbir şeyi: sahibi uyuyor veya soruyu duymamış olabilir<span class="why">Doğru. 6LoWPAN ND bu yüzden soruyu herkese değil, kaydı tutan router'a sorar.</span></button>
+    <button class="quiz__opt">Router'ın kapalı olduğunu<span class="why">DAD sorusu router'a değil, adresin olası sahiplerine yöneliktir.</span></button>
+  </div>
+</section>
+
+<section class="lsec" id="nd-register" data-min="8">
+  <h2>Sormak yerine kaydolmak: 6LN, 6LR, 6LBR</h2>
+  <p>6LoWPAN ND'nin fikri: adresi herkese sorma, <strong>bir router'a kaydettir</strong>. Merkezde tek bir liste varsa kopya da orada yakalanır.</p>
+  <div class="box box--rule">
+    <span class="box__label">Kural · üç mantıksal rol</span>
+    <ul>
+      <li><strong>6LN</strong> (6LoWPAN Node): adresini kaydettiren node.</li>
+      <li><strong>6LR</strong> (6LoWPAN Router): yakındaki 6LN'lerin kaydını alır.</li>
+      <li><strong>6LBR</strong> (6LoWPAN Border Router): ağı başka bir IPv6 ağına bağlar, ana listeyi tutar.</li>
+    </ul>
+    <p>Bunlar cihaz değil <em>rol</em>. Bir cihaz ikisini birden üstlenebilir; tek hop'luk star'da tek router 6LBR'dir.</p>
+  </div>
+  <div id="w-nd-reg"></div>
+  <div class="box box--rule">
+    <span class="box__label">Kural · dört mesaj</span>
+    <ol>
+      <li>6LN → 6LR: <strong>NS + EARO</strong> (adres, benzersiz ID, lifetime)</li>
+      <li>6LR → 6LBR: <strong>DAR</strong> (Duplicate Address Request)</li>
+      <li>6LBR → 6LR: <strong>DAC</strong> (Duplicate Address Confirmation): başarılı ya da duplicate</li>
+      <li>6LR → 6LN: <strong>NA</strong>, sonuçla birlikte</li>
+    </ol>
+    <p class="src">RFC 6775 seçeneği ARO, RFC 8505 genişletilmiş hâlini EARO diye adlandırır; DAR/DAC'ın karşılığı EDAR/EDAC'tır.</p>
+  </div>
+  <p>Sonuç <strong>duplicate</strong> ise node başka bir adres seçip yeniden kaydolur. 6LR artık hangi adresin kime ait olduğunu bildiği için multicast address resolution da gerekmez.</p>
+    <p><strong>Neden iki durak var?</strong> 6LR yalnızca kendi çevresindeki node'ları tanır. Ağın öbür ucundaki bir node aynı adresi almış olabilir ve bunu ancak merkezdeki 6LBR görür. Bu yüzden 6LR, kaydı onaylamadan önce 6LBR'ye danışır. Node'un tek yaptığı, uyanıkken komşu router'ına bir unicast yollayıp cevabını beklemektir.</p>
+  <p><strong>Benzersiz ID ne işe yarar?</strong> 6LBR'ye aynı adres ikinci kez geldiğinde iki olasılık vardır: aynı node kaydını yeniliyordur ya da başka bir node aynı adresi seçmiştir. Adrese bakarak ayıramazsın. Kayıttaki ID aynıysa yenilemedir, farklıysa duplicate'tir.</p>
+  <h3>Kayıt neden sonsuza kadar geçerli değil?</h3>
+  <p>Kaydın bir <strong>lifetime</strong>'ı vardır, yenilenmezse silinir (soft state). Böylece bellek sınırlı kalır, ölen node'lar temizlenir, adres yeniden kullanılabilir ve bayat route kalmaz. Kısa lifetime çabuk temizler ama çok yenileme trafiği üretir. Uzun lifetime enerji korur ama bayat kayıt daha uzun yaşar.</p>
+    <div class="box box--example">
+    <span class="box__label">Örnek · lifetime seçmek</span>
+    <p>50 node, her yenileme en az iki mesaj (NS ve NA). Lifetime 10 dakika: günde $50 \times 144 \times 2 = 14{,}400$ mesaj. Lifetime 2 saat: $50 \times 12 \times 2 = 1{,}200$ mesaj. Karşılığında, pili biten bir node'un kaydı 10 dakika yerine 2 saate kadar tabloda kalır ve ona gelen paketler o süre boyunca boşa gider.</p>
+  </div>
+  <p><strong>Routing ile bağlantısı:</strong> bazı yapraklar RPL konuşmaz, yalnızca ölçer ve gönderir. 6LR'ye kaydoldukları için router onların varlığını bilir ve adreslerini routing'e onlar adına duyurabilir. Kayıt böylece hem kopya denetimi hem de erişilebilirlik bilgisi olur.</p>
+  <p><strong>Neighbor cache</strong>'te komşu başına tutulan bilgi: IPv6 adresi, link-layer adresi, kayıt durumu, ulaşılabilirlik durumu, kalan lifetime ve o komşunun router olup olmadığı. 10 KB RAM'li bir mote'ta bu tablo birkaç on satırı geçemez.</p>
+  <div class="box box--trap">
+    <span class="box__label">Tuzak · neighbor-table exhaustion</span>
+    <p>Sahte adresler, bayat kayıtlar ve hızlı hareket küçük tabloyu doldurur; gerçek node'lar kaydolamaz. Savunma: tablo boyunu sınırla, kayıtların süresini doldur, control mesajlarını doğrula (örneğin RFC 8928).</p>
+  </div>
+  <p><strong>Router Advertisement</strong> prefix, default router, adres ayarları, <strong>compression context</strong> ve lifetime taşır. 6LoWPAN ND'de periyodik multicast ile değil, node'un unicast RS'ine cevap olarak gönderilir.</p>
+  <div class="quiz" id="q-nd-reg">
+    <p class="quiz__q">6LR'ye aynı adres için ikinci bir node'dan kayıt geldi. Kopya olduğuna kim, neye bakarak karar verir?</p>
+    <button class="quiz__opt">Bütün 6LN'ler, multicast DAD'a cevap vererek<span class="why">6LoWPAN ND tam bu multicast'i kaldırmak için var.</span></button>
+    <button class="quiz__opt" data-correct>6LBR; adres listesinde <em>farklı bir benzersiz ID</em> ile kayıtlı<span class="why">Doğru. Aynı ID gelseydi bu bir yenileme olurdu. Final rehberi A69.</span></button>
+    <button class="quiz__opt">Yeni node'un kendisi, RA'daki prefix'e bakarak<span class="why">Prefix herkes için aynıdır; kopyayı göstermez.</span></button>
+  </div>
+  <div class="quiz" id="q-nd-parent">
+    <p class="quiz__q">Bir node RPL parent'ını değiştirdi, border router ve prefix aynı. Ne değişir?</p>
+    <button class="quiz__opt">IPv6 adresi<span class="why">Adres prefix ve interface identifier'dan oluşur; ikisi de aynı kaldı.</span></button>
+    <button class="quiz__opt">Adı<span class="why">"Oda 301 sıcaklığı" hangi yoldan giderse gitsin aynı addır.</span></button>
+    <button class="quiz__opt" data-correct>Yalnızca route'u (next hop)<span class="why">Doğru. Ad, adres ve route üç ayrı şeydir. Final rehberi A50.</span></button>
+  </div>
+</section>
+
+<section class="lsec" id="coap-model" data-min="6">
+  <h2>CoAP: node'un üstündeki kaynağa adres vermek</h2>
+  <p><strong>CoAP</strong> (Constrained Application Protocol), HTTP'nin request/response fikrini UDP üzerine ve 4 byte'lık binary bir header'a sığdırır. Sıcaklığı okumak için:</p>
+<pre><code>GET coap://[2001:db8:1::25]/sensors/temperature
+     scheme   endpoint         resource path</code></pre>
+    <p>URI iki farklı adresleme fikrini birleştirir. Endpoint kısmı (<code>2001:db8:1::25</code>) paketin <em>nereye</em> gideceğini söyler: address-centric. Path kısmı o cihazda <em>ne</em> istediğini söyler: resource adı.</p>
+  <p>Bir node birçok kaynak sunabilir: <code>/sensors/humidity</code>, <code>/actuators/relay</code>, <code>/config/reporting-period</code>, <code>/status/battery</code>. Her kaynağın bir durumu, desteklediği metotları, veri biçimi ve erişim izni vardır. Örneğin <code>/status/battery</code> yalnızca GET kabul ederken <code>/actuators/relay</code> PUT da kabul eder.</p>
+  <p>Yığındaki yeri: resource → <strong>CoAP</strong> → UDP → IPv6 → 6LoWPAN → IEEE 802.15.4. HTTP'nin kullandığı TCP yoktur: bağlantı kurma, sıra takibi ve büyük header burada pahalıdır. Güvenilirlik gerekiyorsa CoAP bunu mesaj bazında kendisi sağlar.</p>
+  <div class="box box--trap">
+    <span class="box__label">Tuzak · path bir yol değildir</span>
+    <p><code>/sensors/temperature</code> o node'daki bir <strong>resource</strong>'un adıdır, paketin geçeceği yol değil. Yolu routing (RPL) seçer.</p>
+  </div>
+  <div class="table-wrap"><table>
+    <tr><th>Metot</th><th>Code</th><th>İş</th><th>Idempotent?</th></tr>
+    <tr><td>GET</td><td>0.01</td><td>Oku</td><td>Evet</td></tr>
+    <tr><td>POST</td><td>0.02</td><td>Veri ver, işlet</td><td><strong>Hayır</strong>: iki POST iki kayıt açabilir</td></tr>
+    <tr><td>PUT</td><td>0.03</td><td>Oluştur ya da değiştir</td><td>Evet</td></tr>
+    <tr><td>DELETE</td><td>0.04</td><td>Sil</td><td>Evet</td></tr>
+  </table></div>
+    <p><strong>Idempotent neden önemli?</strong> Kayıplı ağda bir istek yeniden gönderilebilir ve server onu iki kez görebilir. <code>PUT /actuators/relay → on</code> iki kez çalışırsa röle yine açıktır, zarar yok. <code>POST /measurements</code> iki kez çalışırsa aynı ölçüm iki kez kaydedilir. "Röleyi ters çevir" gibi bir işi PUT yerine POST ile yapmak ve duplicate'i ayıklamak bu yüzden önemlidir.</p>
+  <p>Kodun ilk hanesi "kimin hatası?" sorusuna cevap verir: 4.xx ise isteği düzelt, 5.xx ise isteğin doğru olabilir ama server şu an yapamıyor.</p>
+  <p>Cevap kodları: <strong>2.xx</strong> başarı (2.01 Created, 2.04 Changed, 2.05 Content), <strong>4.xx</strong> client hatası (4.00 Bad Request, 4.01 Unauthorized, 4.04 Not Found), <strong>5.xx</strong> server hatası (5.00 Internal Server Error, 5.03 Service Unavailable).</p>
+  <div class="box box--rule">
+    <span class="box__label">Kural · code byte</span>
+    <p>$$\text{byte} = \text{class} \times 32 + \text{detail}$$</p>
+    <p>2.05 → $2 \times 32 + 5 = 69 =$ 0x45. Tersine: 0x84 = 132 = $4 \times 32 + 4$ → 4.04.</p>
+  </div>
+  <p>Portlar: <code>coap</code> UDP 5683, DTLS'li <code>coaps</code> UDP 5684.</p>
+  <div class="quiz" id="q-nd-code">
+    <p class="quiz__q">CoAP 4.01 Unauthorized'ın code byte'ı kaçtır?</p>
+    <button class="quiz__opt">401<span class="why">Bir byte en fazla 255 tutar; bu HTTP'nin sayısı.</span></button>
+    <button class="quiz__opt">0x41<span class="why">Class'ı 16 ile çarpmışsın. Detail 5 bit, yani class $2^5 = 32$ ile çarpılır.</span></button>
+    <button class="quiz__opt" data-correct>129<span class="why">$4 \times 32 + 1 = 129$ (0x81). Final rehberi A51.</span></button>
+  </div>
+</section>
+
+<section class="lsec" id="coap" data-min="9">
+  <h2>CoAP mesajı: CON, NON, Message ID ve Token</h2>
+  <div class="box box--rule">
+    <span class="box__label">Kural · mesaj biçimi (RFC 7252 §3)</span>
+<pre><code>| Ver (2) | T (2) | TKL (4) | Code (8) | Message ID (16) |
+| Token (0–8 B) … | Options … | 0xFF | Payload … |</code></pre>
+    <ul>
+      <li><strong>Ver</strong> = 1. <strong>T</strong> (type): Confirmable <strong>CON</strong> (0), Non-confirmable <strong>NON</strong> (1), Acknowledgement <strong>ACK</strong> (2), Reset <strong>RST</strong> (3).</li>
+      <li><strong>Code</strong> <code>c.dd</code> biçiminde: 3 bit class, 5 bit detail. Request'ler 0.xx: 0.01 GET, 0.02 POST, 0.03 PUT, 0.04 DELETE. Response'lar 2.xx (success: 2.01 Created, 2.04 Changed, 2.05 Content), 4.xx (client error: 4.04 Not Found), 5.xx (server error). 0.00 Empty mesajdır.</li>
+      <li><strong>Message ID</strong> (16 bit): duplicate'leri yakalar ve ACK/RST'yi CON/NON ile eşler. <strong>Token</strong> (0–8 B): response'u request ile eşler. İkisi ayrı işler.</li>
+      <li><strong>Options</strong> TLV biçiminde, numara farkı (delta) ile yazılır: Observe 6, Uri-Path 11, Content-Format 12. Payload varsa önüne tek byte'lık payload marker <code>0xFF</code> gelir.</li>
+      <li>Varsayılan port 5683, DTLS ile <code>coaps</code> için 5684.</li>
+    </ul>
+  </div>
+  <div class="box box--example">
+    <span class="box__label">Örnek · bir GET ve piggybacked cevabı, byte byte</span>
+<pre><code>GET  (11 B): 42 01 12 34 5a 01 b4 74 65 6d 70
+ACK  (12 B): 62 45 12 34 5a 01 c0 ff 32 33 2e 34</code></pre>
+    <ul>
+      <li><code>42</code> = <code>01 00 0010</code>: Ver 1, T = CON, TKL = 2. <code>01</code> = 0.01 GET. <code>12 34</code> Message ID. <code>5a 01</code> Token.</li>
+      <li><code>b4</code>: delta 11 (Uri-Path), length 4, ardından "temp".</li>
+      <li><code>62</code> = <code>01 10 0010</code>: T = ACK. <code>45</code> = <code>010 00101</code> = 2.05 Content. Message ID ve Token aynı.</li>
+      <li><code>c0</code>: delta 12 (Content-Format), length 0. Değer 0 (text/plain) sıfır uzunlukla yazılır. <code>ff</code> payload marker, sonra "23.4".</li>
+    </ul>
+  </div>
+  <p><strong>Boyut hesabı:</strong> <code>GET /t</code>, 1 byte token: $4 + 1 + (1 + 1) = 7$ B. <code>GET /sensors/temperature</code>: $4 + 1 + (1 + 7) + (1 + 11) = 25$ B. Kısa ad 18 byte kazandırır (A55).</p>
+    <p>Resource adının uzunluğu her istekte yeniden ödenir. Header 4 byte'tır diye mesajı 4 byte sanma: üstüne token, option'lar, marker, payload, sonra UDP, IPv6, güvenlik ve MAC header'ları gelir.</p>
+  <h3>CON mu, NON mu?</h3>
+  <ul>
+    <li><strong>CON:</strong> "Aldığını söyle." ACK ya da RST gelmezse yeniden gönderilir. Vana komutu, alarm.</li>
+    <li><strong>NON:</strong> "Alırsan al." Yeniden gönderilmez. 30 saniyede bir gelen sıcaklık: biri kaybolursa sonraki zaten geliyor.</li>
+  </ul>
+  <p>NON ile gönderilen bir GET'e de cevap gelir; yalnızca mesajın kendisi onaylanmaz. RST'nin tipik nedeni ise yeniden başlamış bir cihazdır: "Bana bir bildirim yolladın ama benim böyle bir kaydım yok."</p>
+  <h3>İki kimlik, iki iş</h3>
+  <p>Server cevabı hemen veremiyor: sensörü uyandırıp ölçmesi 3 saniye sürecek. ACK timeout'u ise 2–3 saniye.</p>
+  <div id="w-nd-sep"></div>
+  <div class="box box--rule">
+    <span class="box__label">Kural</span>
+    <ul>
+      <li><strong>Message ID</strong>: "hangi mesaj?" ACK/RST'yi eşler, duplicate yakalar. Yeniden gönderilen CON <em>aynı</em> Message ID'yi taşır.</li>
+      <li><strong>Token</strong>: "hangi isteğin cevabı?" Separate response'ta Message ID yenidir, Token aynıdır.</li>
+      <li><strong>Piggybacked:</strong> cevap ACK'in içinde. <strong>Separate:</strong> önce boş ACK (yeniden gönderimleri durdurur), sonra ayrı mesaj.</li>
+      <li><strong>NON</strong> "ACK istemem" demektir, "cevap istemem" değil. <strong>RST:</strong> mesaj geldi ama işleyecek bağlam yok.</li>
+    </ul>
+  </div>
+    <p><strong>Neden tek kimlik yetmiyor?</strong> Yukarıdaki alışverişte iki <em>mesaj çifti</em> (GET ile boş ACK; 2.05 ile onun ACK'i) ama tek bir <em>istek–cevap</em> var. Message ID çiftleri, Token ise baştan sona bütün alışverişi tutar. Client aynı anda üç kaynağa istek attıysa, 3 saniye sonra gelen cevabın hangisine ait olduğunu yalnızca Token söyler.</p>
+  <div class="quiz" id="q-coap-1">
+    <p class="quiz__q">Client bir CON GET gönderdi ve boş bir ACK aldı. 3 s sonra Message ID'si farklı, 2.05 Content taşıyan bir CON geliyor. Client ne yapmalı?</p>
+    <button class="quiz__opt" data-correct>Gelen CON'u bir ACK ile onaylamalı ve cevabı Token ile kendi GET'ine eşlemeli<span class="why">Doğru. Bu bir separate response. CON olduğu için ACK ister; request ile eşleşmeyi Token yapar.</span></button>
+    <button class="quiz__opt">Mesajı atmalı, çünkü Message ID GET'inkiyle aynı değil<span class="why">Message ID sadece ACK/RST'yi CON/NON ile eşler. Request ile response'u Token eşler.</span></button>
+    <button class="quiz__opt">GET'i yeniden göndermeli, çünkü ilk ACK boştu<span class="why">Boş ACK, GET'in vardığını söyledi; retransmission durdu. Yeniden göndermek gereksiz trafik.</span></button>
+  </div>
+</section>
+
+<section class="lsec" id="coap-retry" data-min="6">
+  <h2>Kaybolan CON: ne zaman yeniden, ne zaman vazgeç?</h2>
+  <p>Gateway yeniden başladı ve 100 sensörün ACK'i aynı anda kayboldu. Hepsi tam 2 saniye sonra yeniden gönderirse ne olur?</p>
+    <p>100 CON aynı anda havaya çıkar, çarpışır, çoğu yine kaybolur ve 2 saniye sonra aynı sahne tekrarlanır. Gateway ayağa kalkmış olsa bile ağ kendi kendini boğar.</p>
+  <div class="box box--rule">
+    <span class="box__label">Kural · exponential backoff</span>
+    <p>$T_0$, <strong>[2, 3] s aralığından rastgele</strong> seçilir ve her denemede iki katına çıkar. En fazla 4 retry (toplam 5 gönderim) yapılır.</p>
+    <p>Retry anları: $T_0,\ 3T_0,\ 7T_0,\ 15T_0$. Vazgeçme: $31T_0$.</p>
+  </div>
+    <p><strong>Katsayılar nereden geliyor?</strong> Her bekleme bir öncekinin iki katı: $T_0, 2T_0, 4T_0, 8T_0, 16T_0$. Retry anı, o ana kadarki beklemelerin toplamıdır: $T_0$; $1 + 2 = 3$; $1 + 2 + 4 = 7$; $1 + 2 + 4 + 8 = 15$. Son gönderimden sonra $16T_0$ daha beklenir ve $15 + 16 = 31$'de vazgeçilir.</p>
+  <p>İkiye katlamak iki durumu birden idare eder. Kayıp tek seferlikse ilk retry 2–3 saniyede gelir, gecikme az olur. Sorun kalıcıysa (gateway kapalı) node gittikçe seyrek dener ve pilini ölü bir link'e harcamaz.</p>
+  <p>Rastgelelik, aynı anda kaybeden node'ların aynı anda çarpışmasını önler. Aynı fikri Trickle'da, SEARCHGW'de ve LEACH seçiminde de görürsün: <strong>senkronu kır</strong>.</p>
+  <div class="box box--example">
+    <span class="box__label">Örnek · $T_0 = 2.5$ s, hiç ACK gelmiyor (A54)</span>
+    <p>Bekleme süreleri 2.5, 5, 10, 20, 40 s. Retry'lar 2.5, 7.5, 17.5 ve 37.5. saniyede. Vazgeçme: $2.5 \times 31 = 77.5$ s.</p>
+  </div>
+  <div class="quiz" id="q-coap-2">
+    <p class="quiz__q">İlk timeout 2.4 s, hiç ACK gelmiyor. Dördüncü ve son retransmission kaçıncı saniyede gider?</p>
+    <button class="quiz__opt">9.6 s<span class="why">9.6 = 4 × 2.4, timeout'u sabit saymak. Timeout her seferinde iki katına çıkar.</span></button>
+    <button class="quiz__opt">16.8 s<span class="why">Bu üçüncü retransmission. Sırayla: 0 (ilk gönderim), 2.4, 7.2, 16.8, 36.0.</span></button>
+    <button class="quiz__opt" data-correct>36.0 s<span class="why">Doğru: $2.4 + 4.8 + 9.6 + 19.2 = 36.0$ s. Client 38.4 s daha bekleyip 74.4 s'de vazgeçer.</span></button>
+  </div>
+    <p><strong>ACK kaybolursa ne olur?</strong> Server isteği almış ve işlemiştir, ama client bunu bilmez ve aynı Message ID ile yeniden yollar. Server Message ID'yi tanır, işlemi tekrarlamaz, yalnızca ACK'i yeniden gönderir. Güvenilirlik ile duplicate denetiminin birlikte gelmesinin nedeni budur.</p>
+  <div class="box box--trap">
+    <span class="box__label">Tuzak · her ölçümü CON yapmak</span>
+    <p>CON, kesinti sırasında yükü katlar. Sık ve kaybı önemsiz ölçümler NON, komut ve alarmlar CON olsun.</p>
+  </div>
+</section>
+
+<section class="lsec" id="coap-observe" data-min="8">
+  <h2>Observe, Block-Wise ve discovery</h2>
+  <p>Sıcaklık iki saatte 10 kez değişiyor ama client 30 saniyede bir soruyor. Kaç mesaj boşa gidiyor?</p>
+  <div class="box box--example">
+    <span class="box__label">Örnek · polling ve Observe (A57)</span>
+    <p><strong>Polling:</strong> 240 istek + 240 cevap = 480 mesaj. <strong>Observe:</strong> 1 kayıt + 1 ilk cevap + 10 notification = 12 mesaj.</p>
+  </div>
+  <pre><code>Client → GET /temperature, Observe, Token 7a
+Server → 2.05  21.8   Token 7a      (kayıt tamam, ilk değer)
+          ... değer değişmiyor, kimse konuşmuyor ...
+Server → 2.05  22.0   Token 7a
+Server → 2.05  22.4   Token 7a</code></pre>
+  <p>Client bir kez soruyor, cevap birden çok kez geliyor. Token hiç değişmediği için client her bildirimi doğru aboneliğe bağlar.</p>
+  <div class="box box--rule">
+    <span class="box__label">Kural · Observe (RFC 7641)</span>
+    <p>Client, Observe option'lı bir GET ile kaydolur; değer değişince server aynı Token ile yeni cevap gönderir. <strong>Best effort</strong>'tur: ara değerlerin hepsi gelmeyebilir, garanti olan sonunda en güncel değere ulaşmaktır (<strong>eventual consistency</strong>). Örnekleme anlarını client belirlemek zorundaysa polling hâlâ doğru seçimdir.</p>
+  </div>
+    <p><strong>"Ara değer kaybolabilir" ne demek?</strong> 22.0 bildirimi yolda kaybolur, ardından 22.4 gelirse client 22.0'ı hiç öğrenmez, ama şimdiki değeri doğru bilir. Termostat için bu yeterlidir. Elektrik sayacının her ara değeri faturaya giriyorsa yetmez.</p>
+  <p>Observe her zaman da ucuz değildir: değer saniyede bir değişiyorsa saniyede bir bildirim gider. Kazanç, değişimin seyrek olmasından gelir.</p>
+  <h3>1,280 byte tek pakete sığmaz</h3>
+  <p>6LoWPAN büyük bir datagram'ı <a href="naming-6lowpan.html#fragmentation">parçalara böler</a>, ama bir parça kaybolunca bütün datagram çöpe gider. Block-Wise aynı işi bir üst katta yapar: CoAP içeriği bloklara ayırır ve her bloğu ayrı ayrı onaylatır.</p>
+  <div class="box box--rule">
+    <span class="box__label">Kural · Block-Wise Transfer (RFC 7959)</span>
+    <p><strong>Block1</strong>: büyük <em>istek</em> gövdesi (firmware yükleme). <strong>Block2</strong>: büyük <em>cevap</em> gövdesi (log indirme). Blok boyu $2^{SZX+4}$ byte.</p>
+    <p>Her blok kendi başına bir değişimdir; kaybolan blok tek başına yeniden gider. Parçalanmış tek bir datagram'da ise bir kayıp hepsini götürür ($p^N$).</p>
+  </div>
+  <div class="box box--example">
+    <span class="box__label">Örnek · 1,500 byte firmware, SZX = 3 (A56)</span>
+    <p>Block1, $2^{7} = 128$ byte. $\lceil 1500/128 \rceil = 12$ blok, sonuncusu $1500 - 11 \times 128 = 92$ byte.</p>
+  </div>
+    <p>Aynı aktarımın akışı. Her satır kendi CON/ACK'ine sahiptir:</p>
+<pre><code>PUT /fw  Block1: num 0,  more 1, 128 B  →   ← 2.31 Continue
+PUT /fw  Block1: num 1,  more 1, 128 B  →   ← 2.31 Continue
+...
+PUT /fw  Block1: num 11, more 0,  92 B  →   ← 2.04 Changed</code></pre>
+  <p>5 numaralı blok kaybolursa yalnızca 5 yeniden gider; 0–4 server'da durur. Bloğu tek frame'e sığacak kadar küçük seçersen 6LoWPAN fragmentation'ı da hiç devreye girmez.</p>
+  <p><strong>Discovery:</strong> <code>GET /.well-known/core</code> node'un kaynaklarını CoRE Link Format ile listeler. <strong>Multicast</strong> istekler NON gönderilir çünkü bir grup anlamlı bir ACK veremez. Hepsi aynı anda cevap verirse <strong>response implosion</strong> olur; çare rastgele gecikme ve ilgisiz cevapları bastırmak.</p>
+  <pre><code>GET /.well-known/core
+2.05 Content
+&lt;/sensors/temperature>;rt="temperature";if="sensor",
+&lt;/actuators/relay>;rt="light";if="actuator"</code></pre>
+  <p><code>rt</code> kaynağın türünü, <code>if</code> arayüzünü anlatır; içerik biçimi ve tahmini boyut da yazılabilir. Yeni takılan bir node'u elle tanıtmak yerine gateway ona ne sunduğunu sorar.</p>
+  <p>Multicast'in iki bedeli var. Uygulama için tek istektir, ama çok hop'lu ve uyuyan bir ağda radyoda onlarca gönderime dönüşür. Ardından 50 lamba aynı anda "buradayım" derse cevaplar çarpışır.</p>
+  <div class="quiz" id="q-nd-block">
+    <p class="quiz__q">1,280 byte'lık bir datagram yaklaşık 18 fragment tutuyor ve her fragment 0.9 olasılıkla ulaşıyor. Datagram'ın ulaşma olasılığı?</p>
+    <button class="quiz__opt">0.90<span class="why">Bu tek fragment'ın olasılığı. Hepsinin birlikte ulaşması gerekir.</span></button>
+    <button class="quiz__opt" data-correct>≈ 0.15<span class="why">$0.9^{18} \approx 0.15$. Block-Wise bu yüzden var. Final rehberi A62.</span></button>
+    <button class="quiz__opt">0<span class="why">$1 - 18 \times 0.1$ gibi bir çıkarma yapılmaz; olasılıklar çarpılır.</span></button>
+  </div>
+</section>
+
+<section class="lsec" id="security-budget" data-min="7">
+  <h2>DTLS, OSCORE ve 80 byte'lık bütçe</h2>
+  <div class="table-wrap"><table>
+    <tr><th></th><th>DTLS</th><th>OSCORE</th></tr>
+    <tr><td>Neyi korur</td><td>İki uç arasındaki taşıma kanalını</td><td>CoAP mesajının kendisini</td></tr>
+    <tr><td>Proxy'de</td><td>Biter; proxy düz metni görür</td><td>Proxy'den geçse de korunur</td></tr>
+    <tr><td>Kurulum</td><td>Birkaç turluk handshake</td><td>Önceden kurulmuş context</td></tr>
+    <tr><td>Ek yük</td><td>≈ 21–29 B</td><td>≈ 11–14 B</td></tr>
+  </table></div>
+    <p><strong>Farkı bir proxy ile gör.</strong> Telefon → proxy → sensör. DTLS'te telefon ile proxy arasında bir güvenli kanal, proxy ile sensör arasında ikinci bir kanal vardır. Proxy mesajı açar, okur, yeniden kapatır: ele geçirilirse her şeyi görür ve değiştirebilir. OSCORE'da korunan şey kanal değil <em>mesajdır</em>. Proxy zarfı taşır, içini okuyamaz. Mektubu kilitli bir arabayla taşımak ile mektubun kendisini mühürlemek arasındaki fark gibi.</p>
+  <p><strong>Ek byte'lar ne?</strong> Anahtar tanımlayıcı (hangi anahtar), sıra numarası ya da nonce (eski mesaj yeniden oynatılmasın) ve authentication tag (kimse değiştirmemiş). Bunların yanında RAM'de replay durumu, işlemcide şifreleme ve DTLS'te handshake mesajları da vardır.</p>
+  <p>Bu byte'lar masum değil: tek frame'e sığan mesajı sınırın ötesine itip fragmentation'ı başlatabilir. Frame'de üst katmanlara 80 byte kaldığını varsay.</p>
+    <div class="box box--example">
+    <span class="box__label">Örnek · slayt 59: bir CoAP isteği, katman katman</span>
+    <div class="table-wrap"><table>
+      <tr><th></th><th>Compression açık</th><th>Kapalı</th></tr>
+      <tr><td>Uygulama payload'u</td><td>50 B</td><td>50 B</td></tr>
+      <tr><td>CoAP header, token, option'lar</td><td>10 B</td><td>10 B</td></tr>
+      <tr><td>UDP</td><td>4 B</td><td>8 B</td></tr>
+      <tr><td>IPv6</td><td>2 B</td><td>40 B</td></tr>
+      <tr><td><strong>Toplam</strong></td><td><strong>66 B</strong>, sığar</td><td><strong>108 B</strong>, parçalanır</td></tr>
+    </table></div>
+    <p>Şimdi güvenlik ekle: $66 + 13 = 79$ (OSCORE, ucu ucuna sığar), $66 + 29 = 95$ (DTLS, parçalanır). Bütçeyi her zaman gerçek güvenlik ayarı açıkken ölç.</p>
+  </div>
+  <div class="w-nd-box" id="w-nd-budget">
+    <p class="w-nd-guess"><b>Önce tahmin et:</b> 40 B payload + 12 B CoAP tek frame'e sığıyor. OSCORE açınca? DTLS açınca?</p>
+    <div class="w-nd-ctl">
+      <label>Payload <input type="range" data-in="pay" min="5" max="120" value="40"><output data-out="pay"></output></label>
+      <label>CoAP <input type="range" data-in="coap" min="4" max="30" value="12"><output data-out="coap"></output></label>
+      <label>Güvenlik <select data-in="sec"><option value="0">Yok</option><option value="13">OSCORE (+13 B)</option><option value="29">DTLS 1.2 (+29 B)</option></select></label>
+      <label>IPv6 + UDP <select data-in="hdr"><option value="6">Sıkıştırılmış (6 B)</option><option value="48">Sıkıştırılmamış (48 B)</option></select></label>
+      <label>Fragment başına p <input type="range" data-in="p" min="0.7" max="1" step="0.01" value="0.9"><output data-out="p"></output></label>
+    </div>
+    <div data-out="svg"></div>
+    <div class="w-nd-out" data-out="text" aria-live="polite"></div>
+    <p class="src">Sadeleştirme: fragment'lar bağımsız kaybolur ve her biri en fazla 72 B taşır (80 B'den 4–5 B'lık header çıkınca kalan, 8'in katına yuvarlanır).</p>
+  </div>
+  <div class="quiz" id="q-nd-dtls">
+    <p class="quiz__q">DTLS açılınca 66 byte'lık istekler (80 byte bütçe) parçalanmaya başladı ve teslim oranı düştü. Hangisi en iyi çözüm?</p>
+    <button class="quiz__opt">Güvenliği kapatmak<span class="why">Sorunu değil korumayı kaldırır.</span></button>
+    <button class="quiz__opt" data-correct>OSCORE'a geçmek, kaynak adını ve token'ı kısaltmak<span class="why">Doğru: $66 + 13 = 79 \le 80$. Header compression açık kalsın ve gerçek güvenlik ayarıyla ölç. Final rehberi A67.</span></button>
+    <button class="quiz__opt">Bütün mesajları CON yapmak<span class="why">Retry, parçalanmış datagram'ı yeniden ve yine parçalanmış gönderir; yük artar.</span></button>
+  </div>
+</section>
+
+<section class="lsec" id="mqttsn" data-min="7">
+  <h2>MQTT-SN: adrese değil konuya yayınla</h2>
+  <div class="box box--intuition">
+    <span class="box__label">Sezgi · veri isimle yayınlanır</span>
+    <p><a href="naming-6lowpan.html#data-centric">Data-centric addressing</a>'deki publish/subscribe fikrinin gerçek bir protokolü. MQTT-SN spesifikasyonu kendi gerekçesini K&amp;W'ye çok yakın yazıyor: bir asset tracking uygulaması GPS alıcısının network address'iyle değil, asset'in o anki konumuyla ilgilenir; üstelik TCP/IP'deki bir uygulama ZigBee üzerindeki bir sensor'u nasıl adresleyecek? Çözüm data-centric iletişim: veri, alıcıların address'ine göre değil <strong>içeriğine</strong> (topic'ine) göre dağıtılır.</p>
+  </div>
+  <p><strong>Publisher</strong> bir <strong>topic</strong>'e yazar, <strong>subscriber</strong> o topic'i dinler. İkisi birbirini tanımaz; aradaki <strong>gateway</strong> MQTT-SN'i MQTT broker'a bağlar. "UDP üzerinde MQTT" demek eksik kalır, çünkü üç asıl eki vardır: kısa topic'ler, gateway keşfi ve uyuyan client desteği.</p>
+    <p>Topic adı ne kadar pahalı? <code>building3/room301/temperature</code> 29 byte, ölçümün kendisi ("22.7") 4 byte. Her mesajda adı göndermek, zarfı mektuptan yedi kat ağır yapmaktır. Bu yüzden ad bir kez kaydedilir, sonra yalnızca 2 byte'lık numarası gider:</p>
+<pre><code>Client → CONNECT                                ← CONNACK
+Client → REGISTER  building3/room301/temperature ← REGACK  ID 0x0025
+Client → PUBLISH   ID 0x0025, 22.7
+Client → PUBLISH   ID 0x0025, 22.8</code></pre>
+  <p>Subscriber tarafı da benzer: <code>SUBSCRIBE</code> ile topic'i (ad, predefined ID ya da short name) ve istediği QoS'u söyler, <code>SUBACK</code> alır. Gateway gelen her PUBLISH'te numarayı ada çevirip broker'a, oradan bütün abonelere iletir. Publisher'ın kaç abone olduğundan haberi olmaz.</p>
+  <p>TCP olmadığı için "bağlantı" bir taşıma bağlantısı değildir. CONNECT, gateway'de bir <strong>session state</strong> açar: bu client kim, hangi ID hangi ad, uyuyor mu.</p>
+  <div class="table-wrap"><table>
+    <tr><th>Topic biçimi</th><th>Nasıl</th><th>Bedeli</th></tr>
+    <tr><td>Normal ad</td><td>REGISTER → REGACK ile 2 byte'lık Topic ID al</td><td>Topic ve session başına bir değişim; session bitince kaybolur</td></tr>
+    <tr><td>Predefined ID</td><td>İki tarafta baştan ayarlı</td><td>Ayarların uyumlu tutulması gerekir</td></tr>
+    <tr><td>Short name</td><td>2 karakter doğrudan gider</td><td>Çok küçük ad uzayı</td></tr>
+  </table></div>
+    <p>Short name (<code>T1</code>, <code>A7</code>) ile predefined ID ikisi de 2 byte'tır. Alıcı hangisi olduğunu mesajın <strong>flags</strong> alanından anlar.</p>
+  <div class="box box--example">
+    <span class="box__label">Örnek · Topic ID ne kazandırır? (A58)</span>
+    <p><code>farm/zone4/soil/moisture</code> 24 byte, ID 2 byte: mesaj başına 22 byte. 5 dakikada bir → günde 288 mesaj → $22 \times 288 = 6{,}336$ byte.</p>
+  </div>
+  <div class="box box--trap">
+    <span class="box__label">Tuzak · Topic ID evrensel değildir</span>
+    <p>0x0025 bir gateway'de sıcaklık, diğerinde nem olabilir. ID, o gateway session'ına ya da önceden yapılmış ayara özeldir.</p>
+  </div>
+  <div class="w-nd-box" id="w-msc">
+    <p class="w-nd-guess"><b>Önce tahmin et:</b> Tek bir sıcaklık okuması için, ilk kez bağlanan bir MQTT-SN client'ı (QoS 1, topic ID'si yok) radyoda kaç mesaj kullanır? CoAP'ta bir GET ve piggybacked ACK kaç mesaj?</p>
+    <div class="w-nd-ctl">
+      <label>Senaryo <select id="ms-sc">
+        <option value="get">CoAP · CON GET + piggybacked ACK</option>
+        <option value="lost">CoAP · ilk CON kayboluyor</option>
+        <option value="obs">CoAP · Observe, iki notification</option>
+        <option value="q1">MQTT-SN · ilk bağlantı, QoS 1</option>
+        <option value="qm1">MQTT-SN · QoS −1, pre-defined topic</option>
+      </select></label>
+      <label>Değer <input type="text" id="ms-val" value="23.4" maxlength="12" style="max-width:90px" /></label>
+      <button class="btn btn--sm btn--accent" id="ms-go">Kur ve oynat</button>
+    </div>
+    <div class="w-nd-err" id="ms-err" role="alert"></div>
+    <div id="ms-step"></div>
+    <p class="src">Byte'lar sadece CoAP ya da MQTT-SN mesajının kendisi; altındaki UDP, IPv6/6LoWPAN ve MAC header'ları dahil değil. "Radyo" sütunu LoWPAN içinden geçen mesajları sayar: CoAP'ta node ile border router arası, MQTT-SN'de client ile gateway arası. Gateway–broker MQTT/TCP trafiği sayılmadı.</p>
+  </div>
+</section>
+
+<section class="lsec" id="mqttsn-sleep" data-min="7">
+  <h2>Gateway'i bulmak, QoS ve uyuyan client</h2>
+  <p><strong>Keşif:</strong> gateway <strong>ADVERTISE</strong> yayar; bilmeyen client <strong>SEARCHGW</strong> broadcast eder ve <strong>GWINFO</strong> alır.</p>
+    <p>Gateway adresini baştan yazdıysan keşfe gerek yoktur. Yazmadıysan iki yol var: dinleyip ADVERTISE beklemek (gönderim yok ama radyo açık) ya da SEARCHGW ile sormak. 100 node elektrik kesintisinden sonra aynı anda sormasın diye SEARCHGW'den önce rastgele beklenir.</p>
+  <p><strong>QoS'u bir kayıp üzerinden oku.</strong> Sıcaklık PUBLISH'i yolda kayboldu. QoS 0: kimse fark etmez. QoS 1: PUBACK gelmez, client yeniden yollar. Şimdi PUBLISH ulaştı ama <em>PUBACK</em> kayboldu: client yine yollar, abone aynı değeri iki kez görür. "En az bir kez" budur. QoS 2 bu durumu iki aşamalı el sıkışmayla kapatır: önce mesaj teslim alınır (PUBREC), sonra serbest bırakılır (PUBREL, PUBCOMP). Bedeli dört mesaj ve iki tarafta da durum tutmaktır.</p>
+  <div class="table-wrap"><table>
+    <tr><th>QoS</th><th>Mesajlar</th><th>Anlamı</th><th>1,440 ölçüm/gün</th></tr>
+    <tr><td>0</td><td>PUBLISH</td><td>En çok bir kez</td><td>1,440</td></tr>
+    <tr><td>1</td><td>PUBLISH, PUBACK</td><td>En az bir kez; duplicate olabilir</td><td>2,880</td></tr>
+    <tr><td>2</td><td>PUBLISH, PUBREC, PUBREL, PUBCOMP</td><td>Tam bir kez teslim</td><td>5,760</td></tr>
+  </table></div>
+  <p class="src">MQTT-SN v1.2 bunlara bağlantısız QoS −1'i de ekler.</p>
+  <div class="box box--trap">
+    <span class="box__label">Tuzak · QoS 2 vanayı bir kez açmayı garanti etmez</span>
+    <p>Garanti yalnızca mesajın teslimidir. Cihaz komutu uygularken yeniden başlarsa ve durumunu kalıcı saklamıyorsa eylem tekrarlanabilir ya da atlanabilir.</p>
+  </div>
+    <h3>Uyuyan client</h3>
+  <p>Vana denetleyicisi 15 dakika uyuyor. Uyuduktan 4 dakika sonra ona bir komut yayınlanıyor. Komut nerede bekler?</p>
+  <div id="w-nd-sleep"></div>
+    <p>Client <code>DISCONNECT</code>'i bir süreyle birlikte yollar: "15 dakika yokum, beni silme." Uyanınca <code>PINGREQ</code> "bana bir şey var mı?" demektir. Gateway biriktirdiklerini verir ve <code>PINGRESP</code> ile "hepsi bu" der. Client uyurken radyosu tamamen kapalıdır. Kazanılan enerji bedava değildir: durum ve bellek yükü gateway'e taşınmıştır.</p>
+  <p>Komut 11 dakika bekler, en kötü durumda ≈ 15 dakika. Gateway'e kalan kararlar: client başına kaç mesaj, dolunca eskisi mi yenisi mi atılsın, session ne kadar saklansın, geç uyanan client'a ne olsun.</p>
+  <div class="box box--rule">
+    <span class="box__label">Kural · iki gateway türü</span>
+    <ul>
+      <li><strong>Transparent:</strong> client başına bir broker bağlantısı. Kimlikler net, session'lar bağımsız, ama bağlantı çok.</li>
+      <li><strong>Aggregating:</strong> client'lar bağlantıyı paylaşır. Az bağlantı, ama eşleme karmaşık ve bir arıza hepsini etkiler.</li>
+    </ul>
+  </div>
+    <h3>MQTT ile MQTT-SN yan yana</h3>
+  <div class="table-wrap"><table>
+    <tr><th></th><th>MQTT</th><th>MQTT-SN</th></tr>
+    <tr><td>Taşıma</td><td>Güvenilir akış, genelde TCP</td><td>Datagram</td></tr>
+    <tr><td>Kiminle konuşur</td><td>Client ↔ broker</td><td>Client ↔ gateway</td></tr>
+    <tr><td>Topic</td><td>String</td><td>String, Topic ID, short name</td></tr>
+    <tr><td>Gateway keşfi</td><td>Yok</td><td>Var</td></tr>
+    <tr><td>Uyuyan client</td><td>Kuruluma bağlı</td><td>Protokolün parçası</td></tr>
+  </table></div>
+  <div class="quiz" id="q-nd-sleep">
+    <p class="quiz__q">MQTT-SN client'ı uyuyacağını ve uyandığını hangi mesajlarla bildirir?</p>
+    <button class="quiz__opt" data-correct>DISCONNECT (süre ile) ve PINGREQ<span class="why">Doğru. PINGREQ'ten sonra gateway biriktirdiklerini yollar, PINGRESP ile bitirir.</span></button>
+    <button class="quiz__opt">SEARCHGW ve GWINFO<span class="why">Bunlar gateway keşfi içindir.</span></button>
+    <button class="quiz__opt">PUBREL ve PUBCOMP<span class="why">Bunlar QoS 2 el sıkışmasının son iki mesajı.</span></button>
+  </div>
+</section>
+
+<section class="lsec" id="choose" data-min="6">
+  <h2>CoAP mı, MQTT-SN mi?</h2>
+  <p>Soru "hangisi daha hafif?" değil, "veri kimden kime akıyor?" olmalı.</p>
+  <div class="table-wrap"><table>
+    <tr><th></th><th>CoAP</th><th>MQTT-SN</th></tr>
+    <tr><td>Model</td><td>Request/response, REST; node server olur</td><td>Publish/subscribe; broker ve gateway üzerinden</td></tr>
+    <tr><td>Ne adreslenir</td><td>Bir node'daki resource (URI)</td><td>Bir topic (name ya da 2 B ID); node'un address'i yayıncıyı ilgilendirmez</td></tr>
+    <tr><td>Transport</td><td>UDP/IPv6, uçtan uca (6LoWPAN ile)</td><td>Gateway'e kadar herhangi bir datagram servisi; gateway'den sonra MQTT/TCP</td></tr>
+    <tr><td>Aracı</td><td>Gerekmez (proxy isteğe bağlı)</td><td>Gateway ve broker şart</td></tr>
+    <tr><td>Güvenilirlik</td><td>CON/ACK, exponential backoff</td><td>QoS −1, 0, 1, 2</td></tr>
+    <tr><td>Uyuyan node</td><td>Server cevap verecekse uyanık olmalı; Observe polling'i azaltır ama notification'ları node'un kendisi gönderir (ara değişiklikler atlanabilir, Max-Age yenilemesi için değer değişmese de gönderilebilir)</td><td>Gateway, uyuyan client'ın mesajlarını buffer'lar</td></tr>
+    <tr><td>Bir okuma için en küçük başlık</td><td>4 B header + Token + option'lar</td><td>PUBLISH 7 B</td></tr>
+  </table></div>
+    <p>Kendine üç soru sor. <strong>Kim başlatıyor?</strong> Merkez soruyorsa CoAP, sensör olay oldukça yayıyorsa MQTT-SN. <strong>Kaç alıcı var?</strong> Bir alıcı için CoAP doğaldır; aynı ölçümü beş servis istiyorsa broker dağıtsın. <strong>Node uyuyor mu?</strong> Saatlerce uyuyan node server olamaz; gateway'in onun adına biriktirmesi gerekir. Büyük içerikte CoAP'ın Block-Wise'ı hazırdır, MQTT-SN'de bunu uygulama ya da gateway çözer.</p>
+  <ul>
+    <li><strong>CoAP:</strong> belirli bir cihazı okuyacak ya da ayarlayacaksan. 300 sayaç tek tek okunuyor, arada 120 KB firmware gidiyor: GET, CON ile PUT, Block1.</li>
+    <li><strong>MQTT-SN:</strong> bir ölçümü birçok alıcı istiyorsa ya da node saatlerce uyuyorsa. 500 titreşim sensörü, üç analiz servisi: rutin veri QoS 0, alarm QoS 1 ve uygulamada duplicate kontrolü.</li>
+  </ul>
+  <h3>Aynı sensörün beş katmandaki adı</h3>
+  <div class="table-wrap"><table>
+    <tr><th>Katman</th><th>Kimlik</th></tr>
+    <tr><td>İnsan etiketi</td><td>Room 301 temperature sensor</td></tr>
+    <tr><td>CoAP path</td><td><code>/sensors/temperature</code></td></tr>
+    <tr><td>MQTT-SN topic</td><td><code>building3/room301/temperature</code></td></tr>
+    <tr><td>IPv6 adresi</td><td><code>2001:db8:1::25</code></td></tr>
+    <tr><td>802.15.4 short address</td><td><code>0x0025</code></td></tr>
+  </table></div>
+    <h3>Haftanın özeti: dört adımda düşün</h3>
+  <ol>
+    <li><strong>Adlandır:</strong> uygulama ne demek istiyor? Resource path, topic, attribute.</li>
+    <li><strong>Adresle:</strong> paket nereye teslim edilecek? IPv6 ve link-layer adresi. Yolu routing seçer.</li>
+    <li><strong>Uyarla:</strong> 6LoWPAN header'ı sıkıştırır, büyük datagram'ı böler, ND'yi kayıt üzerinden yürütür.</li>
+    <li><strong>Seç:</strong> protokolü trafiğin biçimine göre belirle.</li>
+  </ol>
+  <p>Katmanlar birbirini etkiler: uzun bir topic adı ya da açılan güvenlik, mesajı frame sınırının üstüne iter; fragmentation başlar; her fragment MAC'te ayrı bir rendezvous öder. Bir ayarı değiştirirken bütün yığına bak.</p>
+  <div class="quiz" id="q-mqtt-1">
+    <p class="quiz__q">Pili kısıtlı bir node günde birkaç kez uyanıyor; ölçümünü beş farklı uygulama izliyor ve hangi uygulamaların izlediğini bilmesi istenmiyor. Hangisi daha uygun ve neden?</p>
+    <button class="quiz__opt" data-correct>MQTT-SN: node topic'e bir kez publish eder, broker beş subscriber'a dağıtır; gateway uyurken gelenleri buffer'lar<span class="why">Doğru. Pub/sub identity'den ve zamandan bağımsızlık sağlar; çoğaltma işini node değil broker yapar.</span></button>
+    <button class="quiz__opt">CoAP: her uygulama node'a ayrı ayrı GET gönderir<span class="why">Node beş request'i ayrı ayrı cevaplamak için uyanık olmalı ve her birine ayrı mesaj gönderir. Observe ile bile her kayıtlı client'a ayrı notification gider.</span></button>
+    <button class="quiz__opt">İkisi aynı, çünkü ikisi de UDP kullanır<span class="why">Transport aynı olabilir, model farklı: request/response ile publish/subscribe enerji ve çoğaltma açısından çok farklı davranır.</span></button>
+  </div>
+</section>
+
+<section class="lsec" id="son-kontrol" data-min="5">
+  <h2>Son kontrol</h2>
+  <p>Önce kâğıtta çöz.</p>
+  <div class="quiz" id="q-final-4">
+    <p class="quiz__q">Bir CoAP Observe notification'ı ile MQTT-SN PUBLISH'i arasındaki temel fark hangisi?</p>
+    <button class="quiz__opt">Notification TCP ile, PUBLISH UDP ile gider<span class="why">İkisi de node tarafında datagram kullanır. TCP sadece MQTT-SN gateway'i ile broker arasında.</span></button>
+    <button class="quiz__opt" data-correct>Notification, kaydolmuş her client'a node'un kendisinden gider; PUBLISH bir kez gateway'e gider ve broker subscriber'lara dağıtır<span class="why">Doğru. CoAP'ta çoğaltmayı server (node) yapar, MQTT-SN'de broker.</span></button>
+    <button class="quiz__opt">Notification'ın içinde topic ID, PUBLISH'in içinde URI vardır<span class="why">Tersi: CoAP resource'u URI ile, MQTT-SN veriyi topic ID ile adresler.</span></button>
+  </div>
+  <div class="quiz" id="q-nd-f1">
+    <p class="quiz__q">Payload 40 B, CoAP 12 B, sıkıştırılmış UDP 4 B ve IPv6 2 B, bütçe 80 B. DTLS 1.2 (+29 B) eklenirse?</p>
+    <button class="quiz__opt">Sığar, 71 B<span class="why">71 B OSCORE (+13) ile çıkan sonuç.</span></button>
+    <button class="quiz__opt" data-correct>Sığmaz, 87 B: parçalanır<span class="why">$58 + 29 = 87 > 80$. Final rehberi A60.</span></button>
+    <button class="quiz__opt">Sığar, güvenlik byte'ları MAC header'ında sayılır<span class="why">DTLS, UDP'nin içindedir; 80 byte'lık bütçeden yer.</span></button>
+  </div>
+  <div class="quiz" id="q-nd-f2">
+    <p class="quiz__q">Bir 6LR'nin komşu tablosu, hiçbir gerçek node'un kullanmadığı adreslerle doldu. Yeni sensörler katılamıyor. İlk savunma paketi?</p>
+    <button class="quiz__opt">Lifetime'ları uzatmak<span class="why">Sahte kayıtlar daha uzun yaşar, durum kötüleşir.</span></button>
+    <button class="quiz__opt" data-correct>Tabloyu sınırlamak, kısa lifetime, kayıtları doğrulamak ve komşu başına hız sınırı<span class="why">Doğru: neighbor-table exhaustion. Final rehberi A68.</span></button>
+    <button class="quiz__opt">Multicast DAD'a dönmek<span class="why">Pahalı ve güvenilmez; sahte adres sorununu da çözmez.</span></button>
+  </div>
+  <div class="quiz" id="q-nd-f3">
+    <p class="quiz__q">Client bir CON POST gönderdi, ACK gelmedi ve aynı mesajı yeniden yolladı. Server işlemi iki kez yapmamak için neye bakar?</p>
+    <button class="quiz__opt" data-correct>Message ID'ye: retransmission aynı Message ID'yi taşır<span class="why">Doğru. Server duplicate'i tanır, işi tekrarlamadan cevabını yeniden gönderir.</span></button>
+    <button class="quiz__opt">POST idempotent olduğu için bakmasına gerek yok<span class="why">POST idempotent değildir; iki POST iki kayıt açabilir.</span></button>
+    <button class="quiz__opt">Payload marker'a<span class="why">0xFF yalnızca option'larla payload'u ayırır.</span></button>
+  </div>
+  <details class="reveal"><summary>Sözlü anlat: 6LoWPAN ND, klasik multicast DAD'ı neden bıraktı? (A33)</summary><div>
+    <p>Node'lar uyurken multicast hem pahalı hem güvenilmez. Registration, 6LR'ye unicast gider ve 6LBR'de bir kez kontrol edilir: sınırlı, durum tutan, güvenilir bir kopya denetimi. 6LR ayrıca adreslerin sahibini öğrendiği için multicast address resolution'a da gerek kalmaz.</p>
+  </div></details>
+  <p>Sırada: paketin hangi yoldan gideceği → <a href="collection-rpl.html">Collection tree, ETX ve RPL</a></p>
+</section>
+
+</article>
+<script>
+/* Shared helpers for the nd-coap-mqttsn widgets */
+const ND = {
+  $(id) { return document.getElementById(id); },
+  esc(s) { return String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c])); },
+  hex(bytes) { return bytes.map(b => b.toString(16).padStart(2, "0")).join(" "); },
+  r(v, d) { const f = 10 ** d; return String(Math.round(v * f) / f); },
+  pct(v) { return "%" + ND.r(100 * v, v < 0.001 ? 4 : 2); },
+  bits(v, n) { return v.toString(2).padStart(n, "0"); },
+  int(el, lo, hi) {
+    const s = String(el.value).trim();
+    if (!/^-?\d+$/.test(s)) return null;
+    const v = Number(s);
+    return v >= lo && v <= hi ? v : null;
+  },
+  num(el, lo, hi) {
+    const s = String(el.value).trim();
+    if (s === "" || !isFinite(Number(s))) return null;
+    const v = Number(s);
+    return v >= lo && v <= hi ? v : null;
+  }
+};
+
+/* CoAP and MQTT-SN message sequences with real encodings */
+(function () {
+  const sc = ND.$("ms-sc"), val = ND.$("ms-val"), err = ND.$("ms-err"), box = ND.$("ms-step");
+  const ascii = t => Array.from(t).map(ch => ch.charCodeAt(0));
+  function coap(t, code, mid, token, opts, payload) {
+    const b = [(1 << 6) | (t << 4) | token.length, code, mid >> 8, mid & 255].concat(token);
+    let last = 0;
+    opts.slice().sort((a, z) => a[0] - z[0]).forEach(([num, v]) => {
+      const dl = num - last, l = v.length; last = num;
+      const nib = x => x < 13 ? [x, []] : x < 269 ? [13, [x - 13]] : [14, [(x - 269) >> 8, (x - 269) & 255]];
+      const [dn, de] = nib(dl), [ln, le] = nib(l);
+      b.push((dn << 4) | ln, ...de, ...le, ...v);
+    });
+    if (payload && payload.length) b.push(0xff, ...payload);
+    return b;
+  }
+  const TYPES = ["CON", "NON", "ACK", "RST"];
+  const code = c => `${c >> 5}.${String(c & 31).padStart(2, "0")}`;
+  function bump(v, dlt) { const x = Number(v); return isFinite(x) && v.trim() !== "" ? String(Math.round((x + dlt) * 100) / 100) : v; }
+  function build(kind, v) {
+    const pay = ascii(v);
+    const TOK = [0x5a, 0x01], TOK2 = [0x5a, 0x02];
+    if (["get", "lost", "obs"].includes(kind)) {
+      const lanes = ["Uygulama (client)", "Border router", "Node (server)"];
+      const M = [];
+      if (kind === "obs") {
+        const reg = coap(0, 0x01, 0x1235, TOK2, [[6, []], [11, ascii("temp")]]);
+        M.push({ a: 0, b: 2, t: "0 s", lab: "CON GET /temp, Observe: 0", bytes: reg, info: "Observe option'ı (6) değeri 0, sıfır uzunlukla: kayıt isteği." });
+        M.push({ a: 2, b: 0, t: "", lab: "ACK 2.05, Observe: 5", bytes: coap(2, 0x45, 0x1235, TOK2, [[6, [5]], [12, []]], pay), info: "Piggybacked ilk değer; Observe sıra numarası 5." });
+        const v2 = bump(v, 0.5), v3 = bump(v, 1.1);
+        M.push({ a: 2, b: 0, t: "değer değişti", lab: "NON 2.05, Observe: 6", bytes: coap(1, 0x45, 0x7a10, TOK2, [[6, [6]], [12, []]], ascii(v2)), info: `Notification: aynı Token, yeni Message ID, değer "${ND.esc(v2)}". Client sormadı; node değişince kendisi gönderdi.` });
+        M.push({ a: 2, b: 0, t: "değer değişti", lab: "NON 2.05, Observe: 7", bytes: coap(1, 0x45, 0x7a11, TOK2, [[6, [7]], [12, []]], ascii(v3)), info: `İkinci notification, değer "${ND.esc(v3)}". NON olduğu için ACK yok.` });
+        return { lanes, M };
+      }
+      const get = coap(0, 0x01, 0x1234, TOK, [[11, ascii("temp")]]);
+      if (kind === "lost") {
+        M.push({ a: 0, b: 2, t: "0 s", lab: "CON GET /temp", bytes: get, lost: true, info: "İlk gönderim LoWPAN içinde kayboldu. Client timer'ı kuruyor: ilk timeout [2, 3] s'den, örnekte 2.4 s." });
+        M.push({ a: 0, b: 2, t: "2.4 s", lab: "CON GET /temp (retransmission)", bytes: get, info: "Aynı Message ID (0x1234) ve aynı Token ile yeniden gönderim. Gelmeseydi sıradaki 4.8 s sonra (7.2 s'de) olurdu." });
+      } else M.push({ a: 0, b: 2, t: "0 s", lab: "CON GET /temp", bytes: get, info: "Confirmable request; Uri-Path option'ı (11) 'temp'." });
+      M.push({ a: 2, b: 0, t: "", lab: "ACK 2.05 Content", bytes: coap(2, 0x45, 0x1234, TOK, [[12, []]], pay), info: "Piggybacked response: cevap ACK'in içinde. Message ID ACK'i CON'a, Token cevabı request'e eşler." });
+      return { lanes, M };
+    }
+    const lanes = ["Node (client)", "MQTT-SN gateway", "MQTT broker", "Subscriber"];
+    const M = [];
+    if (kind === "q1") {
+      const cid = ascii("n2"), topic = ascii("farm/n2/temp");
+      M.push({ a: 0, b: 1, lab: "CONNECT", bytes: [6 + cid.length, 0x04, 0x04, 0x01, 0x00, 0x3c, ...cid], info: "Flags 0x04 = CleanSession, ProtocolId 0x01, Duration 60 s (keep-alive), ClientId 'n2'." });
+      M.push({ a: 1, b: 0, lab: "CONNACK", bytes: [3, 0x05, 0x00], info: "ReturnCode 0: accepted." });
+      M.push({ a: 0, b: 1, lab: "REGISTER farm/n2/temp", bytes: [6 + topic.length, 0x0a, 0x00, 0x00, 0x00, 0x01, ...topic], info: "Client topic name'ini kaydettiriyor; TopicId 0x0000 (client gönderirken anlamsız), MsgId 1." });
+      M.push({ a: 1, b: 0, lab: "REGACK TopicId 0x0011", bytes: [7, 0x0b, 0x00, 0x11, 0x00, 0x01, 0x00], info: "Gateway 2 byte'lık topic ID'yi verdi. Bundan sonra topic name hiç gönderilmez." });
+      M.push({ a: 0, b: 1, lab: "PUBLISH QoS 1", bytes: [7 + pay.length, 0x0c, 0x20, 0x00, 0x11, 0x00, 0x02, ...pay], info: "Flags 0x20: QoS 1, TopicIdType 00 (normal). TopicId 0x0011, MsgId 2, sonra veri." });
+      M.push({ a: 1, b: 0, lab: "PUBACK", bytes: [7, 0x0d, 0x00, 0x11, 0x00, 0x02, 0x00], info: "Aynı TopicId ve MsgId, ReturnCode 0. QoS 1 tamam." });
+    } else {
+      M.push({ a: 0, b: 1, lab: "PUBLISH QoS −1, pre-defined 0x0005", bytes: [7 + pay.length, 0x0c, 0x61, 0x00, 0x05, 0x00, 0x00, ...pay], info: "Flags 0x61: QoS bit'leri 11 (−1), TopicIdType 01 (pre-defined). Connection, registration, ACK yok: gönder ve unut." });
+    }
+    M.push({ a: 1, b: 2, lab: "MQTT PUBLISH (TCP)", bytes: null, info: "Gateway mesajı MQTT'ye çevirip broker'a TCP/IP üzerinden iletiyor. LoWPAN dışında." });
+    M.push({ a: 2, b: 3, lab: "MQTT PUBLISH", bytes: null, info: "Broker topic'e subscribe olan herkese dağıtıyor. Node subscriber'ları bilmiyor." });
+    return { lanes, M };
+  }
+  function decode(m, kind) {
+    if (!m.bytes) return "";
+    if (["get", "lost", "obs"].includes(kind)) {
+      const b = m.bytes;
+      return ` Header: Ver ${b[0] >> 6}, ${TYPES[(b[0] >> 4) & 3]}, TKL ${b[0] & 15}, Code ${code(b[1])}, Message ID 0x${((b[2] << 8) | b[3]).toString(16).padStart(4, "0")}.`;
+    }
+    return ` Length ${m.bytes[0]}, MsgType 0x${m.bytes[1].toString(16).padStart(2, "0")}.`;
+  }
+  function svg(lanes, M, upto) {
+    const W = 480, X = lanes.map((_, i) => 40 + i * (W - 80) / (lanes.length - 1)), H = 48 + M.length * 36;
+    let g = lanes.map((l, i) => `<text class="h" x="${X[i]}" y="14" text-anchor="middle">${ND.esc(l)}</text><line x1="${X[i]}" y1="22" x2="${X[i]}" y2="${H - 6}" stroke="var(--border-strong)" stroke-width="2"/>`).join("");
+    M.forEach((m, i) => {
+      if (i > upto) return;
+      const y = 44 + i * 36, x1 = X[m.a], x2 = m.lost ? X[m.a] + 0.62 * (X[m.b] - X[m.a]) : X[m.b];
+      const col = i === upto ? "var(--accent)" : m.bytes ? "var(--blue-600)" : "var(--stone-500)";
+      const dir = Math.sign(x2 - x1) || 1;
+      g += `<line x1="${x1}" y1="${y}" x2="${x2 - dir * 6}" y2="${y}" stroke="${col}" stroke-width="2.5"${m.bytes ? "" : ' stroke-dasharray="5 3"'}/>`;
+      g += m.lost ? `<text x="${x2}" y="${y + 4}" text-anchor="middle" style="fill:var(--orange-700);font-weight:700;font-size:15px">✕</text>` : `<path d="M${x2} ${y} l${-dir * 8} -5 v10 z" fill="${col}"/>`;
+      g += `<text x="${(x1 + X[m.b]) / 2}" y="${y - 6}" text-anchor="middle">${ND.esc(m.lab)}${m.bytes ? ` · ${m.bytes.length} B` : ""}</text>`;
+      if (m.t) g += `<text x="2" y="${y + 4}" style="font-size:9px;fill:var(--fg-subtle)">${ND.esc(m.t)}</text>`;
+    });
+    return `<div class="w-nd-scroll"><svg class="w-nd-svg" style="min-width:440px" viewBox="0 0 ${W} ${H}" role="img" aria-label="Message sequence chart">${g}</svg></div>`;
+  }
+  function run() {
+    const v = val.value;
+    if (!/^[\x20-\x7e]{1,12}$/.test(v)) { err.textContent = "Değer 1–12 karakterlik düz ASCII metin olmalı (örneğin 23.4)."; box.innerHTML = ""; return; }
+    err.textContent = "";
+    const kind = sc.value, { lanes, M } = build(kind, v);
+    let radioN = 0, radioB = 0;
+    const frames = M.map((m, i) => {
+      if (m.bytes) { radioN++; radioB += m.bytes.length; }
+      return { upto: i, caption: `<b>${ND.esc(m.lab)}</b>${m.bytes ? ` (${m.bytes.length} B): <span class="w-nd-mono">${ND.hex(m.bytes)}</span>.` + decode(m, kind) : "."} ${m.info} <span class="src">Radyo şimdiye kadar: ${radioN} mesaj, ${radioB} B.</span>` };
+    });
+    const radio = M.filter(m => m.bytes);
+    const tot = radio.reduce((a, m) => a + m.bytes.length, 0);
+    frames.push({ upto: M.length - 1, caption: `<b>Özet:</b> radyoda ${radio.length} mesaj, ${tot} B (sadece ${kind === "q1" || kind === "qm1" ? "MQTT-SN" : "CoAP"} byte'ları). En büyük mesaj ${Math.max(...radio.map(m => m.bytes.length))} B; hepsi tek bir 802.15.4 frame'ine sığar.` });
+    Lab.stepper(box, {
+      title: sc.options[sc.selectedIndex].text,
+      interval: 1500,
+      frames,
+      render(f, idx, el) { el.innerHTML = svg(lanes, M, f.upto); }
+    });
+  }
+  ND.$("ms-go").addEventListener("click", run);
+  sc.addEventListener("change", run);
+  val.addEventListener("keydown", e => { if (e.key === "Enter") run(); });
+  run();
+})();
+
+(() => {
+  "use strict";
+  // Message sequence between two or three parties, one message per frame.
+  function sequence(id, title, lanes, steps) {
+    const host = document.getElementById(id), W = 600, top = 34, row = 40;
+    const x = (k) => 90 + k * (W - 180) / (lanes.length - 1);
+    Lab.stepper(host, {
+      title, interval: 1800,
+      frames: steps.map((s) => ({ caption: s.note })),
+      render: (_, i, stage) => {
+        const H = top + row * steps.length + 8;
+        const lines = lanes.map((name, k) => `<text x="${x(k)}" y="16" text-anchor="middle" font-size="14" font-weight="700" fill="var(--fg)">${name}</text><line x1="${x(k)}" x2="${x(k)}" y1="24" y2="${H}" stroke="var(--border-strong)"/>`).join("");
+        const arrows = steps.slice(0, i + 1).map((s, n) => {
+          const y = top + row * n + 26, on = n === i, color = on ? "var(--accent)" : "var(--fg-subtle)";
+          if (s.at !== undefined) return `<text x="${x(s.at)}" y="${y}" text-anchor="middle" font-size="12" font-weight="700" fill="${color}" stroke="var(--bg-elevated)" stroke-width="5" paint-order="stroke">${s.text}</text>`;
+          const a = x(s.from), b = x(s.to), d = Math.sign(b - a);
+          return `<line x1="${a}" x2="${b - 7 * d}" y1="${y}" y2="${y}" stroke="${color}" stroke-width="${on ? 2.2 : 1.3}"/><path d="M${b} ${y}l${-9 * d} -5v10z" fill="${color}"/><text x="${(a + b) / 2}" y="${y - 7}" text-anchor="middle" font-size="12" fill="${on ? "var(--fg)" : color}">${s.text}</text>`;
+        }).join("");
+        stage.innerHTML = `<svg class="w-nd-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="${title}">${lines}${arrows}</svg>`;
+      },
+    });
+  }
+  sequence("w-nd-reg", "Adres kaydı: önce başarılı, sonra duplicate", ["6LN", "6LR", "6LBR"], [
+    { from: 0, to: 1, text: "NS + EARO", note: "Node adresini, benzersiz ID'sini ve lifetime'ı <b>unicast</b> olarak router'ına yollar." },
+    { from: 1, to: 2, text: "DAR", note: "6LR, ağ genelinde kopya var mı diye border router'a sorar." },
+    { from: 2, to: 1, text: "DAC: başarılı", note: "Listede yok: 6LBR adresi bu ID ile kaydeder ve onaylar." },
+    { from: 1, to: 0, text: "NA: başarılı", note: "Node adresini kullanabilir. Lifetime dolmadan kaydı yenilemesi gerekir." },
+    { from: 0, to: 1, text: "NS + EARO (farklı ID)", note: "Şimdi <b>başka</b> bir node aynı adresi istiyor." },
+    { from: 1, to: 2, text: "DAR", note: "6LR yine sorar." },
+    { from: 2, to: 1, text: "DAC: duplicate", note: "Adres listede farklı bir ID ile kayıtlı: kopya." },
+    { from: 1, to: 0, text: "NA: duplicate", note: "İkinci node başka bir adres seçip yeniden kaydolmalı. Hiç multicast kullanılmadı." },
+  ]);
+  sequence("w-nd-sep", "Separate response", ["Client", "Server"], [
+    { from: 0, to: 1, text: "CON GET · MID 0x1234 · Token A1", note: "Client isteğini yollar ve ACK beklemeye başlar." },
+    { from: 1, to: 0, text: "ACK (boş) · MID 0x1234", note: "Server hemen cevap veremiyor. Boş ACK, <b>Message ID</b> ile eşleşir ve yeniden gönderimi durdurur." },
+    { at: 1, text: "ölçüyor… 3 s", note: "Boş ACK gelmeseydi client bu sırada isteği yeniden gönderirdi." },
+    { from: 1, to: 0, text: "CON 2.05 · MID 0x5678 · Token A1", note: "Message ID <b>yeni</b>, Token <b>aynı</b>. Client cevabı isteğine Token ile bağlar." },
+    { from: 0, to: 1, text: "ACK · MID 0x5678", note: "Cevap da CON olduğu için client onu kendi Message ID'siyle onaylar." },
+  ]);
+  sequence("w-nd-sleep", "Uyuyan client ve gateway buffer'ı", ["Client", "Gateway", "Broker"], [
+    { from: 0, to: 1, text: "DISCONNECT (15 dk)", note: "0. dakika: client ne kadar uyuyacağını söyler." },
+    { from: 1, to: 0, text: "DISCONNECT (onay)", note: "Gateway onaylar, client radyosunu kapatır." },
+    { from: 2, to: 1, text: "PUBLISH: vana aç", note: "4. dakika: komut gelir. Client uyuduğu için gateway onu <b>buffer</b>'a koyar." },
+    { from: 0, to: 1, text: "PINGREQ", note: "15. dakika: client uyanır ve \"bana bir şey var mı?\" der." },
+    { from: 1, to: 0, text: "PUBLISH: vana aç", note: "Komut 11 dakika bekledikten sonra teslim edilir." },
+    { from: 1, to: 0, text: "PINGRESP", note: "Buffer boşaldı. Client yeniden uyuyabilir." },
+  ]);
+
+  // Frame budget: 80 B for everything above the MAC, 72 B per fragment.
+  const box = document.getElementById("w-nd-budget");
+  const input = (k) => box.querySelector(`[data-in="${k}"]`), out = (k) => box.querySelector(`[data-out="${k}"]`);
+  const FRAME = 80, PER_FRAGMENT = 72;
+  function budget() {
+    const pay = +input("pay").value, coap = +input("coap").value, sec = +input("sec").value, hdr = +input("hdr").value, p = +input("p").value;
+    out("pay").textContent = `${pay} B`; out("coap").textContent = `${coap} B`; out("p").textContent = p.toFixed(2);
+    const total = pay + coap + sec + hdr, scale = 560 / Math.max(total, 100);
+    let at = 0;
+    const cells = [["IPv6+UDP", hdr, "--violet"], ["Güvenlik", sec, "--hot"], ["CoAP", coap, "--info"], ["Payload", pay, "--ok"]].filter((c) => c[1]).map(([name, size, color]) => {
+      const x = 20 + at * scale, w = size * scale;
+      at += size;
+      return `<rect x="${x}" y="26" width="${w}" height="34" fill="var(${color}-bg)" stroke="var(${color})"/>${w > name.length * 7.4 ? `<text x="${x + w / 2}" y="47" text-anchor="middle" font-size="11.5" fill="var(${color})">${name}</text>` : ""}`;
+    }).join("");
+    const limit = 20 + FRAME * scale;
+    out("svg").innerHTML = `<svg class="w-nd-svg" viewBox="0 0 600 70" role="img" aria-label="Toplam ${total} byte, sınır ${FRAME} byte">${cells}<line x1="${limit}" x2="${limit}" y1="18" y2="68" stroke="var(--bad)" stroke-width="2" stroke-dasharray="4 3"/><text x="${limit}" y="12" text-anchor="middle" font-size="12" fill="var(--bad)">80 B</text></svg>`;
+    const n = total <= FRAME ? 1 : Math.ceil(total / PER_FRAGMENT);
+    out("text").innerHTML = `Toplam <b>${total} B</b>: ${n === 1 ? "tek frame'e <b>sığar</b>" : `<b>${n} fragment</b> gerekir`}. Ulaşma olasılığı ${n === 1 ? "p" : `p<sup>${n}</sup>`} = <b>%${(100 * p ** n).toFixed(0)}</b>.`;
+  }
+  for (const k of ["pay", "coap", "sec", "hdr", "p"]) input(k).addEventListener("input", budget);
+  budget();
+})();
+</script>

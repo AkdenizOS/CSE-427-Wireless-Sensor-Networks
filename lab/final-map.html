@@ -1,0 +1,166 @@
+<header class="lesson-head">
+  <div class="lesson-head__meta"><span class="chip chip--final">Final · 2026–2027 güz</span><span class="src">~36 dk · 6 bölüm</span></div>
+  <h1>Final haritası</h1>
+  <p class="lead">Hocanın final rehberinde 309 soru var. Hepsini aynı ağırlıkta çalışmak yerine, önce hangi dersin hangi soruları karşıladığını gör, sonra kendini karma sorularla dene.</p>
+  <!-- Kaynak: https://manolya.github.io/CSE427_Final_Exam_Guide/index.html (resources/2026-2027-fall/WSN-Final-Exam-Guide.html). Soru numaraları rehberin numaraları. Sayılar python ile yeniden hesaplandı. -->
+</header>
+
+<article class="lesson">
+
+<section class="lsec" id="scope" data-min="5">
+  <h2>Kapsam: dört bölüm, dört ders</h2>
+  <div class="table-wrap"><table>
+    <tr><th>Rehber</th><th>Konu</th><th>Soru</th><th>Ders</th></tr>
+    <tr><td><strong>A</strong></td><td>Neighbor Discovery, CoAP, MQTT-SN</td><td>69</td><td><a href="nd-coap-mqttsn.html">Neighbor Discovery, CoAP ve MQTT-SN</a></td></tr>
+    <tr><td><strong>B</strong></td><td>ETX, RPL, Rank, Trickle, storing / non-storing</td><td>76</td><td><a href="collection-rpl.html">Collection tree, ETX ve RPL</a> (ilk 10 bölüm)</td></tr>
+    <tr><td><strong>C</strong></td><td>Coverage, sleep scheduling, TX power, LEACH, Lab 9</td><td>86</td><td><a href="coverage-topology.html">Coverage ve topology control</a></td></tr>
+    <tr><td><strong>D</strong></td><td>TAG, compression, event detection, TinyML, Lab 10</td><td>66</td><td><a href="in-network-processing.html">In-network processing</a></td></tr>
+    <tr><td><strong>X</strong></td><td>Haftaları birleştiren senaryolar</td><td>12</td><td><a href="#mixed">Aşağıda</a></td></tr>
+  </table></div>
+  <h3>Vizeden ne lazım?</h3>
+  <p>Vize konuları ayrıca sorulmuyor, ama şu dördü final hesaplarının içinde geçiyor:</p>
+  <ul>
+    <li>6LoWPAN compression, fragmentation ve $p^N$ → <a href="naming-6lowpan.html#fragmentation">6LoWPAN</a></li>
+    <li>dBm, path loss ve link budget → <a href="radio-propagation.html#budget">Link budget</a></li>
+    <li>Ortalama akım, ömür ve powertrace → <a href="energy-accounting.html#duty">Duty cycle</a></li>
+    <li>ContikiMAC'in tekrar tekrar göndermesi → <a href="lpl-mac-protocols.html#contikimac">ContikiMAC</a></li>
+  </ul>
+  <div class="box box--rule">
+    <span class="box__label">Çalışma sırası</span>
+    <ol>
+      <li>Bir dersi aç, her bölümün sorusunu cevabı görmeden çöz.</li>
+      <li>Ders bitince rehberin o harfli hesap sorularını kâğıtta yap.</li>
+      <li>Dört ders bitince aşağıdaki karma sorulara geç. Yanlışların tekrar kuyruğuna düşer.</li>
+    </ol>
+  </div>
+</section>
+
+<section class="lsec" id="formulas" data-min="7">
+  <h2>Formül sayfası</h2>
+  <p>Sağdaki sayı, formülü doğru hatırladığını sınamak için.</p>
+  <div class="table-wrap"><table>
+    <tr><th></th><th>Formül</th><th>Kontrol</th></tr>
+    <tr><td>A</td><td>CoAP code byte $= 32 \times \text{class} + \text{detail}$</td><td>2.05 → 69</td></tr>
+    <tr><td>A</td><td>CON retry: $T_0, 3T_0, 7T_0, 15T_0$; vazgeçme $31T_0$</td><td>2.5 s → 77.5 s</td></tr>
+    <tr><td>A</td><td>Blok boyu $= 2^{SZX+4}$</td><td>SZX 3 → 128 B</td></tr>
+    <tr><td>A</td><td>Datagram $= p^N$</td><td>$0.9^{18} \approx 0.15$</td></tr>
+    <tr><td>B</td><td>$ETX = 1/(d_f d_r)$; path ETX = toplam</td><td>0.9, 0.8 → 1.39</td></tr>
+    <tr><td>B</td><td>MRHOF: ilan edilen cost + link ETX; kazanç > eşik ise geç</td><td>eşik 1.5 ETX</td></tr>
+    <tr><td>B</td><td>DAGRank $= \lfloor \text{Rank}/256 \rfloor$</td><td>700 → 2</td></tr>
+    <tr><td>B</td><td>Trickle: $t \in [I/2, I)$, $c &lt; k$ ise gönder; $I_{max} = I_{min} 2^{d}$</td><td>8 ms, 20 → 2.3 h</td></tr>
+    <tr><td>C</td><td>$\mu = \lambda \pi R_s^2$; 1-coverage $= 1 - e^{-\mu}$</td><td>%99 → 4.61</td></tr>
+    <tr><td>C</td><td>Lattice aralığı $\sqrt{3}R_s$; menzil çarpanı $10^{\Delta P/(10n)}$</td><td>−15 dB, n 3 → 0.32</td></tr>
+    <tr><td>C</td><td>$P_t \ge S_{rx} + M + PL(d_0) + 10n\log_{10}(d/d_0)$</td><td>15 m → −4.7 dBm</td></tr>
+    <tr><td>C</td><td>nJ/bit $= I \cdot 3\text{ V}/250\text{k}$; RX 226</td><td>0 dBm → 209</td></tr>
+    <tr><td>C</td><td>$T(n) = p/(1 - p(r \bmod 1/p))$</td><td>0.05, r 10 → 0.10</td></tr>
+    <tr><td>C</td><td>$E_{TX} = kE_{elec} + k\varepsilon_{fs}d^2$ ya da $k\varepsilon_{mp}d^4$ ($d \ge d_0$)</td><td>$d_0 \approx 87.7$ m</td></tr>
+    <tr><td>D</td><td>Ham = derinliklerin toplamı; TAG = node sayısı</td><td>derinlik 3 → 34, 14</td></tr>
+    <tr><td>D</td><td>2-of-3: $3p^2(1-p) + p^3$</td><td>0.01 → 0.000298</td></tr>
+    <tr><td>D</td><td>CUSUM: $S_t = \max(0, S_{t-1} + x_t - \mu_0 - \kappa)$, $S > h$</td><td></td></tr>
+    <tr><td>C, D</td><td>Ömür = kapasite / ortalama akım</td><td>2500/0.26 → 9,600 h</td></tr>
+  </table></div>
+</section>
+
+<section class="lsec" id="pairs" data-min="6">
+  <h2>En çok karışan çiftler</h2>
+  <p>Rehberin doğru/yanlış soruları çoğunlukla bu ayrımlardan geliyor. Sağ sütunu kapat ve farkı kendin söyle.</p>
+  <div class="table-wrap"><table>
+    <tr><th>Çift</th><th>Fark</th></tr>
+    <tr><td>Message ID / Token</td><td>Mesajı ACK'iyle eşler / cevabı istekle eşler</td></tr>
+    <tr><td>Block1 / Block2</td><td>Büyük istek / büyük cevap</td></tr>
+    <tr><td>DTLS / OSCORE</td><td>Kanalı korur, proxy'de biter / mesajı korur, proxy'den geçer</td></tr>
+    <tr><td>DIO / DAO</td><td>Dışa yayılır, upward route kurar / yukarı gider, downward route kurar</td></tr>
+    <tr><td>Rank / ETX / Objective Function</td><td>Konum sırası / ölçü / seçen kural</td></tr>
+    <tr><td>Local / global repair</td><td>Node parent değiştirir / root Version artırır</td></tr>
+    <tr><td>Storing / non-storing</td><td>State router'larda / state root'ta, yol header'da</td></tr>
+    <tr><td>Rs / Rc</td><td>Coverage / connectivity</td></tr>
+    <tr><td>k-coverage / k-connectivity</td><td>Algılama yedeği / yol yedeği</td></tr>
+    <tr><td>MAC duty cycling / coverage scheduling</td><td>Radyo, milisaniye / bütün node, dakika–saat</td></tr>
+    <tr><td>Algebraic / holistic</td><td>AVG birleşir / MEDIAN birleşmez</td></tr>
+    <tr><td>BATCH / AVG</td><td>Aynı paket sayısı, neredeyse aynı enerji</td></tr>
+  </table></div>
+  <div class="quiz" id="q-map-pairs">
+    <p class="quiz__q">"RPL'de DIO mesajları root'un node'lara komut gönderebilmesi için aşağı yönlü route'ları kurar." Hangi düzeltme doğru?</p>
+    <button class="quiz__opt">DIO yerine DIS yazılmalı<span class="why">DIS yalnızca komşulardan DIO ister, route kurmaz.</span></button>
+    <button class="quiz__opt" data-correct>DIO yerine DAO yazılmalı<span class="why">Doğru. DIO upward DODAG'ı kurar, DAO aşağı yönde erişilebilirliği bildirir. Final rehberi B21.</span></button>
+    <button class="quiz__opt">Cümle zaten doğru<span class="why">DIO dışa doğru yayılır ama kurduğu yol yukarı yönlüdür; iki yön bu yüzden karışır.</span></button>
+  </div>
+</section>
+
+<section class="lsec" id="mixed" data-min="8">
+  <h2>Haftaları birleştiren sorular</h2>
+  <div class="quiz" id="q-map-x1">
+    <p class="quiz__q">Coverage scheduler, birçok node'un preferred RPL parent'ı olan bir node'u uyuttu. Routing katmanında ilk ne görülür?</p>
+    <button class="quiz__opt">Root Version'ı artırır<span class="why">Global repair'ı root seçerek başlatır; tek bir parent kaybı için ilk tepki değildir.</span></button>
+    <button class="quiz__opt" data-correct>Çocuklar ACK alamaz, ETX yükselir ve yedek parent'a geçerler<span class="why">Doğru. Ardından Rank değişir, Trickle sıfırlanır, yeni DAO'lar gider. Yedeği olmayan detach olur ve DIS yollar. Final rehberi X1.</span></button>
+    <button class="quiz__opt">Hiçbir şey, coverage korunuyorsa routing de korunur<span class="why">Coverage algılama yedeğidir; node'un routing'deki rolünü görmez.</span></button>
+  </div>
+  <div class="quiz" id="q-map-x2">
+    <p class="quiz__q">TX power düşürüldü, MRHOF daha çok hop'lu yollar seçti. CC2420'de toplam enerji neden <em>artabilir</em>?</p>
+    <button class="quiz__opt">MRHOF hop sayısını en büyütmeye çalışır<span class="why">MRHOF path cost'u en küçültür. Hop artışı link'lerin kısalmasının sonucu.</span></button>
+    <button class="quiz__opt">Düşük güçte TX akımı artar<span class="why">Azalır, ama en fazla yarıya iner.</span></button>
+    <button class="quiz__opt" data-correct>Her ek hop 226 nJ/bit RX bedeli öder, TX ise az ucuzlar<span class="why">Doğru: 60 m için iki hop 720, tek hop 435 nJ/bit. Final rehberi X2.</span></button>
+  </div>
+  <div class="quiz" id="q-map-x10">
+    <p class="quiz__q">30 B payload, 10 B CoAP, 6 B sıkıştırılmış header, 13 B OSCORE; bütçe 80 B. Root aşağı yönde 30 B Source Routing Header ekliyor. Aşağı giden aynı boydaki mesaj sığar mı?</p>
+    <button class="quiz__opt">Evet, 59 B<span class="why">Bu yukarı yön. Aşağıda SRH eklenir.</span></button>
+    <button class="quiz__opt" data-correct>Hayır, 89 B: parçalanır<span class="why">$59 + 30 = 89 > 80$. Kısa payload, storing mode ya da daha sığ bir ağ çözer. Final rehberi X10.</span></button>
+    <button class="quiz__opt">Evet, SRH MAC header'ındadır<span class="why">SRH bir IPv6 Routing Header'dır (RFC 6554), bütçeden yer.</span></button>
+  </div>
+  <div class="quiz" id="q-map-x9">
+    <p class="quiz__q">Bir pano her dakika <em>kat ortalamasını</em> istiyor. Her sensöre CoAP Observe mı, TAG mı?</p>
+    <button class="quiz__opt">Observe: yalnızca değişince gönderir, hep daha ucuzdur<span class="why">Her sensörün değişimi huniden tek tek geçer. Cihaz başına değer gerekiyorsa uygundur.</span></button>
+    <button class="quiz__opt" data-correct>TAG: node başına epoch'ta bir kayıt, yolda birleşir<span class="why">Doğru. İstenen bir aggregate ve AVG algebraic. Final rehberi X9.</span></button>
+    <button class="quiz__opt">Fark etmez, ikisi de UDP kullanır<span class="why">Maliyeti taşıma protokolü değil, huniden geçen paket sayısı belirler.</span></button>
+  </div>
+  <h3>Sözlü cevapla, sonra aç</h3>
+  <details class="reveal"><summary>X5 · CoAP $T_0$, SEARCHGW, multicast cevapları, Trickle'ın $t$'si ve LEACH seçimi neden rastgele?</summary><div><p>Senkronu kırmak için. Aynı olaya tepki veren node'lar yoksa aynı anda gönderip çarpışır ya da hepsi birden cluster head olur.</p></div></details>
+  <details class="reveal"><summary>X4 · 6LoWPAN ND kaydı ile RPL DAO'nun ortak yanı ve farkı?</summary><div><p>İkisi de soft state'tir: lifetime taşır, yenilenir, süresi dolunca silinir. Kayıt bir adresi 6LR/6LBR'de bir node'a bağlar. DAO ise aşağı yönde erişilebilirliği parent'a ya da root'a bildirir.</p></div></details>
+  <details class="reveal"><summary>X11 · MRHOF ve don alarmı neden ikisi de hysteresis kullanır?</summary><div><p>İkisi de gürültülü bir ölçümü karara çevirir. Belirgin bir fark istemek gidip gelmeyi (parent churn, tekrar eden alarm) önler. Bedeli daha yavaş tepkidir.</p></div></details>
+  <details class="reveal"><summary>X12 · 6 kat fazla node bırakılmış, ContikiMAC çalışan bir alan: iki uyku katmanı ömrü nasıl çarpar?</summary><div><p>Coverage scheduler her round'da node'ların ≈ 1/6'sını uyanık tutar (≈ 6 kata kadar ömür). Uyanık olanlar da radyoyu yalnızca ≈ %1 dinletir. Ortalama akım iki çarpanla birden düşer.</p></div></details>
+  <details class="reveal"><summary>X6 · Funnelling için iki haftadan ikişer çare söyle.</summary><div><p>W7: daha çok root / border router, root komşularını şebekeden beslemek ya da onlara daha çok TSCH cell'i. W10: aggregation (TAG), batching ya da olay tabanlı rapor.</p></div></details>
+  <details class="reveal"><summary>X3 · Bağın don alarmı sensörden çiftçiye nasıl ulaşmalı?</summary><div><p>Hysteresis, persistence ve zone head'de 2-of-3. Tek öncelikli paket, güvenilir gönderim (CoAP CON ya da MQTT-SN QoS 1, duplicate kontrolüyle), RPL ile yukarı. Rutin veri NON / QoS 0 saatlik özet. Gateway yakınındaki relay'lere güneş paneli.</p></div></details>
+</section>
+
+<section class="lsec" id="drill" data-min="7">
+  <h2>Hesap provası</h2>
+  <p>Hesap makinesiyle, her biri iki dakikada. Bu sorular Lab için yazıldı; sayılar rehberdekilerden farklı.</p>
+  <ol>
+    <li><strong>(A)</strong> 1,000 byte'lık yapılandırma dosyası SZX = 2 ile yükleniyor. Option, blok boyu, blok sayısı ve son blok?
+      <details class="reveal"><summary>Çözüm</summary><div><p>İstek gövdesi: Block1. $2^6 = 64$ B. $\lceil 1000/64 \rceil = 16$ blok; son $1000 - 15 \times 64 = 40$ B.</p></div></details></li>
+    <li><strong>(A)</strong> $T_0 = 2.2$ s, hiç ACK yok. Son retry ve vazgeçme anı?
+      <details class="reveal"><summary>Çözüm</summary><div><p>Son retry $15 \times 2.2 = 33$ s. Vazgeçme $31 \times 2.2 = 68.2$ s.</p></div></details></li>
+    <li><strong>(B)</strong> Yol 1: iki link, ikisi de $d_f = 0.7$, $d_r = 0.8$. Yol 2: üç link, hepsi $d_f = 0.95$, $d_r = 0.95$. ETX hangisini seçer?
+      <details class="reveal"><summary>Çözüm</summary><div><p>Yol 1: $2/0.56 = 3.57$. Yol 2: $3/0.9025 = 3.32$. Yol 2, bir hop fazla olmasına rağmen.</p></div></details></li>
+    <li><strong>(B)</strong> Trickle: $I_{min} = 2$ s, 5 doubling, $k = 1$. İlk dört interval'de $t$'den önce duyulan tutarlı DIO sayısı 0, 1, 0, 2. Ne yapar, sonraki interval kaç, en uzun interval kaç?
+      <details class="reveal"><summary>Çözüm</summary><div><p>2 s: gönder. 4 s: sus. 8 s: gönder. 16 s: sus. Sonraki 32 s. En uzun $2 \times 2^5 = 64$ s. $I$, node sussa da ikiye katlanır.</p></div></details></li>
+    <li><strong>(C)</strong> 150 m × 100 m, $R_s = 12$ m, %95 1-coverage ($\ln 20 = 3.0$). Kaç node?
+      <details class="reveal"><summary>Çözüm</summary><div><p>$\lambda = 3.0/(\pi \times 144) = 0.00663$; $\times 15{,}000 \approx 99$ node.</p></div></details></li>
+    <li><strong>(C)</strong> Komşu 12 m, $n = 3$, $PL(1\text{ m}) = 40$, margin 15, sensitivity −95. $\log_{10}12 = 1.079$. PA_LEVEL?
+      <details class="reveal"><summary>Çözüm</summary><div><p>$PL = 72.4$; $P_t \ge -7.6$ dBm. −10 yetmez, bir üstü −7 dBm: PA_LEVEL 15.</p></div></details></li>
+    <li><strong>(C)</strong> LEACH, $p = 0.2$. $r \bmod 5 = 0 \ldots 4$ için $T(n)$?
+      <details class="reveal"><summary>Çözüm</summary><div><p>0.2, 0.25, 0.333, 0.5, 1.0.</p></div></details></li>
+    <li><strong>(D)</strong> Sink'in 3 çocuğu, her birinin 4 yaprağı var. Ham ve TAG gönderim?
+      <details class="reveal"><summary>Çözüm</summary><div><p>Ham $3 \times 1 + 12 \times 2 = 27$. TAG 15.</p></div></details></li>
+    <li><strong>(D)</strong> CUSUM: $\mu_0 = 10$, $\kappa = 1$, $h = 4$. Okumalar: 10, 12, 13, 11, 13, 13. Alarm kaçıncı örnekte?
+      <details class="reveal"><summary>Çözüm</summary><div><p>Adımlar −1, +1, +2, 0, +2, +2 → $S$: 0, 1, 3, 3, <strong>5</strong>. $5 > 4$: 5. örnekte.</p></div></details></li>
+  </ol>
+</section>
+
+<section class="lsec" id="last" data-min="3">
+  <h2>Sınavdan önce son bakış</h2>
+  <p>Şu sekiz soruya notlara bakmadan birer cümleyle cevap verebiliyorsan hazırsın:</p>
+  <ol>
+    <li>6LoWPAN ND kopya adresi nasıl yakalar?</li>
+    <li>Separate response'ta hangi kimlik aynı kalır?</li>
+    <li>Rank loop'u nasıl önler?</li>
+    <li>Trickle neyi, ne zaman bastırır?</li>
+    <li>$R_c \ge 2R_s$ neden önemli?</li>
+    <li>CC2420'de gücü kısmak neden az kazandırır?</li>
+    <li>LEACH'te rol neden döner?</li>
+    <li>AVG neden ⟨toplam, sayı⟩ taşır?</li>
+  </ol>
+  <p>Takıldığın soru sana hangi derse döneceğini söyler. <a href="https://manolya.github.io/CSE427_Final_Exam_Guide/index.html" target="_blank" rel="noopener">Final Exam Guide ↗</a></p>
+</section>
+
+</article>

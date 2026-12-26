@@ -26,11 +26,12 @@
     .w-energy-accounting-choices label { display: inline-flex; align-items: center; gap: 4px; margin-right: 12px; white-space: nowrap; }
   </style>
 <header class="lesson-head">
-          <div class="lesson-head__meta"><span class="chip">L4</span><span class="chip chip--exam">Vize</span><span class="chip">W3 lab · 20 puan</span><span class="src">~74 dk · 12 bölüm</span></div>
+          <div class="lesson-head__meta"><span class="chip">L4</span><span class="chip chip--vize">Vize</span><span class="chip">W3 lab · 20 puan</span><span class="src">~74 dk · 12 bölüm</span></div>
           <h1>Energy accounting ve duty cycle</h1>
           <p class="lead">Bir mote'un enerjisi nereye gidiyor ve bunu nasıl ölçersin? Bu derste power, energy ve charge arasındaki farkı, radio state'lerini, idle listening'in neden en büyük israf olduğunu, duty cycle ile average current hesabını ve Contiki 3.0'daki Energest/Powertrace sayaçlarını tick'ten mJ'e kadar çevirmeyi göreceksin. Son iki bölüm W3 lab'ının (vizeye 20 puan) üç senaryosunu senin ölçtüğün sayılarla yorumluyor.</p>
+          <p>Hocanın slaytları: <a href="https://github.com/AkdenizOS/CSE-427-Wireless-Sensor-Networks/blob/main/resources/2026-2027-fall/Week_3_WSN_Energy_60slides_InstantContiki3_Cooja.pptx" target="_blank" rel="noopener">W3</a> · <a href="https://github.com/AkdenizOS/CSE-427-Wireless-Sensor-Networks/blob/main/resources/2026-2027-fall/Week_3_Energy_Lab_Tutorial_InstantContiki3_Cooja_STYLE_FIXED.pptx" target="_blank" rel="noopener">W3 lab</a> · <a href="https://github.com/AkdenizOS/CSE-427-Wireless-Sensor-Networks/blob/main/resources/2026-2027-fall/How%20to%20Read%20the%20Powertrace.pdf" target="_blank" rel="noopener">How to Read the Powertrace</a></p>
           <p class="src">Hocanın study guide'ı: <a href="https://manolya.github.io/WSNMidtermStudyGuide/#s3">§3</a> — çelişki varsa guide geçerli. Hesap makinesi ve Energest tick converter: <a href="https://manolya.github.io/WSNMidtermStudyGuide/#b-en">B3 · Energy accounting and lifetime</a>.</p>
-          <!-- Kaynak: resources/2026-2027-fall/Week_3_WSN_Energy_60slides_InstantContiki3_Cooja.pptx slayt 1-44 ve 60 (45-59 battery-lifetime-harvesting dersinde) · Week_3_Energy_Lab_Tutorial_InstantContiki3_Cooja_STYLE_FIXED.pptx (xml slayt 1-42; xml 29'dan sonra basılı numara bir fazla) · How to Read the Powertrace.pdf · weeks/03-energy.md (Lab, Calculations, Pitfalls, Submission) · assignments/2026-2027-fall-efe/week3 (results.html, scenario-a/b/c.txt ve .csv, powertrace_to_csv.py, video-script.md) · Karl & Willig Ch. 2.2 · Dargie & Poellabauer Ch. 8.1-8.2. Bütün sayılar python3 -I ile yeniden hesaplandı. -->
+          <!-- Kaynak: resources/2026-2027-fall/Week_3_WSN_Energy_60slides_InstantContiki3_Cooja.pptx slayt 1-44 ve 60 (45-59 battery-lifetime-harvesting dersinde) · Week_3_Energy_Lab_Tutorial_InstantContiki3_Cooja_STYLE_FIXED.pptx (xml slayt 1-42; xml 29'dan sonra basılı numara bir fazla) · How to Read the Powertrace.pdf · W3 haftalık plan (git geçmişi) (Lab, Calculations, Pitfalls, Submission) · assignments/2026-2027-fall-efe/week3 (results.html, scenario-a/b/c.txt ve .csv, powertrace_to_csv.py, video-script.md) · Karl & Willig Ch. 2.2 · Dargie & Poellabauer Ch. 8.1-8.2. Bütün sayılar python3 -I ile yeniden hesaplandı. -->
           <!-- Rezerv mock'un (exams/practice-midterm) sayıları kullanılmadı. Efe'nin lab tablosundaki lifetime sütunu 2500 mAh ile hesaplandığı için burada lifetime'lar slayt 21'deki 2000 mAh ile verildi; I_avg değerleri aynen kaldı. -->
         </header>
 
@@ -735,7 +736,7 @@ PROCESS_END();</code></pre>
   <div class="quiz" id="q-ea-lab-1">
     <p class="quiz__q">Powertrace'in parantez içindeki yüzdelerinde <code>listen 99.-8639%</code> görüyorsun. Ne yapmalısın?</p>
     <button class="quiz__opt">Radyonun hata verdiğini, bu satırın atılması gerektiğini düşünmek.<span class="why">Radyo ya da sayaç bozuk değil; bozuk olan yüzdenin yazdırılması. Tick sayaçları doğru.</span></button>
-    <button class="quiz__opt" data-correct>Yüzdeyi tick sayaçlarından kendin hesaplamak.<span class="why">Doğru. weeks/03: "compute them from the tick counters instead." Sayaçlar doğru, sadece yüzdenin ondalık kısmı taşıyor (overflow).</span></button>
+    <button class="quiz__opt" data-correct>Yüzdeyi tick sayaçlarından kendin hesaplamak.<span class="why">Doğru. Lab notu: "compute them from the tick counters instead." Sayaçlar doğru, sadece yüzdenin ondalık kısmı taşıyor (overflow).</span></button>
     <button class="quiz__opt">Eksi işaretini silip 99.8639% yazmak.<span class="why">Bu da yanlış bir sayı. Ondalık kısım taşmanın sonucu; doğru değer tick'lerden hesaplanınca yaklaşık 100.0%.</span></button>
   </div>
   <div class="box box--intuition">
@@ -752,7 +753,7 @@ PROCESS_END();</code></pre>
     <li>Warm-up'tan sonraki Powertrace satırlarını kopyala; gönderilen ve alınan paketleri say (PDR).</li>
   </ol>
   <div class="box box--trap">
-    <span class="box__label">Lab tuzakları (lab slayt 7, 30-35 · weeks/03 Pitfalls)</span>
+    <span class="box__label">Lab tuzakları (lab slayt 7, 30-35)</span>
     <ul>
       <li><code>sudo ant run</code> ya da <code>sudo make</code> kullanma. Root'un PATH'i farklı, <code>msp430-gcc</code>'yi bulamaz ve root'a ait <code>obj_sky</code> dosyaları bırakır (sonra "Permission denied"). Onarım: <code>sudo chown -R &#36;USER:&#36;USER ~/contiki-3.0</code>, sonra normal kullanıcıyla <code>ant clean</code>, <code>ant run</code>.</li>
       <li>Client'ta <code>region `rom' overflowed by 12 bytes</code>: compiler çalışıyor, Sky firmware'i ROM'a birkaç byte sığmıyor. <code>#define DEBUG DEBUG_NONE</code> yap, client'ın <code>printf</code>'ini kısalt; <code>powertrace_start</code>'ı silme, deneyin parçası.</li>
@@ -809,7 +810,7 @@ PROCESS_END();</code></pre>
     <tr><td>(…)</td><td>radio / tx / listen</td><td>"cumulative % / interval %" biçiminde duty'ler</td></tr>
   </table></div>
   <div class="box box--rule">
-    <span class="box__label">Kural · lab hesapları (weeks/03, How to Read the Powertrace)</span>
+    <span class="box__label">Kural · lab hesapları (How to Read the Powertrace)</span>
     <p>Sayaçlar cumulative, bu yüzden iki satırın farkıyla çalış: $\Delta CPU = CPU_t - CPU_{t-1}$, aynı şekilde $\Delta LPM$, $\Delta TX$, $\Delta RX$; $\Delta T = \Delta CPU + \Delta LPM$.</p>
     $$\text{CPU \%} = \frac{\Delta CPU}{\Delta CPU + \Delta LPM}\times 100 \qquad \text{TX \%} = \frac{\Delta TX}{\Delta T}\times 100 \qquad \text{Listen \%} = \frac{\Delta RX}{\Delta T}\times 100$$
     $$\text{Radio on \%} = \frac{\Delta TX + \Delta RX}{\Delta T}\times 100 \qquad I_{avg} = \sum D_i I_i \;\;(\text{CPU } 1.8,\ \text{LPM } 0.0545,\ \text{TX } 17.4,\ \text{listen } 18.8\text{ mA})$$
@@ -820,7 +821,7 @@ PROCESS_END();</code></pre>
     <ul>
       <li><strong>"100.-8735%" bug'ı.</strong> Powertrace yüzdenin ondalık kısmını <code>10000L * ticks / all_time</code> ile hesaplıyor. MSP430'da <code>long</code> 32 bit; tick sayısı yaklaşık 429,000'i geçince çarpım 32 bit'e sığmıyor ve ondalık kısım saçma, eksi bir sayı çıkıyor. Tam kısım (100, 99) doğru. Bu bug'ı aşağıdaki parser 32-bit aritmetiği taklit ederek birebir üretiyor; logdaki her bozuk sayı tutuyor. Yüzdeyi tick'lerden kendin hesapla. Doküman "Listen %"i parantezden oku diyor ("Fix the negative decimal bug if present"); tick'ten hesaplamak bu düzeltmenin güvenli yolu.</li>
       <li><strong>0.18 node'u tanıtmaz.</strong> Senin log'unda mote 1 de mote 2 de "0.18" basıyor. Bu, link address'in ilk iki byte'ı (00 ve 0x12 = 18); bütün Sky mote'larda aynı. Node'u <code>ID:X</code>'ten tanı.</li>
-      <li><strong>Interval alanı ile cumulative farkı birkaç tick ayrışabilir.</strong> Senin log'unda B, mote 1: cumulative farkı $\Delta CPU = 15641$, interval alanı 15638. Fark ihmal edilebilir; weeks/03 cumulative farkını kullanıyor.</li>
+      <li><strong>Interval alanı ile cumulative farkı birkaç tick ayrışabilir.</strong> Senin log'unda B, mote 1: cumulative farkı $\Delta CPU = 15641$, interval alanı 15638. Fark ihmal edilebilir; bu ders cumulative farkını kullanıyor.</li>
       <li><strong>idle_transmit / idle_listen.</strong> NullRDC'de 0 kalıyor. ContikiMAC'te idle_listen, listen süresinin paket getirmeyen kısmını gösteriyor (B'de server için 30 saniyede ≈ 6200 tick, listen'in ≈ 8650'si). Listen'in içinde sayılır; ayrıca ekleme.</li>
       <li>Listen bazen 100%'ü az geçer (A'da 100.02%): CPU ve radio sayaçları birkaç tick arayla okunuyor. Anlamı "radyo hep açık".</li>
     </ul>
@@ -856,7 +857,7 @@ PROCESS_END();</code></pre>
       <p>CPU duty cycle 3.00%, radio on $= 1.14 + 1.37 = 2.51\%$, $I_{avg} \approx 0.563$ mA. Parantezdeki interval değerleri (tx 1.13%, listen 1.37%, radio 2.51%) bununla tutuyor. Bu tek aralık; senin tablondaki C server değeri (0.594 mA) 27 aralığın ortalaması.</p>
       <p>Not: CPU yüzdesi ile radio yüzdeleri toplanmaz (Bölüm 6). Toplanan, $I_{avg}$ katkılarıdır.</p>
     </div></details>
-    <!-- Kaynak: lab slayt 5, 24-25, 27 · weeks/03 Submission ve Calculations · assignments/.../week3/scenario-c.txt (mote 1, seqno 4-5). Sayılar python ile: 0.5630 mA. -->
+    <!-- Kaynak: lab slayt 5, 24-25, 27 · W3 haftalık plan (git geçmişi) Submission ve Calculations · assignments/.../week3/scenario-c.txt (mote 1, seqno 4-5). Sayılar python ile: 0.5630 mA. -->
   </div>
   <div class="box box--exam" data-exam="w3-lab-s8-compute"><span class="box__label">W3 lab slayt 8 · "What students compute" · notlu lab görevi</span>
     <p>Lab slayt 8: "What students compute: Duty cycle, average current, estimated charge, estimated energy and rough lifetime." Duty cycle ve average current'ı yukarıdaki aralık için buldun (C, mote 1, $t = 150 \to 180$ s). Aynı aralık için estimated charge'ı (mC), estimated energy'yi (mJ, 3 V varsayımıyla) ve 2000 mAh'lik bir pille rough lifetime'ı hesapla.</p>
@@ -884,7 +885,7 @@ PROCESS_END();</code></pre>
     <button class="quiz__opt" data-correct>8650<span class="why">Doğru. İkinci altılı grubun dördüncüsü: cpu 15638, lpm 967049, transmit 3730, listen 8650.</span></button>
     <button class="quiz__opt">6214<span class="why">Bu interval idle_listen: listen'in paket getirmeyen kısmı. Listen'in tamamı değil, bir parçası.</span></button>
   </div>
-  <!-- Kaynak: W3 slayt 33-34 · lab slayt 2-12, 16-20, 24-25, 30-35 · How to Read the Powertrace.pdf · weeks/03 Lab ve Pitfalls · results.html (alan sırası, 100.02% notu). Overflow açıklaması: Powertrace'in 32-bit long ile 10000*ticks/all_time hesabı python ve JS ile taklit edildi; dokümandaki ve Efe'nin loglarındaki bütün bozuk değerler (100.-8735, 99.-8639, 100.-9829, 99.-9732 …) birebir üretildi. -->
+  <!-- Kaynak: W3 slayt 33-34 · lab slayt 2-12, 16-20, 24-25, 30-35 · How to Read the Powertrace.pdf · W3 haftalık plan (git geçmişi) Lab ve Pitfalls · results.html (alan sırası, 100.02% notu). Overflow açıklaması: Powertrace'in 32-bit long ile 10000*ticks/all_time hesabı python ve JS ile taklit edildi; dokümandaki ve Efe'nin loglarındaki bütün bozuk değerler (100.-8735, 99.-8639, 100.-9829, 99.-9732 …) birebir üretildi. -->
 </section>
 
 <!-- 11 -->
@@ -1007,7 +1008,7 @@ CFLAGS += -DNETSTACK_CONF_RDC=contikimac_driver
     <!-- Kaynak: lab xml slayt 29 (basılı 30), 26, 36 · results.html ve video-script.md · oranlar python ile: A/B 54.8, C/B server 1.725; TX 2.48/2.59, listen 1.55/1.67, CPU 1.77/1.90; idle_listen tabanı B 0.629/0.632 %, C 0.621/0.611 %. -->
   </div>
   <div class="box box--exam" data-exam="w3-lab-submission-dominant"><span class="box__label">W3 lab teslimi · video · lab görevi</span>
-    <p>weeks/03 Submission listesinden: "which state dominates and why, plus the limitations of the estimate." (Lab slayt 39'un grading focus'u: "Reasonable interpretation", "No copy-paste theory without experiment evidence".)</p>
+    <p>W3 Submission listesinden: "which state dominates and why, plus the limitations of the estimate." (Lab slayt 39'un grading focus'u: "Reasonable interpretation", "No copy-paste theory without experiment evidence".)</p>
     <details class="hint"><summary>İpucu 1</summary><div><p>A'da her state'in $I_{avg}$'ye katkısını hesapla. Hangi satır 18.8 mA'in neredeyse tamamını veriyor?</p></div></details>
     <details class="hint"><summary>İpucu 2</summary><div><p>Limitations için slayt 43'ün beş satırını kendi deneyine uyarla: hangi radio medium, kaç mote, kaç dakika, hangi current'lar?</p></div></details>
     <details class="reveal"><summary>Çözümü göster</summary><div>
@@ -1021,7 +1022,7 @@ CFLAGS += -DNETSTACK_CONF_RDC=contikimac_driver
         <li>15 dakikalık steady state ayları temsil etmek için uzatıldı; network formation, route repair, alarm patlamaları yok.</li>
       </ul>
     </div></details>
-    <!-- Kaynak: weeks/03 Submission · lab slayt 39 · results.html §6 · W3 slayt 43. B server katkıları python ile: CPU 0.0332, LPM 0.0535, TX 0.0899, listen 0.1679 mA. Channel check süresi: idle_listen ≈ 6184 tick / (30 s × 8 Hz) ≈ 25.8 tick ≈ 0.79 ms. -->
+    <!-- Kaynak: W3 haftalık plan (git geçmişi) Submission · lab slayt 39 · results.html §6 · W3 slayt 43. B server katkıları python ile: CPU 0.0332, LPM 0.0535, TX 0.0899, listen 0.1679 mA. Channel check süresi: idle_listen ≈ 6184 tick / (30 s × 8 Hz) ≈ 25.8 tick ≈ 0.79 ms. -->
   </div>
   <div class="box box--example">
     <span class="box__label">Lab'ın isteğe bağlı uzantıları (lab slayt 36-37)</span>
@@ -1056,7 +1057,7 @@ CFLAGS += -DNETSTACK_CONF_RDC=contikimac_driver
     <button class="quiz__opt" data-correct>Hayır; duty cycling enerjiyi receiver'ın bekleme süresinden sender'ın çabasına taşıdı, ve bu taşınan miktar çok daha küçük.<span class="why">Doğru. Slayt 25: "More sender effort". Asenkron rendezvous'ta sender frame'ini tekrarlar; bedeli birkaç onda bir mA, kazanç ise ≈ 18.5 mA.</span></button>
     <button class="quiz__opt">Hayır, çünkü TX current'ı listen'den küçük olduğu için TX artışı enerjiyi azaltır.<span class="why">TX'te geçen her ek saniye enerji ekler; azaltmaz. Toplamın düşmesinin sebebi listen'deki çok büyük düşüş.</span></button>
   </div>
-  <!-- Kaynak: W3 slayt 34-37 · lab slayt 13-15, 21-23, 26, 29, 36-40 · weeks/03 Lab ve Submission · results.html, scenario-*.txt (idle_listen alanları). Paket başına listen python ile (seqno 1 → 28): server B 0.2634 % × 15 s = 39.5 ms, C 0.7609 % × 5 s = 38.0 ms; client 53.4 → 52.0 ms. -->
+  <!-- Kaynak: W3 slayt 34-37 · lab slayt 13-15, 21-23, 26, 29, 36-40 · W3 haftalık plan (git geçmişi) Lab ve Submission · results.html, scenario-*.txt (idle_listen alanları). Paket başına listen python ile (seqno 1 → 28): server B 0.2634 % × 15 s = 39.5 ms, C 0.7609 % × 5 s = 38.0 ms; client 53.4 → 52.0 ms. -->
 </section>
 
 <!-- 12 -->

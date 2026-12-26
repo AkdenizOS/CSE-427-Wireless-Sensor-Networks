@@ -23,9 +23,10 @@
           <div class="lesson-head__meta"><span class="chip">L7</span><span class="chip">W4 Part 2</span><span class="chip chip--exam">Lab: 15 + 5 puan vizeye</span><span class="src">~80 dk · 12 bölüm</span></div>
           <h1>Duty-cycled MAC'ler: B-MAC, X-MAC, ContikiMAC, RI-MAC</h1>
           <p class="lead">Bir sensor node'u ömrünün çoğunu uyuyarak geçirir. Uyuyan bir receiver'a paket göndermek isteyen sender, onun ne zaman uyanacağını bilmez. Bu derste bu buluşma (rendezvous) sorununa verilen cevapları göreceksin: long preamble (B-MAC), addressed strobe (X-MAC), tekrarlanan DATA (ContikiMAC) ve receiver'ın kendini duyurması (RI-MAC, A-MAC). Her birinde enerjinin kimden kime kaydığını hesaplayacaksın.</p>
+          <p>Hocanın slaytları: <a href="https://github.com/AkdenizOS/CSE-427-Wireless-Sensor-Networks/blob/main/resources/2026-2027-fall/Week_4_WSN_MAC_I_Contention_theo.pptx" target="_blank" rel="noopener">W4</a> · <a href="https://github.com/AkdenizOS/CSE-427-Wireless-Sensor-Networks/blob/main/resources/2026-2027-fall/Week_4_React_Duty_Cycle_MAC_Bench_Tutorial.pptx" target="_blank" rel="noopener">W4 lab</a> · <a href="https://github.com/AkdenizOS/CSE-427-Wireless-Sensor-Networks/blob/main/resources/2026-2027-fall/Week_4_Duty_Cycle_MAC_Bench_Lab_Worksheet_FINAL2.docx" target="_blank" rel="noopener">W4 lab çalışma kâğıdı</a></p>
           <p class="src">Hocanın study guide'ı: <a href="https://manolya.github.io/WSNMidtermStudyGuide/#s4">§4</a> (§4.4–§4.7) — çelişki varsa guide geçerli. Hesap aracı: <a href="https://manolya.github.io/WSNMidtermStudyGuide/#b-mac">B5 duty-cycled MAC rendezvous</a>.</p>
           <p class="src">Not: Hafta 4 lab'ı (Duty-Cycle MAC Bench) vizeye eklendi: A, B, C, E deneyleri 15 puan, D deneyi 5 puan bonus. Çalışma kâğıdının Q4–Q13 soruları bu dersin ilgili bölümlerinde, senin ölçtüğün sayılarla birlikte. Experiment A (hidden terminal, Q1–Q3) bir önceki derste. Ders hocanın study guide'ıyla hizalandı.</p>
-          <!-- Kaynak: resources/2026-2027-fall/Week_4_WSN_MAC_I_Contention_theo.pptx slayt 25–60 · Week_4_React_Duty_Cycle_MAC_Bench_Tutorial.pptx slayt 6–9, 13–21, 25–28 · Week_4_Duty_Cycle_MAC_Bench_Lab_Worksheet_FINAL2.docx (Experiments B–E, Q4–Q13) · assignments/2026-2027-fall-efe/week4/video-script.md Part 3–6 · weeks/04-mac-i-contention-based.md · weeks/01 (11418+36 gözlemi) · assignments/.../week3/results.html (ContikiMAC 8 Hz) · Week_3_WSN_Energy slayt 25–26 · Karl & Willig 5.2 · Dargie & Poellabauer 6.5.7–6.5.8. W4 dosyaları henüz origin/main'de olmadığı için link verilmedi. -->
+          <!-- Kaynak: resources/2026-2027-fall/Week_4_WSN_MAC_I_Contention_theo.pptx slayt 25–60 · Week_4_React_Duty_Cycle_MAC_Bench_Tutorial.pptx slayt 6–9, 13–21, 25–28 · Week_4_Duty_Cycle_MAC_Bench_Lab_Worksheet_FINAL2.docx (Experiments B–E, Q4–Q13) · assignments/2026-2027-fall-efe/week4/video-script.md Part 3–6 · W4 haftalık plan (git geçmişi) · W1 haftalık plan (git geçmişi) (11418+36 gözlemi) · assignments/.../week3/results.html (ContikiMAC 8 Hz) · Week_3_WSN_Energy slayt 25–26 · Karl & Willig 5.2 · Dargie & Poellabauer 6.5.7–6.5.8. W4 dosyaları henüz origin/main'de olmadığı için link verilmedi. -->
         </header>
 
 <article class="lesson">
@@ -238,7 +239,7 @@
     <button class="quiz__opt" data-correct>Verinin gerçekten teslim edildiğini.<span class="why">Doğru. Receiver bir tam kopyayı aldıktan sonra ACK verir; bu ACK actual data delivery'nin onayıdır.</span></button>
     <button class="quiz__opt">Kanalın boş olduğunu.<span class="why">Kanalın boş olup olmadığını CCA söyler. ACK bir receiver cevabıdır ve kanal hakkında değil, frame hakkında bilgi verir.</span></button>
   </div>
-  <!-- Kaynak: W4 slayt 40 (overview), 41 (repeated data frames, efficiency factors), 42 (channel checks and fast sleep), 43 (ACK-based termination), 58 (misconception 4) · weeks/01 boot satırı · assignments/2026-2027-fall-efe/week3/results.html: B senaryosu client radio on 1.66 %, server 1.41 %; "the client pays more in B and C — ContikiMAC repeats each frame until the receiver wakes up". -->
+  <!-- Kaynak: W4 slayt 40 (overview), 41 (repeated data frames, efficiency factors), 42 (channel checks and fast sleep), 43 (ACK-based termination), 58 (misconception 4) · W1 haftalık plan (git geçmişi) boot satırı · assignments/2026-2027-fall-efe/week3/results.html: B senaryosu client radio on 1.66 %, server 1.41 %; "the client pays more in B and C — ContikiMAC repeats each frame until the receiver wakes up". -->
 </section>
 
 <!-- 6 -->
@@ -315,7 +316,7 @@
     </div></details>
     <!-- Kaynak: hocanın study guide'ı §8, Rec 2h -->
   </div>
-  <!-- Kaynak: W4 slayt 44 (phase lock), 45 (broadcast) · tutorial slayt 8 (no clock drift), 18–19 (Experiment D, Q10–Q12) · worksheet Experiment D (bonus 5 puan), Q9–Q10 · video-script.md Part 5 · D&P 6.5.7 WiseMAC · weeks/01 satır 101 (11418+36) · weeks/02 (ContikiMAC repeats each broadcast). Oranlar: 1.90/0.26 ≈ 7.3, 11.22/13.86 ≈ 0.81 (python). -->
+  <!-- Kaynak: W4 slayt 44 (phase lock), 45 (broadcast) · tutorial slayt 8 (no clock drift), 18–19 (Experiment D, Q10–Q12) · worksheet Experiment D (bonus 5 puan), Q9–Q10 · video-script.md Part 5 · D&P 6.5.7 WiseMAC · W1 haftalık plan (git geçmişi) satır 101 (11418+36) · W2 haftalık plan (git geçmişi) (ContikiMAC repeats each broadcast). Oranlar: 1.90/0.26 ≈ 7.3, 11.22/13.86 ≈ 0.81 (python). -->
 </section>
 
 <!-- 7 -->
@@ -740,7 +741,7 @@
       <p>Her sayıyı birimiyle söyle (%, ms, mJ, frames). A ve B'deki canlı sayaçlar zamanlamaya bağlı; kendi ekranında gördüğünü söyle. Compare all five sabit seed kullandığı için tekrarlanabilir.</p>
       <p>Tutorial slayt 24'teki cevap şablonu her soru için iyi bir iskelet: What happened? Why did it happen? Which MAC concept explains it? What limitation of the simulator should we remember?</p>
     </div></details>
-    <!-- Kaynak: Week_4_Duty_Cycle_MAC_Bench_Lab_Worksheet_FINAL2.docx (başlık notu, Submission Checklist, Video submission guide; origin/main'de yok, link verilmedi) · tutorial slayt 22–24, 26 · weeks/04 ## Submission · assignments/2026-2027-fall-efe/week4/video-script.md (Part 1–6 değerleri). -->
+    <!-- Kaynak: Week_4_Duty_Cycle_MAC_Bench_Lab_Worksheet_FINAL2.docx (başlık notu, Submission Checklist, Video submission guide; origin/main'de yok, link verilmedi) · tutorial slayt 22–24, 26 · W4 haftalık plan (git geçmişi) ## Submission · assignments/2026-2027-fall-efe/week4/video-script.md (Part 1–6 değerleri). -->
   </div>
   <div class="box box--rule"><span class="box__label">Kural · ana MAC design trade-off'ları (slayt 57)</span>
     <p>Energy vs latency · receiver energy vs sender energy · simplicity vs efficiency · control overhead vs collision reduction · throughput vs duty cycling · unicast vs broadcast · low traffic vs high traffic · stable links vs lossy links. Application ve traffic modeli olmadan "en iyi" MAC yok.</p>

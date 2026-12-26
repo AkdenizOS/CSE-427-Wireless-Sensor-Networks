@@ -19,11 +19,12 @@
     .w-radio-propagation-card { border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 6px 8px; font-size: .88rem; background: var(--stone-050); }
   </style>
 <header class="lesson-head">
-          <div class="lesson-head__meta"><span class="chip">W2 Part A</span><span class="chip chip--exam">Vize kapsamı</span><span class="src">~67 dk · 12 bölüm</span></div>
+          <div class="lesson-head__meta"><span class="chip">W2 Part A</span><span class="chip chip--vize">Vize kapsamı</span><span class="src">~67 dk · 12 bölüm</span></div>
           <h1>dBm, link budget ve propagation</h1>
           <p class="lead">Bir mote'un gönderdiği gücün çok küçük bir kısmı karşı tarafa ulaşır. Bu derste bu gücü <strong>dBm</strong> ile yazmayı, <strong>link budget</strong> ile hesaplamayı ve yolda neden kaybolduğunu öğreneceksin: <em>path loss</em>, <em>shadowing</em> ve <em>fading</em>. Sonunda şu cümlenin neden doğru olduğunu açıklayabilmelisin: "Received power, distance'ın deterministic bir fonksiyonu değildir."</p>
+          <p>Hocanın slaytları: <a href="https://github.com/AkdenizOS/CSE-427-Wireless-Sensor-Networks/blob/main/resources/2026-2027-fall/Week_2_WSN_Radio_PHY_60slides_Contiki3.pptx" target="_blank" rel="noopener">W2</a></p>
           <p class="src">Hocanın study guide'ı: <a href="https://manolya.github.io/WSNMidtermStudyGuide/#s2">§2</a> (2.1 ve 2.2) — çelişki varsa guide geçerli. Bench: <a href="https://manolya.github.io/WSNMidtermStudyGuide/#b-lb">B1 · link budget → frame success</a>.</p>
-          <!-- Kaynak: Week_2_WSN_Radio_PHY_60slides_Contiki3.pptx slayt 2-4 (akış, plan, learning outcomes), 6-24 (Part A) · weeks/02-radio-and-physical-layer.md (Key concepts, Practice, Notes — Efe / Exam-worthy, lab sonuçları) · Karl & Willig Ch. 4.2.3-4.2.4 (s. 91-98) · Dargie & Poellabauer §5.5 (s. 117-119) · Hidden & Exposed Terminals in Real WSNs.pptx slayt 15 (W4 okuması, wheat path-loss exponent). -->
+          <!-- Kaynak: Week_2_WSN_Radio_PHY_60slides_Contiki3.pptx slayt 2-4 (akış, plan, learning outcomes), 6-24 (Part A) · W2 haftalık plan (git geçmişi) (Key concepts, Practice, Notes — Efe / Exam-worthy, lab sonuçları) · Karl & Willig Ch. 4.2.3-4.2.4 (s. 91-98) · Dargie & Poellabauer §5.5 (s. 117-119) · Hidden & Exposed Terminals in Real WSNs.pptx slayt 15 (W4 okuması, wheat path-loss exponent). -->
         </header>
 
 <article class="lesson">
@@ -117,7 +118,7 @@
     <div id="w1-fb" aria-live="polite"></div>
   </div>
 
-  <div class="box box--exam" data-exam="W2-practice-1"><span class="box__label">weeks/02 Practice S1 · alıştırma listesi</span>
+  <div class="box box--exam" data-exam="W2-practice-1"><span class="box__label">W2 alıştırması S1 · alıştırma listesi</span>
     <p>"Convert 10 mW, 0.1 mW, 10⁻⁹ mW to dBm without a calculator"</p>
     <details class="hint"><summary>İpucu 1</summary><div><p>Her sayı 10'un bir kuvveti. 1 mW'dan kaç kere ×10 ya da ÷10 yaptığını say.</p></div></details>
     <details class="hint"><summary>İpucu 2</summary><div><p>$10\log_{10}(10^k) = 10k$. Yani exponent'i 10 ile çarp.</p></div></details>
@@ -130,8 +131,7 @@
       </ul>
       <p>Son değer, WSN receiver'larında görülen tipik zayıf bir sinyal seviyesidir; slayt 8'deki tablonun son satırı.</p>
     </div></details>
-    <p class="src"><a href="https://github.com/AkdenizOS/CSE-427-Wireless-Sensor-Networks/blob/main/weeks/02-radio-and-physical-layer.md#practice">Orijinal liste (weeks/02, Practice)</a></p>
-    <!-- Kaynak: weeks/02-radio-and-physical-layer.md, ## Practice madde 1. Cevap anahtarı yok; değerler python ile kontrol edildi. -->
+    <!-- Kaynak: W2 haftalık plan (git geçmişi), ## Practice madde 1. Cevap anahtarı yok; değerler python ile kontrol edildi. -->
   </div>
 
   <div class="box box--trap">
@@ -258,7 +258,7 @@
       <p><strong>Noise floor:</strong> $P_r$ tek başına yetmez. Noise floor $-100$ dBm ise $\text{SNR} = -77 - (-100) = 23$ dB, rahat. Ortamda Wi-Fi varsa ve noise $-80$ dBm'e çıkarsa SNR sadece $3$ dB olur ve link zorlanır.</p>
     </div></details>
     <p class="src"><a href="https://github.com/AkdenizOS/CSE-427-Wireless-Sensor-Networks/blob/main/resources/2026-2027-fall/Week_2_WSN_Radio_PHY_60slides_Contiki3.pptx">Orijinal slaytlar (W2, slayt 10)</a></p>
-    <!-- Kaynak: W2 slayt 10 (worked intuition, sonuç −77 dBm slaytta). weeks/02 Key concepts aynı örneği tekrar ediyor. S = −92 ve N = −100 / −80 açıklama için seçilmiş örnek değerler. -->
+    <!-- Kaynak: W2 slayt 10 (worked intuition, sonuç −77 dBm slaytta). W2 haftalık plan (git geçmişi) Key concepts aynı örneği tekrar ediyor. S = −92 ve N = −100 / −80 açıklama için seçilmiş örnek değerler. -->
   </div>
 
   <h3>Kendin dene: link budget merdiveni</h3>
@@ -370,7 +370,7 @@
       </ul>
       <p>Bu sorunun devamı (RSSI, LQI ve PRR'ın neyi ölçtüğü) bir sonraki dersin konusu.</p>
     </div></details>
-    <!-- Kaynak: W2 slayt 3 (teaching plan, mini-break). Cevap slayt 12 ve slayt 26 (metric stack) ile weeks/02 Exam-worthy notlarından. -->
+    <!-- Kaynak: W2 slayt 3 (teaching plan, mini-break). Cevap slayt 12 ve slayt 26 (metric stack) ile W2 haftalık plan (git geçmişi) Exam-worthy notlarından. -->
   </div>
   <div class="box box--trap">
     <span class="box__label">Tuzaklar</span>
@@ -521,7 +521,7 @@
     <p class="src"><a href="https://github.com/AkdenizOS/CSE-427-Wireless-Sensor-Networks/blob/main/resources/2026-2027-fall/Week_2_WSN_Radio_PHY_60slides_Contiki3.pptx">Orijinal slaytlar (W2, slayt 16)</a></p>
     <!-- Kaynak: W2 slayt 16 (sonuç 70 dB ve "10 dB more than free space" slaytta). -->
   </div>
-  <div class="box box--exam" data-exam="W2-practice-2"><span class="box__label">weeks/02 Practice S2 · alıştırma listesi</span>
+  <div class="box box--exam" data-exam="W2-practice-2"><span class="box__label">W2 alıştırması S2 · alıştırma listesi</span>
     <p>"Link budget: P_t = 0 dBm, n = 3, PL(1 m) = 40 dB — P_r at 10 m?"</p>
     <details class="hint"><summary>İpucu 1</summary><div><p>Önce log-distance ile $PL(10\ \text{m})$'yi bul. Bu, hemen yukarıdaki slayt örneği.</p></div></details>
     <details class="hint"><summary>İpucu 2</summary><div><p>Sonra link budget: gain ve ek kayıp verilmediyse 0 dB al. $P_r = P_t - PL$.</p></div></details>
@@ -530,8 +530,7 @@
       <p>$P_r = P_t + G_t + G_r - PL - L_s = 0 + 0 + 0 - 70 - 0 = \boxed{-70\ \text{dBm}}$.</p>
       <p>Varsayımı yaz: anten gain'leri ve system losses verilmediği için 0 dB alındı. Birim: $P_r$ dBm, $PL$ dB.</p>
     </div></details>
-    <p class="src"><a href="https://github.com/AkdenizOS/CSE-427-Wireless-Sensor-Networks/blob/main/weeks/02-radio-and-physical-layer.md#practice">Orijinal liste (weeks/02, Practice)</a></p>
-    <!-- Kaynak: weeks/02-radio-and-physical-layer.md, ## Practice madde 2. Cevap anahtarı yok; python ile kontrol edildi. -->
+    <!-- Kaynak: W2 haftalık plan (git geçmişi), ## Practice madde 2. Cevap anahtarı yok; python ile kontrol edildi. -->
   </div>
   <div class="box box--exam" data-exam="guide-G012"><span class="box__label">Rec 1k · recitation sorusu</span>
     <p>What does the path-loss exponent n equal in free space, and what happens to it indoors?</p>
@@ -572,7 +571,7 @@
     <span class="box__label">Kendi lab verin · UDGM log-distance mı?</span>
     <p>W2 lab'ında (UDGM, range 20 m) gerçek RSSI'lar şuydu: ≈ 4 m'de $-26$ dBm, ≈ 10 m'de $-53$ dBm, ≈ 15 m'de $-72$ dBm. Log-distance doğru olsaydı aynı <strong>oran</strong>daki distance artışı aynı dB kaybını verirdi. 4 → 10 m (×2.5) $27$ dB düşürdü. Bu durumda 10 → 15 m (×1.5) sadece $27 \cdot \log_{10}1.5 / \log_{10}2.5 \approx 12$ dB düşürmeliydi; ölçülen $19$ dB. Neden: UDGM, RSSI'ı distance ile <strong>lineer</strong> düşürür (sender'da $-10$ dBm, range sınırında $-95$ dBm, yani metre başına sabit dB). Simülasyon sonucu = code + topology + radio model.</p>
   </div>
-  <!-- Kaynak: weeks/02 "Notes — Efe" lab tablosu (RSSI real sütunu) ve UDGM formülü; assignments/2026-2027-fall-efe/week2/video-script.md Part 6. 11.95 dB python ile kontrol edildi. -->
+  <!-- Kaynak: W2 haftalık plan (git geçmişi) "Notes — Efe" lab tablosu (RSSI real sütunu) ve UDGM formülü; assignments/2026-2027-fall-efe/week2/video-script.md Part 6. 11.95 dB python ile kontrol edildi. -->
   <div class="box box--trap">
     <span class="box__label">Tuzaklar</span>
     <ul>

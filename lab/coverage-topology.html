@@ -1,0 +1,649 @@
+<style>
+  .w-cov-box { border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 12px 16px; margin: 16px 0; background: var(--bg-elevated); min-width: 0; }
+  .w-cov-guess { margin: 4px 0 12px; padding: 8px 12px; border-left: 3px solid var(--accent); background: var(--blue-050); }
+  .w-cov-ctl { display: flex; flex-wrap: wrap; gap: 8px 18px; align-items: center; margin: 8px 0; }
+  .w-cov-ctl label { font-size: .92rem; font-weight: 600; display: inline-flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .w-cov-ctl input[type="range"] { width: 150px; max-width: 100%; accent-color: var(--blue-600); }
+  .w-cov-ctl select { font: inherit; padding: 2px 6px; border: 1px solid var(--border-strong); border-radius: var(--radius-sm); background: var(--bg-elevated); color: var(--fg); }
+  .w-cov-ctl output { font-family: 'JetBrains Mono', monospace; min-width: 4.5ch; }
+  .w-cov-svg { display: block; width: 100%; height: auto; max-width: 440px; margin: 8px auto; }
+  .w-cov-svg text { font-family: 'JetBrains Mono', monospace; }
+  .w-cov-out { margin: 8px 0; }
+  .w-cov-legend { font-size: .85rem; color: var(--fg-subtle); }
+  .w-cov-nodes { display: grid; grid-template-columns: repeat(10, minmax(28px, 1fr)); gap: 6px; max-width: 480px; }
+  .w-cov-nodes span { border: 1px solid var(--border-strong); border-radius: var(--radius-sm); text-align: center; padding: 5px 0; font: 600 .82rem 'JetBrains Mono', monospace; }
+  .w-cov-nodes .ch { background: var(--accent); color: var(--fg-on-accent); border-color: var(--accent); }
+  .w-cov-nodes .out { background: var(--stone-100); color: var(--fg-subtle); text-decoration: line-through; }
+</style>
+<header class="lesson-head">
+  <div class="lesson-head__meta"><span class="chip">W9</span><span class="chip chip--final">Final · C bölümü</span><span class="src">~82 dk · 12 bölüm</span></div>
+  <h1>Coverage ve topology control</h1>
+  <p class="lead">100 m × 100 m bir tarlaya sensör bırakıyorsun. Kaç tane gerekir, kaçı aynı anda uyuyabilir ve hangi güçte konuşmalılar ki tarla hem izlensin hem de veri sink'e ulaşsın?</p>
+  <p>Hocanın slaytları: <a href="https://github.com/AkdenizOS/CSE-427-Wireless-Sensor-Networks/blob/main/resources/2026-2027-fall/WSN_Weeks9-10_Coverage_InNetwork_Processing_Self_Study.pptx" target="_blank" rel="noopener">W9–10, slayt 1–31</a></p>
+  <!-- Kaynak: WSN_Weeks9-10_Coverage_InNetwork_Processing_Self_Study.pptx slayt 1–31; Final Exam Guide "Coverage and topology control" C1–C86. Sayılar python ile yeniden hesaplandı. -->
+</header>
+
+<article class="lesson">
+
+<section class="lsec" id="ranges" data-min="6">
+  <h2>İki menzil: Rs ve Rc</h2>
+  <p>Bir PIR sensörü 8 m ötedeki insanı fark ediyor. Aynı node'un radyosu 30 m öteye paket ulaştırıyor. Yani tek bir "menzil" yok, iki ayrı menzil var ve bunları farklı donanım belirliyor.</p>
+  <div class="box box--rule">
+    <span class="box__label">Kural · iki soru, iki menzil</span>
+    <ul>
+      <li><strong>Sensing range $R_s$</strong> (algılama menzili): sensör olayı ne kadar uzaktan fark eder? <strong>Coverage</strong> (kapsama) buna bağlıdır.</li>
+      <li><strong>Communication range $R_c$</strong> (haberleşme menzili): radyo paketi ne kadar uzağa güvenilir ulaştırır? TX power, anten, path loss ve fade margin belirler. <strong>Connectivity</strong> (bağlantılılık) buna bağlıdır.</li>
+      <li><strong>Topology control:</strong> hangi node'ların, link'lerin, güç seviyelerinin, cluster'ların ve uyku durumlarının kullanılacağını bilerek seçmek.</li>
+    </ul>
+  </div>
+  <p>Biri diğerini garanti etmez. Tarlanın her noktası algılanıyor olabilir ama bir köşenin gateway'e yolu yoksa o köşenin verisi işe yaramaz. Tersi de olur: paketler akar ama arada kimsenin görmediği bir boşluk (coverage hole) kalır.</p>
+  <h3>Sensör neyi "görür"? Dört model</h3>
+  <div class="table-wrap"><table>
+    <tr><th>Model</th><th>Fikir</th><th>Ne zaman</th></tr>
+    <tr><td>Binary disk</td><td>$d \le R_s$ ise görür, değilse görmez</td><td>Basit dedektörler, teori</td></tr>
+    <tr><td>Probabilistic (Elfes)</td><td>$R_s - r_e$'ye kadar kesin, $R_s + r_e$'den sonra imkânsız, arada azalır</td><td>Gürültü ve arazi kenarı belirsiz yapıyorsa</td></tr>
+    <tr><td>Attenuation</td><td>Sinyal $S_0/d^k$ ile zayıflar ($k \approx 2$–$4$); eşik ya da fusion</td><td>Ses, titreşim</td></tr>
+    <tr><td>Point sensor</td><td>Yalnızca bulunduğu noktayı ölçer. "Menzil", büyüklüğün <strong>correlation length</strong>'idir</td><td>Toprak nemi, yaprak ıslaklığı, thermistor</td></tr>
+  </table></div>
+  <p><strong>Binary disk</strong> hesap yapmayı kolaylaştırır, ama 10.0 m'de "kesin görür", 10.1 m'de "hiç görmez" demek gerçekçi değildir. <strong>Elfes</strong> modeli araya bir belirsizlik kuşağı koyar:</p>
+  <p>$$p(d) = e^{-\lambda a^{\beta}}, \qquad a = d - (R_s - r_e)$$</p>
+  <p>$a$, kesin görülen bölgeden ne kadar dışarı çıktığındır. $\lambda$ ve $\beta$ sensöre göre ayarlanır; $r_e$ belirsizliğin genişliğidir. Örneğin $R_s = 10$ m, $r_e = 2$ m, $\lambda = 0.5$, $\beta = 1$ olsun. 8 m'ye kadar olasılık 1'dir. 10 m'de $a = 2$ ve $p = e^{-1} \approx 0.37$ olur. 12 m'den sonra 0 sayılır.</p>
+  <p><strong>Point sensor</strong>'da daire çizmenin anlamı yoktur: toprak nemi probu yalnızca değdiği toprağı ölçer. Burada sorulacak soru "kaç metre öteyi görür?" değil, "kaç metre ötede toprağın nemi hâlâ buradakine benzer?" olur. Bu mesafeye <strong>correlation length</strong> denir. Toprak tekdüzeyse tek prob geniş bir bölgeyi temsil eder, eğim ve toprak türü değişiyorsa daha sık prob gerekir.</p>
+  <div class="box box--trap">
+    <span class="box__label">Tuzak · radyo menzili bir daire değil</span>
+    <p>Kenara yaklaşınca <strong>transitional region</strong> başlar: PRR çok değişir, link'ler asymmetric olur. Tasarımı en uzağa ulaşan şanslı pakete göre değil, <em>connected</em> bölgenin kenarına göre yap ve 10–20 dB fade margin bırak.</p>
+  </div>
+    <p>Bunun nedeni alınan gücün yalnızca mesafeye bağlı olmamasıdır. Log-normal shadowing modelinde:</p>
+  <p>$$P_r(d) = P_t - PL(d_0) - 10n\log_{10}(d/d_0) + X_\sigma$$</p>
+  <p>Son terim $X_\sigma$, duvar, ağaç ve zemin yüzünden gelen rastgele sapmadır. Yakında bu sapma önemsizdir, sinyal zaten güçlüdür. Uzakta da önemsizdir, sinyal zaten yetmez. Arada ise paketin geçip geçmemesini o belirler: aynı uzaklıktaki iki komşudan biri %95, diğeri %20 PRR verebilir. Cooja'nın UDGM modelindeki temiz daire (<strong>unit disk graph</strong>) teori ve ilk deneme için uygundur, saha planı için değil.</p>
+  <div class="quiz" id="q-cov-ranges">
+    <p class="quiz__q">Bütün node'ların TX power'ını düşürdün. Doğrudan ne değişir?</p>
+    <button class="quiz__opt">Sensing coverage küçülür<span class="why">$R_s$'yi sensörün kendisi belirler. Radyo gücünü kısmak PIR'ın gördüğü mesafeyi değiştirmez.</span></button>
+    <button class="quiz__opt" data-correct>Connectivity zayıflar, sensing coverage aynı kalır<span class="why">Doğru. TX power $R_c$'yi değiştirir. Coverage $R_s$'ye bağlıdır.</span></button>
+    <button class="quiz__opt">İkisi de aynı oranda küçülür<span class="why">İki menzil farklı donanımdan gelir; birlikte ölçeklenmezler.</span></button>
+  </div>
+</section>
+
+<section class="lsec" id="rc-2rs" data-min="5">
+  <h2>Rc ≥ 2Rs olunca ne kazanırsın?</h2>
+  <p>İki node'un algılama daireleri birbirine değiyorsa merkezleri en fazla $R_s + R_s = 2R_s$ uzaktadır. Radyo $2R_s$'ye yetişiyorsa bu iki node konuşabilir.</p>
+  <div class="box box--rule">
+    <span class="box__label">Kural</span>
+    <p>Convex bir alan tamamen kaplıysa ve $R_c \ge 2R_s$ ise ağ bağlantılıdır. Aynı koşulda <strong>k-coverage, k-connectivity'yi de verir</strong>.</p>
+    <p>Neden: tam kaplı alanda komşu daireler arasında boşluk kalamaz, yani değerler ya da örtüşürler. Her böyle çift $2R_s$ içinde olduğundan aralarında link vardır ve bu zincir bütün alana yayılır.</p>
+  </div>
+  <p>Koşul sağlanmıyorsa coverage ile connectivity'yi <strong>ayrı ayrı</strong> planlaman gerekir: relay ekle ya da gücü artır. Güç değişince menzil şöyle ölçeklenir:</p>
+  <p>$$\frac{R_c(P_2)}{R_c(P_1)} = 10^{(P_2 - P_1)/(10n)}$$</p>
+  <p><strong>Nereden geliyor?</strong> Menzilin kenarında alınan güç tam sensitivity'ye eşittir. Gönderim gücünü $\Delta P$ dB azaltırsan, path loss da $\Delta P$ dB azalmalı ki alıcı yine duyabilsin. Path loss mesafeyle $10n\log_{10}d$ kadar büyüdüğünden $10n\log_{10}(d_2/d_1) = \Delta P$ olur ve $d_2/d_1 = 10^{\Delta P/(10n)}$ çıkar.</p>
+  <div class="box box--example">
+    <span class="box__label">Örnek · slayt 7, PIR, $R_s = 8$ m, $n = 3$</span>
+    <ol>
+      <li>0 dBm'de $R_c \approx 30$ m. $30/8 = 3.75 \ge 2$: coverage, connectivity'yi garanti eder.</li>
+      <li>−15 dBm'e in: çarpan $10^{-15/30} \approx 0.32$, yani $R_c \approx 9.5$ m.</li>
+      <li>$9.5/8 \approx 1.2 &lt; 2$: garanti kalktı. Ağ hâlâ bağlı olabilir, ama artık kontrol etmen gerekir.</li>
+    </ol>
+  </div>
+    <p>Coverage'a bakarak node seçen protokoller (birazdan göreceğin CCP ve OGDC) bu koşul sağlanınca connectivity için ayrıca uğraşmaz. Sağlanmıyorsa seçtikleri küme tarlayı görür ama veriyi taşıyamayabilir.</p>
+  <div class="quiz" id="q-cov-rc2rs">
+    <p class="quiz__q">0 dBm'de $R_c = 40$ m, $n = 3$, $R_s = 12$ m. Gücü −6 dBm'e indirirsen $R_c \ge 2R_s$ hâlâ sağlanır mı?</p>
+    <button class="quiz__opt" data-correct>Evet, ucu ucuna: $R_c \approx 25.2$ m, gereken 24 m<span class="why">$10^{-6/30} \approx 0.63$, $40 \times 0.63 \approx 25.2$ m. Final rehberi C66.</span></button>
+    <button class="quiz__opt">Hayır, 6 dB menzili yarıya indirir: 20 m<span class="why">Bu $n = 2$ için doğru olurdu ($10^{-6/20} \approx 0.5$). Burada $n = 3$.</span></button>
+    <button class="quiz__opt">Hayır, güç dörtte bire iner, menzil de: 10 m<span class="why">Menzil güçle doğru orantılı değildir; path loss üssü $n$ araya girer.</span></button>
+  </div>
+  <details class="reveal"><summary>Dene: gücü 10 dB kısınca menzil $n = 2$ ve $n = 4$ için kaçta kaça iner? (C67)</summary><div>
+    <p>$n = 2$: $10^{-0.5} \approx 0.32$. $n = 4$: $10^{-0.25} \approx 0.56$. Üs büyükken menzil zaten zor kazanılır, bu yüzden güç kısmak da onu daha az değiştirir.</p>
+  </div></details>
+</section>
+
+<section class="lsec" id="k-coverage" data-min="7">
+  <h2>Coverage türleri, k-coverage ve k-connectivity</h2>
+  <p>Depo çitinden giren birini yakalamak için deponun her noktasını izlemen gerekmez. İlk karar, neyin izleneceğidir. Node sayısını en çok bu belirler.</p>
+  <div class="table-wrap"><table>
+    <tr><th>Tür</th><th>Ne kaplanır</th><th>Örnek</th><th>Maliyet</th></tr>
+    <tr><td>Area (blanket)</td><td>Bölgenin her noktası</td><td>Çevre izleme</td><td>En yüksek</td></tr>
+    <tr><td>Point / target</td><td>Bilinen noktalar</td><td>Makine, asma, kapı</td><td>Düşük</td></tr>
+    <tr><td>Barrier</td><td>Bir taraftan diğerine her geçiş yolu</td><td>Sınır, çit</td><td>Area'dan az: bir kuşak yeter</td></tr>
+    <tr><td>Sweep</td><td>Noktalar belirli aralıklarla ziyaret edilir</td><td>Drone, devriye</td><td>Node yerine hareket</td></tr>
+  </table></div>
+  <p><strong>Weak barrier</strong> bilinen düz yollardan geçeni yakalar. <strong>Strong barrier</strong> hangi yolu seçerse seçsin herkesi yakalar.</p>
+  <p>Barrier'ın ucuz olmasının nedeni sorunun farklı olmasıdır. Area coverage "davetsiz misafir <em>şu anda</em> nerede?" sorusuna her an cevap verir. Barrier coverage ise yalnızca "çiti <em>geçti mi</em>?" sorusuna cevap verir; kişinin yol üzerinde bir yerde bir kez görülmesi yeter. 400 m × 250 m bir araziyi kaplamak yerine çit boyunca bir kuşak döşersin.</p>
+  <p>Tasarıma türü adlandırarak başla. "Kovanlardaki sıcaklık" point, "ormanda yangın" area, "sınırdan geçiş" barrier, "tarlayı haftada bir gezen drone" sweep coverage'dır.</p>
+  <div class="box box--rule">
+    <span class="box__label">Kural · iki farklı "k"</span>
+    <ul>
+      <li><strong>k-coverage:</strong> her noktayı en az $k$ sensör görür. <em>Algılama</em> yedeği.</li>
+      <li><strong>k-connectivity:</strong> herhangi $k-1$ node ölse de ağ bağlı kalır. <em>Yol</em> yedeği. Menger teoremi: her çift arasında $k$ node-disjoint path olması ile aynı şey. Hızlı ön kontrol: minimum degree $\ge k$ gerekir (gerekli koşul, tek başına yetmez).</li>
+      <li><strong>Articulation point:</strong> çıkarılınca bağlı graph'ı koparan node.</li>
+    </ul>
+  </div>
+    <div class="box box--example">
+    <span class="box__label">Örnek · degree yeter mi?</span>
+    <p>İki üçgen düşün: A–B–C ve C–D–E. Ortak node C. Her node'un en az 2 komşusu var, yani minimum degree 2. Ama C ölünce A–B ile D–E birbirinden kopar. Demek ki ağ 2-connected değil, C bir articulation point. Minimum degree testi "kesinlikle değil" diyebilir, "kesinlikle evet" diyemez.</p>
+    <p>Menger'in söylediği de budur: A'dan D'ye giden bütün yollar C'den geçiyor, iki node-disjoint yol yok.</p>
+  </div>
+  <p>$k > 1$ istemenin dört nedeni: bir node ölünce delik açılmaması, $k$ okumayı birleştirip yanlış alarmı azaltmak, trilateration ile localization ($k \ge 3$) ve yedeklerin sırayla uyuyabilmesi.</p>
+  <p><strong>Boundary effect:</strong> kenardaki node'un dairesinin bir kısmı alan dışında kalır, bu yüzden kenar noktalarını daha az sensör görür. Kenara bir sıra ekle ya da biraz daha geniş bir alana dağıt.</p>
+  <div class="box box--rule">
+    <span class="box__label">Kural · Huang–Tseng perimeter testi (2003)</span>
+    <p>Bölge, her sensörün dairesinin <em>çevresindeki</em> her nokta diğerleri tarafından $k$ kez kaplıysa ve ancak o zaman k-covered'dır. Her node yalnızca kendi çevresine bakar, yani test dağıtıktır.</p>
+  </div>
+    <p><strong>Çevreye bakmak neden yetiyor?</strong> Tarlada yürürken üstündeki coverage sayısı ancak bir dairenin sınırını geçince değişir. Yani alan, sınırları daire yaylarından oluşan parçalara bölünür ve her parçanın içinde sayı sabittir. Bütün yaylar en az $k$ kez kaplıysa aralarındaki parçalar da kaplıdır. Sonsuz sayıda noktayı denemek yerine her node kendi çemberinin çevresinde bir tur atar ve komşularının hangi açıları kapattığına bakar.</p>
+  <div class="quiz" id="q-cov-k">
+    <p class="quiz__q">"3-coverage'ımız var, yani her sensörün sink'e üç ayrık yolu var." Bu cümle doğru mu?</p>
+    <button class="quiz__opt">Doğru, k ikisinde de aynı şeyi sayar<span class="why">Biri bir noktayı gören sensörleri, diğeri node çiftleri arasındaki ayrık yolları sayar.</span></button>
+    <button class="quiz__opt" data-correct>Yanlış: k-coverage algılama yedeğidir, yol yedeği k-connectivity'dir<span class="why">Doğru. Biri diğerinden ancak $R_c \ge 2R_s$ (convex alan) sağlanınca çıkar.</span></button>
+    <button class="quiz__opt">Yanlış: 3-coverage yalnızca iki ayrık yol verir<span class="why">Tek başına coverage hiçbir yol garantisi vermez; böyle bir "k − 1" kuralı yok.</span></button>
+  </div>
+</section>
+
+<section class="lsec" id="density" data-min="8">
+  <h2>Kaç node? Rastgele bırakmak ve lattice</h2>
+  <p>Tarlamız 100 m × 100 m (1 ha) ve $R_s = 10$ m. Uçaktan rastgele atarsak kaç node gerekir? Bir noktayı ortalama kaç sensörün gördüğüyle başla.</p>
+  <div class="box box--rule">
+    <span class="box__label">Kural · rastgele dağıtım (Poisson)</span>
+    <p>$\lambda$: metrekareye düşen node. Bir noktayı gören ortalama sensör sayısı:</p>
+    <p>$$\mu = \lambda \pi R_s^2$$</p>
+    <p>Hiç görülmeme olasılığı $e^{-\mu}$, o hâlde:</p>
+    <p>$$P(\text{1-covered}) = 1 - e^{-\mu}, \qquad P(k\text{-covered}) = 1 - \sum_{i=0}^{k-1} \frac{e^{-\mu}\mu^i}{i!}$$</p>
+  </div>
+    <p><strong>$e^{-\mu}$ nereden çıkıyor?</strong> Tarlada bir nokta seç. Rastgele düşen <em>tek</em> bir node'un onu görmesi için, noktanın çevresindeki $\pi R_s^2$ büyüklüğündeki dairenin içine düşmesi gerekir. 1 ha'da ve $R_s = 10$ m'de bu olasılık $314/10{,}000 = 0.0314$'tür. Görmeme olasılığı 0.9686. 147 node'un <em>hepsinin</em> kaçırma olasılığı $0.9686^{147} \approx 0.009$, yani yaklaşık %1. Node sayısı büyükken bu çarpım $e^{-N\pi R_s^2/A} = e^{-\mu}$ ifadesine yaklaşır.</p>
+  <p>k-coverage'da "hiç görülmedi"nin yanına "yalnızca 1 kez görüldü", "yalnızca 2 kez görüldü" durumlarını da ekleyip 1'den çıkarırsın. 2-coverage için $1 - e^{-\mu}(1 + \mu)$. $\mu = 6.64$ koyunca $e^{-6.64} \times 7.64 \approx 0.01$ olur, yani %99.</p>
+  <div class="box box--example">
+    <span class="box__label">Örnek · 1 ha, $R_s = 10$ m, %99 1-coverage</span>
+    <ol>
+      <li>$e^{-\mu} = 0.01 \Rightarrow \mu = \ln 100 = 4.61$</li>
+      <li>$\lambda = 4.61 / (\pi \times 100) = 0.0147$ node/m²</li>
+      <li>$N = 0.0147 \times 10{,}000 \approx 147$ node</li>
+    </ol>
+    <p>%99 2-coverage için $\mu \approx 6.64$ ve 211 node, 3-coverage için 268 node gerekir.</p>
+  </div>
+  <div class="box box--rule">
+    <span class="box__label">Kural · elle yerleştirebiliyorsan</span>
+    <ul>
+      <li><strong>Triangular lattice</strong> en az node ister: aralık $\sqrt{3}\,R_s$, yoğunluk $\dfrac{2}{3\sqrt{3}R_s^2}$. $R_s = 10$ m için 1 ha'da ≈ 38 node, artı kenarlar.</li>
+      <li><strong>Square grid:</strong> aralık en fazla $\sqrt{2}\,R_s$.</li>
+      <li>Rastgele bırakmak lattice'in yaklaşık <strong>4 katını</strong> ister ($147/38 \approx 3.8$).</li>
+    </ul>
+  </div>
+    <p><strong>Neden $\sqrt{3}R_s$?</strong> Üç node'u eşkenar üçgenin köşelerine koy. Üçgenin en zor noktası, üç köşeye de eşit uzak olan merkezidir. Kenar $s$ ise merkez köşelere $s/\sqrt{3}$ uzaktadır. Merkezin tam kaplanması için $s/\sqrt{3} = R_s$, yani $s = \sqrt{3}R_s \approx 17.3$ m. Daha sık koyarsan israf olur, daha seyrek koyarsan merkezde delik kalır. Bu düzende her node $\frac{3\sqrt{3}}{2}R_s^2 \approx 260$ m² alandan sorumludur; $10{,}000/260 \approx 38$.</p>
+  <p><strong>Neden rastgele 4 kat pahalı?</strong> Şans bazı yerlere üst üste node yığar, bazı yerleri boş bırakır. Boşlukları da kapatmak için her yere fazladan atman gerekir. Bağda ya da binada elle yerleştir. Orman yangını ya da savaş alanı gibi giremediğin yerde fazla bırak ve fazlalığı bir sonraki bölümdeki gibi sırayla uyutarak kullan.</p>
+  <div class="w-cov-box" id="w-cov-field">
+    <p class="w-cov-guess"><b>Önce tahmin et:</b> 147 node ile ölçülen coverage tam %99 çıkar mı? Sonra $R_c$'yi 10 m'ye indir: coverage değişir mi, ağ tek parça kalır mı?</p>
+    <div class="w-cov-ctl">
+      <label>Yerleşim <select data-in="mode"><option value="random">Rastgele</option><option value="lattice">Triangular lattice</option></select></label>
+      <label>Node <input type="range" data-in="n" min="10" max="300" value="147"><output data-out="n"></output></label>
+      <label>Rs <input type="range" data-in="rs" min="6" max="20" value="10"><output data-out="rs"></output></label>
+      <label>Rc <input type="range" data-in="rc" min="6" max="40" value="20"><output data-out="rc"></output></label>
+      <button class="btn btn--sm" data-in="again">Yeniden bırak</button>
+    </div>
+    <div data-out="svg"></div>
+    <p class="w-cov-legend">Dolu nokta: en büyük bağlı parçada · içi boş nokta: ondan kopuk · turuncu alan: hiçbir sensörün görmediği yer</p>
+    <div class="w-cov-out" data-out="text" aria-live="polite"></div>
+  </div>
+  <p>Ölçülen değer çoğu denemede formülün biraz altında kalır. Bunun nedeni boundary effect: formül kenarı olmayan bir alan varsayar.</p>
+  <div class="quiz" id="q-cov-density">
+    <p class="quiz__q">200 m × 200 m alan, $R_s = 15$ m, rastgele dağıtım, %99 1-coverage ($\ln 100 = 4.61$). Kaç node?</p>
+    <button class="quiz__opt">≈ 65<span class="why">Bu 1 ha'nın cevabı. Alan 40,000 m², yani 4 katı.</span></button>
+    <button class="quiz__opt" data-correct>≈ 261<span class="why">$\lambda = 4.61/(\pi \times 225) = 0.00652$, $\times 40{,}000 \approx 261$. Final rehberi C58.</span></button>
+    <button class="quiz__opt">≈ 587<span class="why">$R_s = 10$ m ile hesaplanmış. $N \propto 1/R_s^2$: menzil 1.5 kat artınca node 2.25 kat azalır.</span></button>
+  </div>
+  <details class="reveal"><summary>Dene: 1 ha, $R_s = 10$ m, yalnızca %95 1-coverage isteniyor (C61)</summary><div>
+    <p>$\mu = \ln 20 = 3.0$; $\lambda = 3.0/(\pi \times 100) = 0.00954$; $N \approx 95$. Son dört puanlık coverage için 52 node fazladan ödüyorsun.</p>
+  </div></details>
+</section>
+
+<section class="lsec" id="sleep" data-min="9">
+  <h2>Sleep scheduling: fazla node'u ömre çevirmek</h2>
+  <p>Tarlaya 300 node bıraktın ama 147'si yetiyor. Gerisi boşuna mı? Hayır: sırayla uyurlarsa fazlalık, ömre dönüşür.</p>
+  <div class="box box--rule">
+    <span class="box__label">Kural · iki ayrı uyku katmanı</span>
+    <ul>
+      <li><strong>MAC duty cycling:</strong> <em>radyo</em> paketler arasında, milisaniyeler ölçeğinde kapanır (ContikiMAC, X-MAC).</li>
+      <li><strong>Coverage scheduling:</strong> <em>node'un tamamı</em> dakikalar ya da saatler süren round'lar boyunca uyur.</li>
+    </ul>
+    <p>Coverage planında "uyanık" olan node yine duty cycle yapar, yani kazançlar <strong>çarpılır</strong>.</p>
+  </div>
+  <div class="table-wrap"><table>
+    <tr><th>Scheduler</th><th>Karar</th><th>Konum?</th><th>Boşa giden yedek</th><th>Ana risk</th></tr>
+    <tr><td>Random</td><td>Her round $p$ olasılıkla uyanık: $1 - e^{-p\lambda\pi R_s^2}$</td><td>Hayır, mesaj da yok</td><td>Çok</td><td>Şansa delik</td></tr>
+    <tr><td>PEAS</td><td>Uyanınca $R_p$ içinde PROBE at; cevap varsa geri uyu, yoksa çalış</td><td>Hayır</td><td>Orta</td><td>$R_p$ seçimi</td></tr>
+    <tr><td>Sponsored area</td><td>Komşuların sektörleri daireni tamamen kaplıyorsa uyu (random back-off ile)</td><td>Komşular</td><td>Orta</td><td>Kenar etkisi</td></tr>
+    <tr><td>OGDC</td><td>$\sqrt{3}R_s$ aralıklı lattice noktalarına yakın node'ları seç</td><td>Evet</td><td>Az</td><td>Konum hatası</td></tr>
+    <tr><td>CCP</td><td>Dairendeki bütün kesişim noktaları k-covered ise uyu (SLEEP, LISTEN, ACTIVE)</td><td>Evet</td><td>Az</td><td>Karmaşıklık</td></tr>
+  </table></div>
+    <h3>Dört yöntemi birer node'un gözünden izle</h3>
+  <ol>
+    <li><strong>Random:</strong> "Round başladı, zar attım, 0.49'un altında geldi, uyanık kalıyorum." Komşularına hiç bakmaz. İki yan yana node aynı anda uyanık kalabilir, bir bölgede ise herkes uyuyabilir.</li>
+    <li><strong>PEAS:</strong> "Rastgele bir süre uyudum, uyandım. $R_p$ içine PROBE attım. Çalışan biri cevap verdi, demek burası dolu, geri uyuyorum." Cevap gelmezse yerini alır ve ölene kadar çalışır. $R_p$ küçükse çalışanlar sıklaşır, büyükse delik açılır. Uyuma süresi rastgeledir, böylece komşular aynı anda uyanıp aynı boşluğu birlikte doldurmaz.</li>
+    <li><strong>Sponsored area:</strong> "Komşularımın her biri dairemin bir dilimini kapatıyor. Dilimler 360°'yi tamamlıyorsa bana gerek yok." Tehlike: iki komşu birbirine güvenip aynı anda uyuyabilir. Bu yüzden karar öncesi rastgele bekler ve uyuyacağını duyurur.</li>
+    <li><strong>OGDC ve CCP:</strong> OGDC bir başlangıç node'u seçer, ondan $\sqrt{3}R_s$ uzaktaki ideal noktalara en yakın node'ları uyandırır; yani rastgele dağılmış node'ların içinden lattice'e benzeyen bir alt küme çıkarır. CCP ise dairesinin içindeki bütün çember kesişim noktalarını tek tek kontrol eder. En zayıf noktalar kesişimlerdir; onlar $k$ kez kaplıysa dairenin geri kalanı da kaplıdır.</li>
+  </ol>
+  <p>Kalıp şu: scheduler ne kadar çok şey bilirse yedeği o kadar az boşa harcar.</p>
+  <div class="box box--example">
+    <span class="box__label">Örnek · slayt 14: 300 node, 1 ha, $R_s = 10$ m, 2,500 mAh, uyanık 1 mA, uykuda 5 µA</span>
+    <ul>
+      <li><strong>Herkes uyanık:</strong> $2500/1 = 2{,}500$ h ≈ 104 gün.</li>
+      <li><strong>Random:</strong> bırakılan $\mu = 9.42$, gereken 4.61, yani $p \approx 0.49$. $I \approx 0.49$ mA → ≈ 212 gün (2 kat).</li>
+      <li><strong>OGDC benzeri:</strong> ≈ 50 node yetiyor → 6 vardiya. $I = \tfrac16 \times 1 + \tfrac56 \times 0.005 = 0.171$ mA → ≈ 610 gün (6 kat).</li>
+    </ul>
+  </div>
+    <p><strong>Hesabı adım adım kur.</strong> 300 node'un verdiği yoğunluk $\lambda = 0.03$, $\mu = 0.03 \times 314 = 9.42$. Her node $p$ olasılıkla uyanıksa etkili yoğunluk $p\mu$ olur. %99 için $p\mu = 4.61$, yani $p = 4.61/9.42 = 0.49$. Ortalama akım, uyanık ve uyku akımlarının zamana göre ağırlıklı ortalamasıdır: $0.49 \times 1 + 0.51 \times 0.005 \approx 0.49$ mA. $2500/0.49 \approx 5{,}100$ h ≈ 212 gün.</p>
+  <p>İki yöntemde de donanım, tarla ve pil aynı. 2 kat ile 6 kat arasındaki farkı yalnızca <em>kimin</em> uyanık kalacağını seçme biçimi yaratıyor: random 147 node uyandırır, geometrik seçim 50.</p>
+  <div class="box box--trap">
+    <span class="box__label">Tuzak · "Alanım kaplı, uyuyabilirim"</span>
+    <p>Uyumadan önce <strong>iki</strong> kontrol gerekir. Coverage: bensiz her nokta hâlâ $k$ kez görülüyor mu? Connectivity: relay ya da articulation point miyim? İkincisini atlarsan algılamada yedek olan tek bir node uyur ve ağın yarısı susar.</p>
+  </div>
+  <p>Her scheduler'ın ödediği bedeller: round değişiminde kısa delikler ya da çift çalışma, uyuyan node'un yanındaki olayın geç görülmesi, control traffic, saat kayması, routing churn ve konuma bağımlılık. Kısa round enerjiyi dengeler, uzun round control traffic'i azaltır.</p>
+    <p><strong>Contiki 3.0'da</strong> hazır bir coverage scheduler yoktur. Kendin yazarsın: round başına bir <code>etimer</code>, bir karar kuralı ve uyurken <code>NETSTACK_RDC.off(0)</code>. Son çağrı radyoyu ContikiMAC'in periyodik uyanmaları dahil kapatır.</p>
+  <div class="quiz" id="q-cov-sleep">
+    <p class="quiz__q">Orman yangını için sensörler uçaktan atılacak; node'lar konumlarını bilmiyor. Hangi scheduler uygun?</p>
+    <button class="quiz__opt">OGDC, çünkü yedeği en az o harcar<span class="why">OGDC her node'un konumunu bilmesini ister. Burada konum yok.</span></button>
+    <button class="quiz__opt" data-correct>PEAS, çünkü yalnızca probe ve cevapla çalışır<span class="why">Doğru. Konum gerekmez; yoğunluğu probing range $R_p$ ayarlar. Final rehberi C80.</span></button>
+    <button class="quiz__opt">Yalnızca ContikiMAC, scheduler gerekmez<span class="why">ContikiMAC radyoyu paketler arasında kapatır, fazla node'ları round boyunca uyutmaz. İki katman ayrı kazanç sağlar.</span></button>
+  </div>
+  <details class="reveal"><summary>Dene: 400 node, 1 ha, $R_s = 10$ m, random sleeping, %99 (C75)</summary><div>
+    <p>$\mu = 400\pi \times 100/10{,}000 = 12.57$. $p = 4.61/12.57 \approx 0.37$. $I \approx 0.37 + 0.63 \times 0.005 \approx 0.37$ mA. $2500/0.37 \approx 6{,}760$ h ≈ 282 gün.</p>
+  </div></details>
+</section>
+
+<section class="lsec" id="tx-power" data-min="8">
+  <h2>TX power: en az ne kadar bağırmalı?</h2>
+  <p>Komşun 15 m ötede. En düşük yeterli gücü link budget'ı tersten okuyarak bulursun: alıcının duyması gereken güç, artı pay, artı yolda kaybolan.</p>
+  <div class="box box--rule">
+    <span class="box__label">Kural</span>
+    <p>$$P_t \ge S_{rx} + M_{fade} + PL(d), \qquad PL(d) = PL(d_0) + 10n\log_{10}(d/d_0)$$</p>
+    <p>CC2420'de $S_{rx} \approx -95$ dBm, $M_{fade}$ 10–20 dB, 2.4 GHz'te $PL(1\text{ m}) \approx 40$ dB. Sonucu bir <strong>üst</strong> seviyeye yuvarla.</p>
+  </div>
+    <ul>
+    <li>$S_{rx}$: alıcının çözebildiği en zayıf sinyal. Altında kalan paket kaybolur.</li>
+    <li>$M_{fade}$: "bugün iyi, yarın kötü" payı. İnsan geçer, yaprak ıslanır, sinyal 10 dB düşer. Pay bırakmadıysan link o an kopar.</li>
+    <li>$PL(d_0)$: ilk metrede kaybolan. 2.4 GHz'te sinyalin ≈ 40 dB'si daha ilk metrede gider.</li>
+    <li>$n$: mesafenin cezası. Boş uzayda 2, zeminde ve bitki arasında 3–4.</li>
+  </ul>
+  <div class="table-wrap"><table>
+    <tr><th>PA_LEVEL</th><th>31</th><th>27</th><th>23</th><th>19</th><th>15</th><th>11</th><th>7</th><th>3</th></tr>
+    <tr><td>dBm</td><td>0</td><td>−1</td><td>−3</td><td>−5</td><td>−7</td><td>−10</td><td>−15</td><td>−25</td></tr>
+    <tr><td>Akım (mA)</td><td>17.4</td><td>16.5</td><td>15.2</td><td>13.9</td><td>12.5</td><td>11.2</td><td>9.9</td><td>8.5</td></tr>
+    <tr><td>nJ/bit</td><td>209</td><td>198</td><td>182</td><td>167</td><td>150</td><td>134</td><td>119</td><td>102</td></tr>
+  </table></div>
+    <p>PA_LEVEL, Contiki'de radyoya yazdığın kayıt değeridir; dBm değildir ve doğrusal ilerlemez. 31'den 23'e inmek 3 dB, 7'den 3'e inmek 10 dB düşürür. Ayar tek satırdır:</p>
+<pre><code>#include "dev/cc2420/cc2420.h"
+cc2420_set_txpower(23);         /* -3 dBm */
+int p = cc2420_get_txpower();</code></pre>
+  <p>Son satır: $E_{bit} = I \times 3\text{ V} / 250{,}000$ bit/s. Alım (RX) 18.8 mA, yani <strong>226 nJ/bit</strong>.</p>
+  <div class="box box--example">
+    <span class="box__label">Örnek · 15 m, $n = 3$, 15 dB margin</span>
+    <ol>
+      <li>$PL = 40 + 30\log_{10} 15 = 40 + 35.3 = 75.3$ dB</li>
+      <li>$P_t \ge -95 + 15 + 75.3 = -4.7$ dBm</li>
+      <li>−5 dBm yetmez. Bir üstü: <strong>PA_LEVEL 23</strong> (−3 dBm).</li>
+    </ol>
+    <p>25 m'de $PL = 81.9$ dB ve $P_t \ge 1.9$ dBm çıkar. CC2420 en fazla 0 dBm verir: hiçbir seviye bu payı sağlamaz, relay gerekir.</p>
+  </div>
+    <p>nJ/bit satırını kendin üret: 0 dBm'de radyo $17.4 \text{ mA} \times 3 \text{ V} = 52.2$ mW çeker. Saniyede 250,000 bit gönderdiğine göre bit başına $52.2\text{ mW}/250{,}000 = 209$ nJ. Sınavda verilen akım değişirse aynı iki adım yeter.</p>
+  <h3>Gücü kısmak neden beklediğin kadar kazandırmaz?</h3>
+  <p>Çıkış gücü 25 dB, yani yaklaşık 300 kat azalırken akım yalnızca yarıya iner (17.4 → 8.5 mA). Akımın büyük kısmını amplifier değil, radyonun elektroniği çeker. Üstelik almak, tam güçte göndermekten bile pahalıdır. Düşük gücün asıl kazancı ağ genelindedir: paketi daha az komşu boşuna dinler (<strong>overhearing</strong>), girişim azalır, <strong>spatial reuse</strong> artar.</p>
+  <div class="box box--example">
+    <span class="box__label">Örnek · 60 m'ye bir bit</span>
+    <ul>
+      <li>Tek hop, 0 dBm: $209 + 226 = 435$ nJ</li>
+      <li>İki hop, −10 dBm: $2 \times (134 + 226) = 720$ nJ</li>
+    </ul>
+    <p>Her hop RX bedelini yeniden öder. "Multi-hop enerji kazandırır" bir yasa değil, radyo modelinin bir sonucudur: ancak amplifier terimi mesafeyle hızlı büyüyorsa (LEACH modelindeki $d^4$) doğrudur.</p>
+  </div>
+  <div class="quiz" id="q-cov-tx">
+    <p class="quiz__q">Komşu 20 m'de, $n = 3$, $PL(1\text{ m}) = 40$ dB, margin 15 dB, sensitivity −95 dBm. $\log_{10} 20 = 1.301$. En düşük uygun CC2420 seviyesi?</p>
+    <button class="quiz__opt">PA_LEVEL 23 (−3 dBm)<span class="why">Gereken −1.0 dBm. −3 dBm bunun altında kalır; margin 15 dB'nin altına düşer.</span></button>
+    <button class="quiz__opt" data-correct>PA_LEVEL 27 (−1 dBm)<span class="why">$PL = 40 + 39.0 = 79.0$ dB; $-95 + 15 + 79.0 = -1.0$ dBm. Final rehberi C68.</span></button>
+    <button class="quiz__opt">PA_LEVEL 3 (−25 dBm)<span class="why">Margin ve path loss'un toplamı hesaba katılmamış. −25 dBm'de alınan güç $-25 - 79 = -104$ dBm olur, sensitivity'nin altında.</span></button>
+  </div>
+</section>
+
+<section class="lsec" id="topology" data-min="6">
+  <h2>Komşuyu kim seçiyor?</h2>
+  <p>Güç çok düşükse link'ler zayıflar, retry artar, yollar uzar, ağ kopar. Çok yüksekse herkes herkesi duyar: contention ve overhearing artar. Hedef ortası: yeterince güvenilir seçenek, sınırlı bir ayak izi.</p>
+    <p><strong>Topology control</strong> bu ortayı bulmanın yöntemidir: her node, duyduğu bütün komşulardan hangilerini <em>gerçekten</em> kullanacağına karar verir ve gücünü en uzaktaki seçilmiş komşuya yetecek kadar kısar. Algoritmaların farkı, kararı hangi bilgiyle verdikleridir.</p>
+  <div class="table-wrap"><table>
+    <tr><th>Algoritma</th><th>Tek cümlelik kural</th><th>Gereken bilgi</th></tr>
+    <tr><td>LMST</td><td>1-hop komşularla yerel minimum spanning tree kur, en uzak ağaç komşusuna yetecek gücü seç. Bağlı kalır, degree ≤ 6</td><td>Konum</td></tr>
+    <tr><td>CBTC</td><td>Her $\alpha \le 5\pi/6$ açılı konide bir komşu olana kadar gücü artır</td><td>Yön</td></tr>
+    <tr><td>k-NEIGH</td><td>En yakın $k$ komşuyu tut ($k \approx 9$)</td><td>Mesafe sırası</td></tr>
+    <tr><td>ATPC</td><td>Her link'in gücünü RSSI/LQI geri bildirimiyle zaman içinde ayarla</td><td>Canlı geri bildirim</td></tr>
+  </table></div>
+    <ul>
+    <li><strong>LMST:</strong> 12 komşu duyan bir node, konumlardan küçük bir ağaç çizer ve ağaçta kendisine doğrudan bağlı 2–3 komşuyu tutar. Uzaktaki komşuya zaten yakındaki üzerinden ulaşılıyorsa ona doğrudan bağırmaz. Herkes kendi yerel ağacını kurduğu hâlde sonuç bağlı kalır ve kimsenin 6'dan fazla komşusu olmaz.</li>
+    <li><strong>CBTC:</strong> node gücünü yavaş yavaş artırır ve "çevremde komşusuz kalan 150°'lik ($5\pi/6$) bir dilim var mı?" diye sorar. Yoksa durur. Her yönde birisi varsa ağın o yöne de bir çıkışı vardır.</li>
+    <li><strong>k-NEIGH:</strong> konum ya da yön bilmez, yalnızca kimin daha yakın olduğunu sıralar. En yakın ≈ 9 komşu, ağı çok yüksek olasılıkla bağlı tutar. Kesin garanti vermez.</li>
+    <li><strong>ATPC:</strong> geometriye hiç bakmaz, link'i ölçer. RSSI/LQI düşerse o komşuya gücü artırır, yükselirse kısar. Gerçek link'ler asymmetric olduğu ve gün içinde değiştiği için sahada en iyi sonucu bu yaklaşım verir.</li>
+  </ul>
+  <div class="box box--trap">
+    <span class="box__label">Tuzak · güç farkı asymmetric link doğurur</span>
+    <p>A yüksek, B düşük güçteyse A'nın paketi B'ye ulaşır ama B'nin ACK'i A'ya dönmez. Link seçimi yalnızca duyulan broadcast'e değil iki yönün kanıtına dayanmalı: <a href="collection-rpl.html#etx">ETX</a> tam bunu ölçer.</p>
+  </div>
+  <div class="box box--trap">
+    <span class="box__label">Tuzak · Cooja'nın menzili fizik değil</span>
+    <p>UDGM menzili $\text{PA\_LEVEL}/31$ ile <em>doğrusal</em> çarpar. Gerçekte menzil dBm'e ve path loss'a bağlıdır. 50 m taban menzilde PA 19 → $50 \times 19/31 \approx 30.6$ m. Eğrinin şekli önemliyse MRM ya da testbed kullan.</p>
+  </div>
+  <div class="quiz" id="q-cov-regime">
+    <p class="quiz__q">Bir mühendis enerji için bütün node'ları −25 dBm'e çekti. PDR çöktü ve teslim edilen paket başına enerji <em>arttı</em>. En iyi açıklama?</p>
+    <button class="quiz__opt">Düşük güçte CC2420 daha fazla akım çeker<span class="why">Tersine, TX akımı 17.4'ten 8.5 mA'e iner. Ama yalnızca yarıya.</span></button>
+    <button class="quiz__opt" data-correct>Link'ler transitional region'a düştü: retry ve uzun yollar arttı, TX akımı ise ancak yarıya indi<span class="why">Doğru. RX/listen zaten baskın. Seviyeyi link budget ve ölçümle, pay bırakarak seç. Final rehberi C82.</span></button>
+    <button class="quiz__opt">Sensing range küçüldüğü için daha az ölçüm üretildi<span class="why">TX power $R_s$'yi etkilemez.</span></button>
+  </div>
+</section>
+
+<section class="lsec" id="leach" data-min="7">
+  <h2>LEACH: cluster head rolü neden döner?</h2>
+  <p>100 node'un hepsi uzaktaki base station'a (BS) kendi paketini göndersin mi? <strong>LEACH</strong>'te node'lar cluster'lara ayrılır, <strong>cluster head (CH)</strong> üyelerini dinler, veriyi birleştirir ve BS'ye tek paket yollar. CH'nin işi çok pahalıdır, bu yüzden rol her round'da el değiştirir.</p>
+  <div class="box box--rule">
+    <span class="box__label">Kural · bir round</span>
+    <ol>
+      <li><strong>Set-up:</strong> her node $[0,1)$'den $u$ çeker, $u &lt; T(n)$ ise CH olur (mesaj yok) → CH'ler ADV yayar (CSMA) → üyeler en güçlü ADV'nin sahibine JOIN gönderir → CH TDMA schedule'ı yollar.</li>
+      <li><strong>Steady-state:</strong> üye kendi slot'unda gönderir, gerisinde radyosu kapalıdır. CH dinler, aggregate eder, BS'ye gönderir. Round bitene kadar frame'ler tekrarlanır.</li>
+    </ol>
+    <p>$$T(n) = \frac{p}{1 - p\,(r \bmod 1/p)} \quad (n \in G), \qquad T(n) = 0 \quad (n \notin G)$$</p>
+    <p>$p$: istenen CH oranı (genelde 0.05). $r$: round. $G$: bu döngüde henüz CH olmamış node'lar.</p>
+  </div>
+    <p><strong>Formül neden böyle?</strong> 100 node ve $p = 0.05$ al: her round 5 CH istiyorsun, döngü 20 round. İlk round'da 100 adayın her biri 0.05 ile seçilirse beklenen sayı 5 olur. 10 round sonra ≈ 50 node sırasını savmıştır, geriye 50 aday kalır. Yine 5 CH çıkması için her adayın şansı $5/50 = 0.10$ olmalıdır. Genel hâli: kalan aday $N(1 - pr)$, istenen CH $pN$, oran $p/(1 - pr)$. Paydadaki $r \bmod 1/p$, 20 round sonunda sayacı sıfırlayıp herkesi yeniden aday yapar.</p>
+  <div class="table-wrap"><table>
+    <tr><th>$r \bmod 20$ ($p = 0.05$)</th><th>0</th><th>10</th><th>18</th><th>19</th></tr>
+    <tr><td>$T(n)$</td><td>0.050</td><td>0.100</td><td>0.500</td><td>1.000</td></tr>
+  </table></div>
+  <p>Seçim için hiç mesaj gerekmez: her node round numarasını ve kendisinin bu döngüde CH olup olmadığını bilir, zarını kendi atar. Mesajlar ancak seçimden <em>sonra</em>, ADV ile başlar.</p>
+  <p>Aşağıda 20 node ve $p = 0.1$ var, yani döngü 10 round. Üstü çizili node'lar sırasını savmış.</p>
+  <div id="w-cov-leach"></div>
+  <p>$G$ küçüldükçe eşik yükselir; böylece round başına beklenen CH sayısı yaklaşık $pN$ kalır. Son round'da $T(n) = 1$ olur: kalan herkes CH olmak zorundadır. Sonuç: her node döngüde <strong>tam bir kez</strong> CH olur. Ama round başına CH sayısı sabit değildir, şansa göre oynar.</p>
+    <h3>Steady-state neden TDMA?</h3>
+  <p>Üyeler CSMA ile yarışsaydı hepsi radyosunu açıp kanalı dinlemek zorunda kalırdı. TDMA'da 12 numaralı üye yalnızca kendi slot'unda uyanır. Dinleme bedelini tek başına CH öder, zaten bu yüzden yorulur ve rol döner.</p>
+  <p>Contiki 3.0'da LEACH yoktur. Öğretim amaçlı bir sürüm Rime ile kurulabilir: ADV için <code>broadcast</code>, JOIN ve veri için <code>unicast</code>, round'lar için <code>etimer</code>, seçim için <code>random_rand()</code>. Altta ContikiMAC çalıştığı için steady-state gerçek TDMA değil, ona bir yaklaşımdır.</p>
+  <div class="quiz" id="q-cov-leach-t">
+    <p class="quiz__q">$p = 0.05$, $r \bmod 20 = 15$ ve node $G$'de. $T(n)$ kaç?</p>
+    <button class="quiz__opt">0.05<span class="why">Bu döngünün ilk round'undaki değer. Payda her round küçülür.</span></button>
+    <button class="quiz__opt" data-correct>0.20<span class="why">$0.05/(1 - 0.05 \times 15) = 0.05/0.25 = 0.2$. Final rehberi C72.</span></button>
+    <button class="quiz__opt">0.75<span class="why">Bu $p \times 15$. Paydadan çıkarılan terim, eşik değil.</span></button>
+  </div>
+</section>
+
+<section class="lsec" id="leach-energy" data-min="8">
+  <h2>LEACH ne zaman kazandırır?</h2>
+    <p>Bir biti göndermenin iki ücreti var. <strong>Sabit ücret</strong> $E_{elec}$: devreleri çalıştırmak. Alıcı 1 m'de de olsa 100 m'de de olsa aynıdır ve <em>iki taraf da</em> öder. <strong>Bağırma ücreti</strong>: amplifier. Uzağa ulaşmak için daha yüksek sesle bağırırsın ve bu mesafeyle hızla pahalanır.</p>
+  <p>≈ 88 m'ye kadar bağırma ücreti $d^2$ ile büyür: iki kat uzak, 4 kat pahalı. Daha uzakta yerden yansıyan sinyal doğrudan gelenin bir kısmını söndürür ve ücret $d^4$ ile büyür: iki kat uzak, 16 kat pahalı.</p>
+  <div class="box box--rule">
+    <span class="box__label">Kural · LEACH'in radyo modeli</span>
+    <p>$$E_{TX}(k,d) = kE_{elec} + k\varepsilon_{fs}d^2 \;\;(d &lt; d_0), \qquad kE_{elec} + k\varepsilon_{mp}d^4 \;\;(d \ge d_0)$$</p>
+    <p>$$E_{RX}(k) = kE_{elec}, \qquad d_0 = \sqrt{\varepsilon_{fs}/\varepsilon_{mp}} \approx 87.7\text{ m}$$</p>
+    <p>$E_{elec} = 50$ nJ/bit, $\varepsilon_{fs} = 10$ pJ/bit/m², $\varepsilon_{mp} = 0.0013$ pJ/bit/m⁴, aggregation $E_{DA} = 5$ nJ/bit/sinyal. Burada $k$ bit sayısıdır.</p>
+  </div>
+  <div class="box box--example">
+    <span class="box__label">Örnek · slayt 23: 100 node, 100 m × 100 m, 5 CH, 2,000 bit, BS 100 m'de, bir frame</span>
+    <div class="table-wrap"><table>
+      <tr><th>Adım</th><th>Hesap</th><th>Enerji</th></tr>
+      <tr><td>Üye → CH</td><td>$E[d^2] = M^2/(2\pi \cdot 5) \approx 318$ m²: 100 + 6.4 µJ</td><td>0.106 mJ</td></tr>
+      <tr><td>CH 19 paket alır</td><td>19 × 2,000 × 50 nJ</td><td>1.90 mJ</td></tr>
+      <tr><td>CH 20 sinyali birleştirir</td><td>20 × 2,000 × 5 nJ</td><td>0.20 mJ</td></tr>
+      <tr><td>CH → BS</td><td>0.10 + 2,000 × 0.0013 pJ × 100⁴</td><td>0.36 mJ</td></tr>
+      <tr><td><strong>Bir CH</strong></td><td>üyenin ≈ 23 katı</td><td><strong>2.46 mJ</strong></td></tr>
+      <tr><td><strong>LEACH</strong></td><td>5 × 2.46 + 95 × 0.106</td><td><strong>22.4 mJ</strong></td></tr>
+      <tr><td><strong>Doğrudan</strong></td><td>100 × 0.36</td><td><strong>36 mJ</strong></td></tr>
+    </table></div>
+    <p>Kazanç ≈ %38 ve BS'ye 100 yerine 5 paket gider. 23 kat farka bak: roller dönmeseydi CH'ler ilk ölür, cluster'larını da susturdu.</p>
+  </div>
+    <p><strong>Tabloyu okurken takılınan üç yer:</strong></p>
+  <ul>
+    <li><strong>318 m² nedir?</strong> 5 cluster 10,000 m²'yi paylaşır, her birine 2,000 m² düşer. Bunu merkezinde CH olan bir daire sayarsan üyelerin CH'ye uzaklığının <em>karesinin</em> ortalaması $M^2/(2\pi k_{cl}) = 10{,}000/31.4 = 318$ olur. Enerji $d^2$ ile gittiği için ortalama uzaklığa değil, ortalama kareye ihtiyaç var.</li>
+    <li><strong>Neden 19 alır ama 20 birleştirir?</strong> 20 kişilik cluster'da CH'nin kendi ölçümü de vardır; onu radyodan almaz ama birleştirmeye katar.</li>
+    <li><strong>CH'yi asıl yoran ne?</strong> BS'ye gönderim (0.36) değil, 19 paketi <em>almak</em> (1.90). Toplamın dörtte üçünden fazlası budur.</li>
+  </ul>
+  <div class="w-cov-box" id="w-cov-bs">
+    <p class="w-cov-guess"><b>Önce tahmin et:</b> BS yaklaştıkça LEACH'in üstünlüğü ne olur? Hangi mesafede doğrudan göndermek daha ucuz hâle gelir?</p>
+    <div class="w-cov-ctl"><label>BS mesafesi <input type="range" data-in="d" min="20" max="200" step="5" value="100"><output data-out="d"></output></label></div>
+    <div data-out="bars"></div>
+    <div class="w-cov-out" data-out="text" aria-live="polite"></div>
+    <p class="w-cov-legend">Yukarıdaki tablonun modeli; bütün node'lar BS'ye aynı uzaklıkta sayılır. Set-up mesajları dahil değil.</p>
+  </div>
+    <p>Başa baş mesafe ≈ 76 m'dir. Daha yakında CH'lerin alım yükü boşunadır, daha uzakta doğrudan gönderim hızla pahalılaşır. Hangi protokolün iyi olduğunu radyo modeli belirler: CC2420'de sabit elektronik baskındır, LEACH modelinde uzun mesafede amplifier baskındır.</p>
+  <h3>Kaç cluster ve LEACH'ten sonra ne geldi?</h3>
+  <p>$$k_{opt} = \sqrt{\frac{N}{2\pi}}\,\sqrt{\frac{\varepsilon_{fs}}{\varepsilon_{mp}}}\,\frac{M}{d_{toBS}^2}$$</p>
+    <p>Az cluster olursa üyeler uzaktaki CH'ye bağırır. Çok cluster olursa BS'ye giden pahalı gönderim sayısı artar. $k_{opt}$ bu ikisinin dengesidir. $N = 100$, $M = 100$ m için: BS 75 m'deyken $3.99 \times 87.7 \times 100/75^2 \approx 6.2$; 100 m'de 3.5; 185 m'de 1.0. BS uzaklaştıkça uzun gönderimi daha az node'un yapması istenir.</p>
+  <p>$N = 100$, $M = 100$ m ve BS 75–185 m için 1 ile 6 arası çıkar. $p \approx 0.05$ buradan gelir.</p>
+  <div class="table-wrap"><table>
+    <tr><th>LEACH'in zayıflığı</th><th>Çözen</th></tr>
+    <tr><td>CH sayısı ve yeri şansa bağlı</td><td><strong>LEACH-C</strong>: BS, konum ve enerjiye bakıp merkezi seçer</td></tr>
+    <tr><td>Kalan enerjiye bakmaz; CH'nin BS'ye tek hop'la ulaşması gerekir</td><td><strong>HEED</strong>: olasılık residual energy ile artar, cluster'lar arası multi-hop</td></tr>
+    <tr><td>Değişiklik yokken de periyodik rapor</td><td><strong>TEEN / APTEEN</strong>: eşik aşılınca gönder</td></tr>
+    <tr><td>Cluster overhead'i</td><td><strong>PEGASIS</strong>: tek zincir, round başına bir lider</td></tr>
+  </table></div>
+  <div class="quiz" id="q-cov-leach-bs">
+    <p class="quiz__q">Base station bütün node'lara 20 m uzaklıkta. LEACH hâlâ çekici mi? ($d_0 \approx 87.7$ m)</p>
+    <button class="quiz__opt">Evet, aggregation her zaman kazandırır<span class="why">Aggregation'ın kazancı BS'ye gönderim pahalıysa anlamlı. 20 m'de o gönderim neredeyse sabit elektronik bedelinden ibaret.</span></button>
+    <button class="quiz__opt" data-correct>Çok daha az: $d^4$ terimi yok, CH'lerin fazladan alım ve aggregation bedeli baskın<span class="why">Doğru. Yukarıdaki deneyde mesafeyi 20 m'ye çek ve gör. Final rehberi C84.</span></button>
+    <button class="quiz__opt">Evet, çünkü kısa mesafede amplifier terimi $d^4$ ile büyür<span class="why">$d &lt; d_0$ iken amplifier terimi $d^2$ ile büyür ve 20 m'de çok küçüktür.</span></button>
+  </div>
+  <details class="reveal"><summary>Dene: 4,000 biti 50 m'ye, 100 m'ye göndermek ve almak kaç mJ? (C73)</summary><div>
+    <p>50 m ($&lt; d_0$): $0.2 + 4000 \times 10\text{ pJ} \times 2500 = 0.2 + 0.1 = 0.3$ mJ. 100 m ($\ge d_0$): $0.2 + 4000 \times 0.0013\text{ pJ} \times 10^8 = 0.2 + 0.52 = 0.72$ mJ. Almak: 0.2 mJ.</p>
+  </div></details>
+</section>
+
+<section class="lsec" id="lab9-vineyard" data-min="8">
+  <h2>Lab 9: güç, connectivity ve enerji</h2>
+    <p>Dersin üç iddiası var: güç düşünce menzil daralır, menzil daralınca ağ bir noktada kopar, enerji ise beklediğin kadar düşmez. Lab 9 bunları ölçerek sınar.</p>
+  <p><strong>Lab 9:</strong> Cooja'da 25 Sky mote, 100 m × 100 m, UDGM (50 m TX, 100 m interference). Aynı yerleşim ve seed ile PA_LEVEL 31, 23, 15, 11, 7, 3 denenir. Menziller sırayla 50, 37, 24, 18, 11, 5 m olur.</p>
+    <h3>Uygulama ne yapıyor?</h3>
+<pre><code>cc2420_set_txpower(TXPOWER);
+powertrace_start(CLOCK_SECOND * 10);
+collect_open(&amp;tc, 130, COLLECT_ROUTER, &amp;callbacks);
+if(linkaddr_node_addr.u8[0] == 1 &amp;&amp;
+   linkaddr_node_addr.u8[1] == 0)
+  collect_set_sink(&amp;tc, 1);
+etimer_set(&amp;et, CLOCK_SECOND * 120);   /* ağaç kurulsun */
+PROCESS_WAIT_UNTIL(etimer_expired(&amp;et));
+while(1) {
+  etimer_set(&amp;et, CLOCK_SECOND * 30
+             + random_rand() % (CLOCK_SECOND * 5));
+  PROCESS_WAIT_UNTIL(etimer_expired(&amp;et));
+  packetbuf_clear();
+  packetbuf_copyfrom("reading", 8);
+  collect_send(&amp;tc, 15);
+  printf("SENT seq %u\n", ++sent);
+}</code></pre>
+  <ol>
+    <li>Gücü ayarlar ve her 10 saniyede bir powertrace satırı yazdırır.</li>
+    <li>Rime <code>collect</code> bağlantısını 130 numaralı kanalda açar. Adresi 1.0 olan node kendini sink ilan eder.</li>
+    <li>120 saniye bekler. Collection tree kurulmadan gönderilen paketler PDR'yi haksız yere düşürürdü.</li>
+    <li>30–35 saniyede bir okuma yollar. Rastgele 0–5 saniye, 25 node'un aynı anda göndermesini önler. <code>15</code>, hop başına en fazla yeniden gönderim sayısıdır.</li>
+  </ol>
+  <h3>Deneyi nasıl koşarsın?</h3>
+  <ol>
+    <li>UDGM Distance Loss, sabit random seed (örneğin 123456), success ratio 1.0. Yerleşimi <code>.csc</code> olarak kaydet: seviyeler arasında değişen tek şey güç olsun.</li>
+    <li><code>make lab9.sky TARGET=sky TXPOWER=31</code> ile derle, 15 simülasyon dakikası koştur, Mote output'u dosyaya kaydet.</li>
+    <li>23, 15, 11, 7 ve 3 için tekrarla. Her koşuda yeniden derlemeyi unutma.</li>
+  </ol>
+  <ul>
+    <li><strong>Beklenen:</strong> güç düştükçe önce hop sayısı artar, sonra ağ bölününce PDR çöker. Enerji, TX akımından çok daha az düşer çünkü listening baskındır.</li>
+    <li><strong>PDR</strong> = SINK satırları ÷ SENT satırları.</li>
+    <li><strong>Enerji:</strong> $E = \frac{V}{32768}\left(t_{cpu}I_{cpu} + t_{lpm}I_{lpm} + t_{tx}I_{tx}(PA) + t_{listen}I_{rx}\right)$, $I_{cpu} = 1.8$, $I_{lpm} = 0.0545$, $I_{rx} = 18.8$ mA.</li>
+  </ul>
+  <div class="box box--trap">
+    <span class="box__label">Tuzak · Lab 9'un en yaygın hatası</span>
+    <p>Powertrace <em>süre</em> ölçer, akım ölçmez. Bütün PA_LEVEL'lar için tek bir TX akımı kullanmak deneyin sorduğu farkı siler. $I_{tx}$'i her seviye için tablodan al.</p>
+  </div>
+    <h3>Raporda sorulanlar</h3>
+  <ul>
+    <li><strong>Ağ nerede koptu?</strong> Hop sayısı artarken PDR hâlâ yüksekse ağ tek parçadır. PDR'nin birden çöktüğü seviye kopma noktasıdır; sink'in duyduğu farklı node sayısı da orada düşer.</li>
+    <li><strong>Enerjiyi paylaştır:</strong> TX, listen, CPU, LPM. Listening'in payı güç değişince neredeyse aynı kalır.</li>
+    <li><strong>Hangi seviyeyi sahaya koyardın?</strong> Bağlı kalan en düşük seviyeyi değil, onun bir üstünü. Simülatörde fading yok, sahada var.</li>
+    <li><strong>RX success 0.8 ile tekrar:</strong> mükemmel olmayan link'te retry artar; düşük gücün enerji avantajı daha da erir.</li>
+  </ul>
+  <details class="reveal"><summary>Dene: 10 s'de CPU %1, LPM %99, TX %0.5, listen %2, 3 V. PA 31 ve PA 7'de enerji? (C76)</summary><div>
+    <p>PA 31: $3 \times (0.1 \times 1.8 + 9.9 \times 0.0545 + 0.05 \times 17.4 + 0.2 \times 18.8) = 16.0$ mJ. PA 7'de TX terimi $0.05 \times 9.9$ olur: 14.9 mJ. Güç 15 dB düştü, enerji yalnızca %7.</p>
+    <p class="src">Not: Rehberin cevabı burada "25 dB less power" diyor. PA 7 −15 dBm'dir, fark 15 dB'dir (25 dB olan PA 3'tür). Enerji sonuçları doğru.</p>
+  </div></details>
+</section>
+
+<section class="lsec" id="vineyard" data-min="5">
+  <h2>Bağ (vineyard): plan, karardan başlar</h2>
+  <p>10 ha bağda sorulan soru "her metrekare kaplı mı?" değil, "çiftçi hangi kararı verecek?" sorusudur: don, külleme, sulama, hasat.</p>
+  <div class="table-wrap"><table>
+    <tr><th>Karar</th><th>Ne ölçülür</th><th>Örnekleme</th><th>Kabul edilen gecikme</th></tr>
+    <tr><td>Dondan koruma</td><td>Tomurcuk yüksekliğinde hava sıcaklığı, önce çukur yerler (soğuk hava aşağı akar)</td><td>15 dk; gece 3 °C altında 1–2 dk</td><td>Dakikalar</td></tr>
+    <tr><td>Mildiyö (downy mildew) ilaçlaması</td><td>Yağış, yaprak ıslaklığı, sıcaklık. "3-10" kuralı: ≥ 10 °C, ≥ 10 mm yağış, ≥ 10 cm sürgün</td><td>15 dk</td><td>Saatler</td></tr>
+    <tr><td>Külleme (powdery mildew) ilaçlaması</td><td>Canopy sıcaklığı ve nemi</td><td>15 dk</td><td>Saatler</td></tr>
+    <tr><td>Sulama</td><td>30 ve 60 cm'de toprak nemi</td><td>30–60 dk</td><td>Bir gün</td></tr>
+    <tr><td>Hasat zamanı</td><td>Sıcaklık (growing degree days)</td><td>1 saat</td><td>Günler</td></tr>
+  </table></div>
+  <p>Son iki sütun ağın tasarımını belirler. Yalnızca don alarmı dakikalar içinde ulaşmak zorunda; gerisi toplanıp saatte bir özet olarak gidebilir. Her veriyi don alarmı gibi taşırsan pil boşuna biter.</p>
+  <p>Intel Research 2 acre'lık bir bağda 65 node'lu, 8 hop'a varan bir ağı altı ay çalıştırdı (Beckwith ve ark., 2004). Sonuç: ağ, ancak tarım bilgisine göre tasarlandığında işe yaradı.</p>
+  <ul>
+    <li><strong>Target coverage of zones:</strong> sensörler point sensor ve kararlar bölge bazında verilir. 8 bölge × (1 toprak istasyonu + 3 canopy node) + 8 don node'u + 1 hava istasyonu = <strong>41 node</strong>, artı relay'ler.</li>
+    <li><strong>Neden 3 canopy node?</strong> Biri bozulunca bölge kör kalmaz, üç okumanın birleşimi daha iyi tahmindir ve sırayla uyuyabilirler.</li>
+    <li><strong>Radyo:</strong> yapraklar sinyali zayıflatır. Radyoyu ≈ 2.2 m'ye, canopy'nin üstüne koy, link'leri sıralar boyunca planla, relay ekle, 2-connectivity ve ≥ 15 dB margin hedefle. Ölçümü martta değil <strong>temmuzda</strong> yap.</li>
+    <li><strong>Enerji:</strong> $0.19 + 0.05 + 0.02 = 0.26$ mA → $2500/0.26 \approx 9{,}600$ h ≈ 13 ay. Gateway yakınındaki relay'lere güneş paneli.</li>
+  </ul>
+    <h3>Sahaya çıkmadan kontrol listesi</h3>
+  <ul>
+    <li>Hava sıcaklığı sensörüne radyasyon siperi: güneş vuran sensör havayı değil kendini ölçer.</li>
+    <li>IP67 kutu, ilaçlamaya dayanıklı kablo girişleri.</li>
+    <li>Konumlar kaydedildi ve kontrol edildi.</li>
+    <li>Her link'te ≥ 15 dB fade margin ölçüldü.</li>
+    <li>Gateway şebekede ve yedek pilli. Node pilleri tomurcuk patlamadan önce değişiyor: 13 aylık ömür tam bir sezona yeter.</li>
+    <li>Bağın içinde 802.15.4 mesh, şarap evine LoRa ya da hücresel hat. LoRa'da EU 868 MHz bandının %1 duty cycle sınırı var, yani ham veri değil özet taşır.</li>
+  </ul>
+  <div class="quiz" id="q-cov-vine">
+    <p class="quiz__q">Martta bağda bütün link'ler iyiydi, temmuzda çoğu bozuldu. İlk ne değişmeli?</p>
+    <button class="quiz__opt">Sensing range'i büyük sensör alınmalı<span class="why">Bozulan sensing değil, radyo link'i.</span></button>
+    <button class="quiz__opt">Node'lar daha sık örneklemeli<span class="why">Daha çok paket, kötü link'te daha çok kayıp ve retry demek.</span></button>
+    <button class="quiz__opt" data-correct>Radyolar canopy'nin üstüne alınmalı, relay eklenmeli ve ölçüm tam yapraklıyken yapılmalı<span class="why">Doğru. Yapraklar link'i zayıflatır; plan en kötü mevsime göre yapılır. Final rehberi C83.</span></button>
+  </div>
+</section>
+
+<section class="lsec" id="son-kontrol" data-min="5">
+  <h2>Son kontrol</h2>
+  <p>Önce kâğıtta çöz.</p>
+  <div class="quiz" id="q-cov-f1">
+    <p class="quiz__q">1 ha alana $\lambda = 0.01$ m⁻² yoğunlukta rastgele node bırakıldı, $R_s = 10$ m. Noktaların yaklaşık yüzde kaçı 1-covered?</p>
+    <button class="quiz__opt" data-correct>%95.7<span class="why">$\mu = 0.01 \times \pi \times 100 = \pi$; $1 - e^{-\pi} \approx 0.957$. Final rehberi C62.</span></button>
+    <button class="quiz__opt">%100, çünkü ortalama 3 sensör görüyor<span class="why">Ortalama 3.14 olsa da rastgele dağılımda bazı noktalar hiç görülmez: $e^{-\pi} \approx$ %4.3.</span></button>
+    <button class="quiz__opt">%63<span class="why">Bu $\mu = 1$ için geçerli: $1 - e^{-1}$.</span></button>
+  </div>
+  <div class="quiz" id="q-cov-f2">
+    <p class="quiz__q">Bir biti 60 m'ye taşımak için hangisi daha az enerji harcar? TX: 0 dBm 209, −25 dBm 102 nJ/bit; RX 226 nJ/bit.</p>
+    <button class="quiz__opt">Üç hop, −25 dBm<span class="why">$3 \times (102 + 226) = 984$ nJ. RX bedeli üç kez ödenir.</span></button>
+    <button class="quiz__opt" data-correct>Tek hop, 0 dBm (link varsa)<span class="why">$209 + 226 = 435$ nJ. Final rehberi C71.</span></button>
+    <button class="quiz__opt">Eşit, toplam mesafe aynı<span class="why">CC2420'de bedeli mesafe değil, hop başına sabit elektronik belirler.</span></button>
+  </div>
+  <div class="quiz" id="q-cov-f3">
+    <p class="quiz__q">Bir coverage scheduler, algılamada yedek olan bir node'u uyuttu ve ağın yarısından veri kesildi. Scheduler neyi atladı?</p>
+    <button class="quiz__opt">k-coverage kontrolünü<span class="why">Node algılamada gerçekten yedekti; coverage bozulmadı.</span></button>
+    <button class="quiz__opt" data-correct>Node'un articulation point olup olmadığını<span class="why">Doğru. Uyutmadan önce sink'e erişim de kontrol edilmeli. Final rehberi C81.</span></button>
+    <button class="quiz__opt">MAC duty cycle'ını<span class="why">Sorun radyonun paketler arasında uyuması değil, tek geçiş yolunun kapanması.</span></button>
+  </div>
+  <div class="quiz" id="q-cov-f4">
+    <p class="quiz__q">LEACH'te node'ların yarısı şebekeden besleniyor. Ne yaparsın?</p>
+    <button class="quiz__opt">Hiçbir şey, rotasyon herkese eşit yük verir<span class="why">LEACH homojen node varsayar. Eşit yük, pilli node'u gereksiz yere tüketir.</span></button>
+    <button class="quiz__opt" data-correct>CH rolünü şebekedeki node'lara sabitler ya da seçimi enerjiye göre ağırlıklandırırım<span class="why">Doğru: HEED ve LEACH-C'nin fikri. Final rehberi C85.</span></button>
+    <button class="quiz__opt">$p$'yi 1 yaparım<span class="why">O zaman her node her round CH olur; cluster kalmaz.</span></button>
+  </div>
+  <details class="reveal"><summary>Sözlü anlat: BS 150 m'ye taşınırsa slayt 23'teki tablo nasıl değişir? (C74)</summary><div>
+    <p>Doğrudan gönderim: $0.1 + 2000 \times 0.0013\text{ pJ} \times 150^4 = 1.42$ mJ, 100 node için 142 mJ. Bir CH: $1.90 + 0.20 + 1.42 = 3.52$ mJ. LEACH: $5 \times 3.52 + 95 \times 0.106 \approx 27.7$ mJ. Uzak BS'de pahalı gönderimi 100 yerine 5 node yapar; $d^4$ büyüdükçe bu fark açılır.</p>
+  </div></details>
+  <p>Sırada: gönderilen bit sayısını azaltmak → <a href="in-network-processing.html">In-network processing</a></p>
+</section>
+
+</article>
+<script>
+(() => {
+  "use strict";
+  const rng = (seed) => () => { seed = (seed + 0x6D2B79F5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+
+  // Field: coverage measured on a 2 m grid, connectivity by BFS over links of length ≤ Rc.
+  const field = document.getElementById("w-cov-field");
+  if (field) {
+    const input = (k) => field.querySelector(`[data-in="${k}"]`), out = (k) => field.querySelector(`[data-out="${k}"]`);
+    const L = 100, STEP = 2;
+    let seed = 7;
+    const place = (mode, n, rs) => {
+      if (mode === "random") { const r = rng(seed); return Array.from({ length: n }, () => [r() * L, r() * L]); }
+      const dx = Math.sqrt(3) * rs, dy = 1.5 * rs, nodes = [];
+      for (let row = 0, y = rs / 2; y < L + rs / 2; row++, y += dy)
+        for (let x = row % 2 ? 0 : dx / 2; x < L + dx / 2; x += dx) nodes.push([Math.min(x, L), Math.min(y, L)]);
+      return nodes;
+    };
+    const largestPart = (nodes, rc) => {
+      const seen = new Set();
+      let best = [], parts = 0;
+      nodes.forEach((_, s) => {
+        if (seen.has(s)) return;
+        parts++;
+        const part = [s];
+        seen.add(s);
+        for (let q = 0; q < part.length; q++) nodes.forEach((b, j) => {
+          const a = nodes[part[q]];
+          if (!seen.has(j) && Math.hypot(a[0] - b[0], a[1] - b[1]) <= rc) { seen.add(j); part.push(j); }
+        });
+        if (part.length > best.length) best = part;
+      });
+      return { best: new Set(best), parts };
+    };
+    const draw = () => {
+      const mode = input("mode").value, rs = +input("rs").value, rc = +input("rc").value;
+      const nodes = place(mode, +input("n").value, rs);
+      input("n").disabled = mode === "lattice";
+      out("n").textContent = nodes.length;
+      out("rs").textContent = `${rs} m`;
+      out("rc").textContent = `${rc} m`;
+      let holes = "", covered = 0, total = 0;
+      for (let y = 0; y < L; y += STEP) for (let x = 0; x < L; x += STEP) {
+        total++;
+        if (nodes.some(([a, b]) => Math.hypot(a - x - STEP / 2, b - y - STEP / 2) <= rs)) covered++;
+        else holes += `M${x} ${y}h${STEP}v${STEP}h-${STEP}z`;
+      }
+      const { best, parts } = largestPart(nodes, rc);
+      const disks = nodes.map(([x, y]) => `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${rs}"/>`).join("");
+      const dots = nodes.map(([x, y], i) => `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="1.2" fill="${best.has(i) ? "var(--accent)" : "var(--bg-elevated)"}"/>`).join("");
+      const id = "w-cov-clip";
+      out("svg").innerHTML = `<svg class="w-cov-svg" viewBox="-1 -1 102 102" role="img" aria-label="${nodes.length} sensörün 100 m × 100 m alandaki yerleşimi"><clipPath id="${id}"><rect width="100" height="100"/></clipPath><rect width="100" height="100" fill="var(--bg)"/><g clip-path="url(#${id})"><g fill="var(--info)" fill-opacity=".1">${disks}</g><path d="${holes}" fill="var(--hot)" fill-opacity=".75"/></g><g stroke="var(--accent)" stroke-width=".5">${dots}</g><rect width="100" height="100" fill="none" stroke="var(--border-strong)" stroke-width=".6"/></svg>`;
+      const mu = nodes.length / (L * L) * Math.PI * rs * rs;
+      const formula = mode === "random" ? `Formül: μ = ${mu.toFixed(2)}, beklenen coverage %${(100 * (1 - Math.exp(-mu))).toFixed(1)}. ` : "";
+      out("text").innerHTML = `${formula}Ölçülen: <b>%${(100 * covered / total).toFixed(1)}</b>.<br>Ağ: <b>${parts === 1 ? "tek parça" : `${parts} parça`}</b>. Rc / Rs = ${(rc / rs).toFixed(2)}${rc >= 2 * rs ? " ≥ 2: tam coverage olsaydı connectivity de garantiydi." : " < 2: coverage, connectivity'yi garanti etmez."}`;
+    };
+    for (const k of ["mode", "n", "rs", "rc"]) input(k).addEventListener("input", draw);
+    input("again").addEventListener("click", () => { seed++; draw(); });
+    draw();
+  }
+
+  // LEACH election: one full cycle, every draw made by the same rule the nodes use.
+  const leach = document.getElementById("w-cov-leach");
+  if (leach) {
+    const N = 20, cycle = 10, p = 1 / cycle, r = rng(3), served = new Set(), frames = [];
+    for (let round = 0; round < cycle; round++) {
+      const T = p / (1 - p * round), before = new Set(served), heads = [];
+      for (let n = 0; n < N; n++) if (!before.has(n) && (round === cycle - 1 || r() < T)) heads.push(n);
+      heads.forEach((n) => served.add(n));
+      frames.push({ before, heads, caption: `Round ${round}: G'de <b>${N - before.size}</b> node var, T(n) = 0.1 / (1 − 0.1 × ${round}) = <b>${T.toFixed(3)}</b>. Bu round'un CH'leri: <b>${heads.length ? heads.map((n) => n + 1).join(", ") : "yok"}</b> (${heads.length} tane).${round === cycle - 1 ? " Eşik 1: kalan herkes CH olur." : ""}` });
+    }
+    Lab.stepper(leach, {
+      title: "LEACH seçimi: 20 node, p = 0.1", interval: 1600, frames,
+      render: (f, _, stage) => { stage.innerHTML = `<div class="w-cov-nodes">${Array.from({ length: N }, (_, n) => `<span class="${f.heads.includes(n) ? "ch" : f.before.has(n) ? "out" : ""}">${n + 1}</span>`).join("")}</div>`; },
+    });
+  }
+
+  // LEACH against direct transmission, one frame, with the numbers of the worked example (mJ).
+  const bs = document.getElementById("w-cov-bs");
+  if (bs) {
+    const BITS = 2000, ELEC = 50e-6, FS = 10e-9, MP = 0.0013e-9, DA = 5e-6, D0 = Math.sqrt(FS / MP);
+    const tx = (d) => BITS * (ELEC + (d < D0 ? FS * d * d : MP * d ** 4));
+    const member = BITS * (ELEC + FS * 1e4 / (2 * Math.PI * 5));
+    const slider = bs.querySelector('[data-in="d"]');
+    const draw = () => {
+      const d = +slider.value, head = 19 * BITS * ELEC + 20 * BITS * DA + tx(d);
+      const cost = { LEACH: 5 * head + 95 * member, Doğrudan: 100 * tx(d) }, max = Math.max(...Object.values(cost));
+      bs.querySelector('[data-out="d"]').textContent = `${d} m`;
+      bs.querySelector('[data-out="bars"]').innerHTML = `<svg class="w-cov-svg" viewBox="0 0 440 74" role="img" aria-label="LEACH ${cost.LEACH.toFixed(1)} mJ, doğrudan ${cost.Doğrudan.toFixed(1)} mJ">${Object.entries(cost).map(([name, mJ], i) => `<text x="0" y="${24 + i * 34}" font-size="13" fill="var(--fg)">${name}</text><rect x="84" y="${9 + i * 34}" width="${(250 * mJ / max).toFixed(1)}" height="22" rx="4" fill="${i ? "var(--hot)" : "var(--info)"}"/><text x="${(92 + 250 * mJ / max).toFixed(1)}" y="${25 + i * 34}" font-size="13" fill="var(--fg)">${mJ.toFixed(1)} mJ</text>`).join("")}</svg>`;
+      const gain = 100 * (1 - cost.LEACH / cost.Doğrudan);
+      bs.querySelector('[data-out="text"]').innerHTML = `${d < D0 ? "d < d₀: amplifier terimi d² ile büyür." : "d ≥ d₀: amplifier terimi d⁴ ile büyür."} ${gain > 0 ? `LEACH <b>%${gain.toFixed(0)}</b> daha az harcar.` : `LEACH <b>%${(-gain).toFixed(0)}</b> daha <b>fazla</b> harcar.`}`;
+    };
+    slider.addEventListener("input", draw);
+    draw();
+  }
+})();
+</script>

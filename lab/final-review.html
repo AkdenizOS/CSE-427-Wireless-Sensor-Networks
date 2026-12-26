@@ -8,10 +8,10 @@
   </style>
 <header class="lesson-head">
           <div class="lesson-head__meta"><span class="src">~63 dk · 11 bölüm</span></div>
-          <h1>CSE 427 final hazırlığı</h1>
+          <h1>Genel tekrar: bir ağ, on bir soru</h1>
           <p class="lead">Bir serada A ve C sensörleri ölçümlerini B üzerinden toplayıcı R’ye ulaştırıyor. A’nın sinyali güçlü görünüyor ama R’de bazı ölçümler eksik. Nerede ve neden kaybolduklarını bulabilir misin?</p>
           <p>Her bölümde aynı ağı başka bir açıdan inceleyeceksin. Önce küçük bir hesap yap, sonra sonucun hangi varsayıma dayandığını söyle ve kendini dene.</p>
-          <p class="src">Ders deposunun sınav tablosunda final tarihi ve kapsamı açık bırakılmış. Çalışma, haftalık plandaki 1–10. haftaları temel alıyor. 11–14. haftalar, planın kısaltılabileceğini belirttiği ek çalışma başlıkları. Sayfadaki sorular Lab için yazıldı. <a href="https://github.com/AkdenizOS/CSE-427-Wireless-Sensor-Networks/blob/main/exams/README.md">Sınav kaydı</a> · <a href="https://github.com/AkdenizOS/CSE-427-Wireless-Sensor-Networks/blob/main/course-info.md">Ders planı</a> · <a href="https://github.com/AkdenizOS/CSE-427-Wireless-Sensor-Networks/blob/main/weeks/11-security-foundations.md">Hafta planı notu</a></p>
+          <p class="src">Not: Radyodan güvenliğe bütün dönemi tek bir ağ üzerinde bağlar. 2026 finalinin kapsamı daha dar: <a href="final-map.html">Final haritası</a>. Sayfadaki sorular Lab için yazıldı.</p>
         </header>
 
 <article class="lesson">
@@ -51,7 +51,7 @@
                 <tr><th scope="row">Uyku</th><td>0,90</td><td>0,02 mA</td><td>0,018 mA</td></tr>
               </tbody>
             </table></div>
-            <p>Radyo ortalaması 1,998 mA. MCU ve diğer bileşenler toplamda 0,50 mA daha ekliyorsa düğümün ortalaması yaklaşık 2,50 mA. Pilin kullanılabilir kapasitesi 2.400 mAh ise doğrusal tahmin $2400/2{,}498approx961$ saat, yaklaşık 40 gün. Bu işlem kapasitenin akıma ve sıcaklığa göre değişimi, pilin kesme gerilimi ve kısa akım tepeleri hesap dışında kaldığı için bir model sonucudur. 3 V sabit beslemede $E=VIt$ ile düğümün 1 saniyelik harcaması yaklaşık 7,49 mJ olur.</p>
+            <p>Radyo ortalaması 1,998 mA. MCU ve diğer bileşenler toplamda 0,50 mA daha ekliyorsa düğümün ortalaması yaklaşık 2,50 mA. Pilin kullanılabilir kapasitesi 2.400 mAh ise doğrusal tahmin $2400/2{,}498\approx961$ saat, yaklaşık 40 gün. Bu işlem kapasitenin akıma ve sıcaklığa göre değişimi, pilin kesme gerilimi ve kısa akım tepeleri hesap dışında kaldığı için bir model sonucudur. 3 V sabit beslemede $E=VIt$ ile düğümün 1 saniyelik harcaması yaklaşık 7,49 mJ olur.</p>
             <div class="box box--rule">
               <span class="box__label">Powertrace okuma</span>
               <p>Biriken <code>Energest</code> sayaçlarında iki örneğin farkını al. Sayaçlara ait saniyedeki tick sayısını kullanarak farkı saniyeye çevir. Aynı pencereyi payda yap. CPU/düşük güç durumu ile radyo TX/RX sürelerini ayrı bileşenler olarak hesapla ve çakışmayı doğru yorumla. Energest radyo <code>LISTEN</code> süresi, hem paket alınan hem de kanalın boş olduğu aralıkları içerebilir.</p>
@@ -183,7 +183,7 @@
               <button class="quiz__opt">RPL sürümünü A’dan yükseltip tüm ağı baştan kurmak.<span class="why">A kök değil. Kökün başlattığı genel onarıma geçmeden önce bir yerel çözüm var.</span></button>
               <button class="quiz__opt">Rank’ı daha yüksek olan ilk komşuya göndermek.<span class="why">Yukarı iletimde ebeveynin Rank’ı daha küçük olmalı. Bağlantının duyulması tek başına yeterli değil.</span></button>
             </div>
-            <p class="src">İlgili kaynaklar · <a href="https://github.com/AkdenizOS/CSE-427-Wireless-Sensor-Networks/blob/main/weeks/08-routing-ii-robustness-and-mobility.md">W8 okuma planı · Karl ve Willig §10, §11.5–11.6</a> · <a href="https://www.rfc-editor.org/rfc/rfc6550.html#section-3.2.2">RFC 6550 · Onarım</a></p>
+            <p class="src">İlgili kaynaklar · Karl ve Willig §10, §11.5–11.6 · <a href="https://www.rfc-editor.org/rfc/rfc6550.html#section-3.2.2">RFC 6550 · Onarım</a></p>
           </section>
 
           <section class="lsec" id="guvenilirlik" data-min="6">
@@ -214,7 +214,7 @@
               <button class="quiz__opt">ACK var, kuyruk boş kalır.<span class="why">ACK başarılı bir denemeyi bildirir. Geliş ve servis dengesi ayrıca hesaplanır.</span></button>
               <button class="quiz__opt" data-correct>Ortalama geliş kapasiteye eşit. Dalgalanma için kapasite payı yok.<span class="why">$\mu=3$ ve $\lambda=3$ olduğundan $\rho=1$. Uygulama hedefi için ek servis payı veya daha düşük geliş gerekir.</span></button>
             </div>
-            <p class="src">İlgili kaynaklar · <a href="https://github.com/AkdenizOS/CSE-427-Wireless-Sensor-Networks/blob/main/weeks/09-transport-and-reliability.md">W9 okuma planı · Karl ve Willig §13.1, §13.3–13.5</a> · <a href="tsch-6tisch-industrial.html">Lab · Çizelgede kapasite</a></p>
+            <p class="src">İlgili kaynaklar · Karl ve Willig §13.1, §13.3–13.5 · <a href="tsch-6tisch-industrial.html">Lab · Çizelgede kapasite</a></p>
           </section>
 
           <section class="lsec" id="zaman" data-min="6">
@@ -246,7 +246,7 @@
               <button class="quiz__opt" data-correct>1,80 ms.<span class="why">Biri +15, diğeri −15 ppm ise bağıl fark 30 ppm. $30\cdot10^{-6}\times60$ s = 1,80 ms.</span></button>
               <button class="quiz__opt">0 ms.<span class="why">Sapmalar aynı işaret ve değerdeyse fark sıfır olabilir. Soru en kötü durumu soruyor.</span></button>
             </div>
-            <p class="src">İlgili kaynaklar · <a href="https://github.com/AkdenizOS/CSE-427-Wireless-Sensor-Networks/blob/main/weeks/10-time-synchronization.md">W10 okuma planı · Karl ve Willig §8, Dargie ve Poellabauer §9</a> · <a href="https://www.usenix.org/conference/osdi-02/fine-grained-network-time-synchronization-using-reference-broadcasts">RBS</a> · <a href="https://graphics.stanford.edu/courses/cs321/Private/Readings/Srivastava_TimeSynch.pdf">TPSN</a> · <a href="https://graphics.stanford.edu/courses/cs321/Private/Readings/Maroti_M_11_3_2004_The_Floodi.pdf">FTSP</a></p>
+            <p class="src">İlgili kaynaklar · Karl ve Willig §8, Dargie ve Poellabauer §9 · <a href="https://www.usenix.org/conference/osdi-02/fine-grained-network-time-synchronization-using-reference-broadcasts">RBS</a> · <a href="https://graphics.stanford.edu/courses/cs321/Private/Readings/Srivastava_TimeSynch.pdf">TPSN</a> · <a href="https://graphics.stanford.edu/courses/cs321/Private/Readings/Maroti_M_11_3_2004_The_Floodi.pdf">FTSP</a></p>
           </section>
 
           <section class="lsec" id="guvenlik" data-min="5">
@@ -265,7 +265,7 @@
               <button class="quiz__opt" data-correct>Tazelik denetimi ve işlenen sıra numaralarını izlemek.<span class="why">Tekrar penceresi bu güvenlik bağlamında 42’nin işlendiğini gösterir.</span></button>
               <button class="quiz__opt">MAC ACK isteğini kapatmak.<span class="why">MAC ACK komşu teslimiyle ilgilidir. Uygulamanın aynı işlemi iki defa yürütmesini engellemez.</span></button>
             </div>
-            <p class="src">İlgili kaynaklar · <a href="https://github.com/AkdenizOS/CSE-427-Wireless-Sensor-Networks/blob/main/weeks/11-security-foundations.md">W11 · Güvenlik temelleri</a> · <a href="https://github.com/AkdenizOS/CSE-427-Wireless-Sensor-Networks/blob/main/weeks/12-secure-wsn-protocols.md">W12 · Güvenli protokoller</a> · <a href="https://www.rfc-editor.org/rfc/rfc8613.html">RFC 8613 · CoAP uçtan uca koruma örneği</a></p>
+            <p class="src">İlgili kaynaklar · <a href="https://www.rfc-editor.org/rfc/rfc8613.html">RFC 8613 · CoAP uçtan uca koruma örneği</a></p>
           </section>
 
           <section class="lsec" id="son-kontrol" data-min="6">
@@ -293,7 +293,7 @@
               <button class="quiz__opt" data-correct>Alarmın üretim, ilk hücre, B’de varış ve R’de teslim zamanlarını yan yana kaydet.<span class="why">Düşük kuyruk ve ortalama kapasite payıyla birlikte bu iz, yuva beklemesini, saat hatasını ve yeniden deneme gecikmesini ayırmaya yardım eder. Damgaların karşılaştırılabilirliğini kontrol et.</span></button>
               <button class="quiz__opt">Yalnızca B’deki ortalama RSSI’yi ölç. Yüksekse gecikme sorunu bitmiştir.<span class="why">RSSI alınan sinyal gücünü gösterir. Yuva sırasını ve yeniden deneme sürelerini zamana bağlamaz.</span></button>
             </div>
-            <p class="src">İlgili kaynaklar · <a href="https://github.com/AkdenizOS/CSE-427-Wireless-Sensor-Networks/blob/main/weeks/13-data-processing-and-edge-intelligence.md">W13 · Veri birleştirme ve uçta işleme</a> · <a href="https://github.com/AkdenizOS/CSE-427-Wireless-Sensor-Networks/blob/main/weeks/14-integration-and-project-demo.md">W14 · Deney ve tekrarlanabilirlik</a></p>
+            <p class="src">İlgili kaynaklar · <a href="in-network-processing.html">In-network processing</a></p>
           </section>
         </article>
 

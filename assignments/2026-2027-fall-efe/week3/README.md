@@ -24,4 +24,4 @@ same topology, save Mote Output (File → Save to file), then
 python3 powertrace_to_csv.py scenario-a.txt scenario-a.csv
 ```
 
-Lab steps and submission rules: [weeks/03](../../../weeks/03-energy.md).
+Lab steps: [week 3 lab slides](../../../resources/2026-2027-fall/Week_3_Energy_Lab_Tutorial_InstantContiki3_Cooja_STYLE_FIXED.pptx).
