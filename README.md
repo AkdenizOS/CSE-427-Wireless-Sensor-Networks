@@ -8,12 +8,15 @@ Akdeniz University, Faculty of Engineering, Computer Engineering (English)
 
 ## Grading
 
-| Component | Weight |
-|-----------|--------|
-| Monday theory attendance | 10% |
-| Thursday practice attendance | 10% |
-| Midterm | **40%** |
-| Final | **40%** |
+| Component | Weight | What goes in |
+|-----------|--------|--------------|
+| Assignments | 10% | average of assignments 1–4 |
+| Attendance | 10% | classes attended, measured against 10 (12 took place) |
+| Midterm | **40%** | midterm + 0.2 × assignments |
+| Final | **40%** | 0.8 × (final + bonus) + 0.2 × assignment 5 ([6LoWPAN](weeks/06-naming-addressing-and-6lowpan.md)) |
+
+Source: the instructor's December 2026 announcements and grade sheet; the term had five assignments. Midterm points above
+100 carry over to the final as bonus.
 
 **Practice attendance by video.** If you cannot attend the Thursday session, you may
 submit a video of your work instead; depending on its quality and completeness you may
@@ -39,6 +42,11 @@ Monday, **September 21** — regular attendance applies from that date.
 
 The syllabus is in the [week 1 slides](resources/2026-2027-fall/Week_1_WSN_Introduction_Hardware_Anatomy.pptm).
 The instructor aims to complete at least the first 10 weeks as planned.
+
+In Fall 2026-2027 the lectures after week 7 covered **coverage and topology control** (notes in
+[weeks/08](weeks/08-routing-ii-robustness-and-mobility.md)) and **in-network processing** (notes in
+[weeks/13](weeks/13-data-processing-and-edge-intelligence.md)); the instructor's material numbers
+them weeks 8–10 ([slides](resources/2026-2027-fall/WSN_Weeks9-10_Coverage_InNetwork_Processing_Self_Study.pptx)).
 
 | # | Topic | Note |
 |---|-------|------|
@@ -109,4 +117,4 @@ shared plan — which is the point.
 
 | Term | Instructor | Schedule | Midterm | Final | Notes |
 |------|-----------|----------|---------|-------|-------|
-| Fall 2026-2027 | Manolya Atalay | Mon theory · Thu practice | 4 Nov 2026 · [study guide](https://manolya.github.io/WSNMidtermStudyGuide/) | TBD | Efe — in every week file |
+| Fall 2026-2027 | Manolya Atalay | Mon theory · Thu practice | 4 Nov 2026 · [study guide](https://manolya.github.io/WSNMidtermStudyGuide/) | 28 Dec 2026 · [study guide](https://manolya.github.io/CSE427_Final_Exam_Guide/index.html) | Efe — in every week file |

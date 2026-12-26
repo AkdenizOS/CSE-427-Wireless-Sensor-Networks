@@ -1,0 +1,1166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CSE427 Weeks 6–10 Guide</title>
+<meta name="claude:search" content="A study guide for a wireless sensor networks course covering 6LoWPAN Neighbor Discovery, CoAP, MQTT-SN, RPL routing with ETX and Trickle, coverage and topology control with LEACH, and in-network processing with TAG aggregation and event detection. Clean static reading layout with a route-map contents list, a formula sheet and a large bank of practice questions whose answers open on demand. Also a revision sheet, exam prep notes or question bank.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0e1116);--ink:light-dark(#14171a,#e8ecf1);--mut:light-dark(#59626c,#9aa5b1);--ln:light-dark(#e2e6ea,#262d36);--soft:light-dark(#f4f6f8,#151a21);--r:light-dark(#e6261f,#ff5a4f);--b:light-dark(#0a5cff,#6b9bff);--g:light-dark(#00a05a,#2fcf87);--a:#ffb400;--k:light-dark(#14171a,#e8ecf1)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:24px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.6 Figtree,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+h1,h2,h3,h4{line-height:1.15;margin:0}
+h2{font-size:clamp(28px,4vw,40px);font-weight:800}
+h3{font-size:21px;font-weight:700;margin:36px 0 8px}
+h4{font-size:17px;font-weight:700;margin:22px 0 6px}
+p{margin:8px 0}
+a{color:inherit}
+code{font:.9em ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;background:var(--soft);padding:1px 5px;border-radius:4px;overflow-wrap:anywhere}
+.wrap{max-width:860px;margin:0 auto;padding:0 max(16px,4vw)}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px;margin:10px 0}
+th,td{text-align:left;vertical-align:top;padding:7px 10px;border-bottom:1px solid var(--ln)}
+th{font-weight:700;background:var(--soft)}
+ul,ol{padding-left:22px;margin:8px 0}li{margin:3px 0}
+.k{font-weight:700}
+.note{color:var(--mut);font-size:15px}
+.eq{font:600 16px/1.5 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;background:var(--soft);padding:10px 14px;border-radius:8px;margin:10px 0;overflow-x:auto;white-space:pre-wrap}
+figure{margin:16px 0}figcaption{color:var(--mut);font-size:14px;margin-top:6px}
+svg{display:block;max-width:100%;height:auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media(max-width:600px){table{font-size:13.5px}th,td{padding:6px 7px}}
+</style>
+</head>
+<body>
+<style>
+.toc{position:fixed;top:0;left:0;bottom:0;z-index:20;width:min(300px,86vw);overflow-y:auto;overscroll-behavior:contain;background:var(--bg);padding:20px 16px 28px;border-right:1px solid var(--ln);transform:translateX(-105%);transition:transform .2s;box-shadow:0 0 40px rgb(0 0 0/.25)}
+.toc.open{transform:none}
+.toc .ttl{font-size:13px;font-weight:700;color:var(--mut);margin:0 0 12px}
+.toc .grp{border-left:5px solid var(--c);padding:0 0 12px 12px}
+.toc a{display:block;text-decoration:none;color:var(--mut);font-size:14px;line-height:1.35;padding:3px 0}
+.toc .g{font-weight:700;font-size:15px;color:var(--ink);padding-bottom:4px}
+.toc a:hover{color:var(--ink)}
+.toc a.on{color:var(--ink);font-weight:700}
+.toc a:focus-visible,.tbtn:focus-visible{outline:3px solid var(--b);outline-offset:2px}
+.topbar{position:sticky;top:0;z-index:10;background:var(--bg);border-bottom:1px solid var(--ln);padding:6px max(16px,4vw)}
+.tbtn{font:600 15px Figtree,system-ui,sans-serif;color:var(--ink);background:var(--soft);border:1px solid var(--ln);border-radius:999px;min-height:44px;padding:0 16px;display:flex;align-items:center;gap:10px;cursor:pointer;max-width:100%}
+.tbtn span{color:var(--mut);font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.scrim{position:fixed;inset:0;z-index:15;background:rgb(0 0 0/.35);display:none}
+.scrim.open{display:block}
+html{scroll-padding-top:68px}
+@media(min-width:900px){
+html{scroll-padding-top:24px}
+body{padding-left:260px}
+.topbar,.scrim{display:none!important}
+.toc{width:260px;transform:none;box-shadow:none}
+}
+@media print{.toc,.topbar,.scrim{display:none!important}body{padding-left:0}}
+</style>
+<div class="topbar"><button class="tbtn" id="tbtn" type="button" aria-controls="toc" aria-expanded="false">☰ Contents <span id="tcur"></span></button></div>
+<div class="scrim" id="scrim"></div>
+<nav class="toc" id="toc" aria-label="Contents">
+<p class="ttl">CSE 427 · Weeks 6–10</p>
+<div class="grp" style="--c:var(--r)"><a class="g" href="#w6">Week 6 · Naming, part 2</a><a href="#nd">Neighbor Discovery</a><a href="#coap">CoAP</a><a href="#mqttsn">MQTT-SN</a><a href="#choose">Choosing a protocol</a></div>
+<div class="grp" style="--c:var(--b)"><a class="g" href="#w7">Week 7 · Routing and RPL</a><a href="#coll">Collection</a><a href="#etx">ETX</a><a href="#rpl">DODAG and Rank</a><a href="#of">Objective functions</a><a href="#msgs">Control messages</a><a href="#trickle">Trickle</a><a href="#down">Downward routes</a><a href="#path">Pathologies</a></div>
+<div class="grp" style="--c:var(--g)"><a class="g" href="#cov">Coverage and topology control</a><a href="#ranges">Two ranges</a><a href="#ktypes">Coverage types</a><a href="#density">Density</a><a href="#sleep">Sleep scheduling</a><a href="#tpc">TX power</a><a href="#leach">LEACH</a><a href="#lab9">Lab 9 and vineyard</a></div>
+<div class="grp" style="--c:var(--a)"><a class="g" href="#w10">Week 10 · In-network processing</a><a href="#bits">Cost of bits</a><a href="#tag">TAG</a><a href="#comp">Compression</a><a href="#event">Event detection</a><a href="#tinyml">TinyML</a><a href="#lab10">Lab 10 and vehicles</a></div>
+<div class="grp" style="--c:var(--k)"><a class="g" href="#formulas">Formula sheet</a></div>
+<div class="grp" style="--c:var(--k)"><a class="g" href="#qa">Questions</a><a href="#qa">Week 6 questions</a><a href="#qb">Week 7 questions</a><a href="#qc">Coverage questions</a><a href="#qd">Week 10 questions</a><a href="#qx">Mixed questions</a></div>
+</nav>
+
+<style>
+.hero{padding:clamp(28px,5vw,64px) max(16px,5vw) clamp(24px,4vw,48px);border-bottom:6px solid var(--k)}
+.hero .in{max-width:1180px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:clamp(24px,5vw,72px);align-items:start}
+.hero h1{font-size:clamp(34px,5.4vw,54px);font-weight:800;line-height:1.04;letter-spacing:-.01em}
+.hero .lede{font-size:18px;margin:16px 0;max-width:34em}
+.hero ul{color:var(--mut);font-size:15.5px}
+.map{list-style:none;margin:0;padding:0}
+.map>li{position:relative;margin:0;padding:0 0 14px 34px;border-left:8px solid var(--c)}
+.map>li:last-child{padding-bottom:0}
+.map>li::before{content:"";position:absolute;left:-17px;top:2px;width:26px;height:26px;border-radius:50%;background:var(--bg);border:6px solid var(--c)}
+.map b{display:block;font-size:19px;line-height:1.3}
+.map span{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:15px;color:var(--mut)}
+.map a{text-decoration:none}.map a:hover{text-decoration:underline}
+@media(max-width:1180px){.hero .in{grid-template-columns:minmax(0,1fr)}}
+@media(min-width:900px){.hero{padding-left:0;padding-right:0}.hero .in{grid-template-columns:minmax(0,1fr);max-width:860px;padding:0 max(16px,4vw)}.hero .map{display:none}}
+</style>
+<header class="hero">
+<div class="in">
+<div>
+<h1>CSE 427 study guide: from Neighbor Discovery to in-network processing</h1>
+<p class="lede">Week 6 from Neighbor Discovery onward, Week 7 routing and RPL, coverage and topology control, and Week 10 in-network processing. Each idea is explained once; the formula sheet and 309 practice questions follow.</p>
+<ul>
+<li>Coverage and topology control appear as Week 8 in the lecture deck and Week 9 in the self-study edition. It is one topic here.</li>
+<li>Answers stay closed until you open them. Printing the page prints them open.</li>
+<li>Questions from the decks' own self-checks are marked <i>deck</i>.</li>
+</ul>
+</div>
+<ol class="map">
+<li style="--c:var(--r)"><a href="#w6"><b>Week 6 · Naming, part 2</b></a><span><a href="#nd">Neighbor Discovery</a><a href="#coap">CoAP</a><a href="#mqttsn">MQTT-SN</a><a href="#choose">Choosing a protocol</a></span></li>
+<li style="--c:var(--b)"><a href="#w7"><b>Week 7 · Routing I: collection and RPL</b></a><span><a href="#coll">Collection</a><a href="#etx">ETX</a><a href="#rpl">DODAG and Rank</a><a href="#of">Objective functions</a><a href="#msgs">Control messages</a><a href="#trickle">Trickle</a><a href="#down">Downward routes</a><a href="#path">Pathologies</a></span></li>
+<li style="--c:var(--g)"><a href="#cov"><b>Coverage and topology control</b></a><span><a href="#ranges">Two ranges</a><a href="#ktypes">Coverage types</a><a href="#density">Density</a><a href="#sleep">Sleep scheduling</a><a href="#tpc">TX power</a><a href="#leach">LEACH</a><a href="#lab9">Lab 9 and vineyard</a></span></li>
+<li style="--c:var(--a)"><a href="#w10"><b>Week 10 · In-network processing</b></a><span><a href="#bits">Cost of bits</a><a href="#tag">TAG</a><a href="#comp">Compression</a><a href="#event">Event detection</a><a href="#tinyml">TinyML</a><a href="#lab10">Lab 10 and vehicles</a></span></li>
+<li style="--c:var(--k)"><a href="#formulas"><b>Formula sheet and questions</b></a><span><a href="#formulas">Formulas</a><a href="#qa">Week 6</a><a href="#qb">Week 7</a><a href="#qc">Coverage</a><a href="#qd">Week 10</a><a href="#qx">Mixed</a></span></li>
+</ol>
+</div>
+</header>
+
+
+<style>
+.sec{border-top:10px solid var(--c);padding:clamp(28px,4vw,52px) 0 12px}
+.sec>.wrap>h2{margin-bottom:6px}
+.sec .sub{color:var(--mut);font-size:17px;margin-bottom:6px}
+.sec h3{display:flex;align-items:center;gap:10px}
+.sec h3::before{content:"";flex:none;width:16px;height:16px;border-radius:50%;border:4px solid var(--c);background:var(--bg)}
+.duo{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px 24px}
+.duo>div{border-top:1px solid var(--ln);padding-top:8px}
+.bars{display:grid;gap:6px;margin:10px 0}
+.bar{display:grid;grid-template-columns:minmax(0,9.5em) minmax(0,1fr) 4.2em;gap:10px;align-items:center;font-size:15px}
+.bar i{display:block;height:16px;border-radius:3px;background:var(--c)}
+.bar em{font-style:normal;text-align:right;font-variant-numeric:tabular-nums}
+.steps{list-style:none;padding:0;counter-reset:s;display:grid;gap:6px}
+.steps li{counter-increment:s;display:grid;grid-template-columns:30px minmax(0,1fr);gap:10px;margin:0}
+.steps li::before{content:counter(s);width:26px;height:26px;border-radius:50%;background:var(--c);color:#fff;font-weight:700;font-size:14px;display:grid;place-items:center}
+</style>
+
+<style>
+.seq text{font:600 13px Figtree,system-ui,sans-serif;fill:var(--ink)}
+.seq .m{font-weight:500;font-size:12.5px}
+.seq .life{stroke:var(--mut);stroke-dasharray:4 4}
+.seq .ar{stroke:var(--c);stroke-width:2.2;fill:none;marker-end:url(#ah)}
+.seq .box{fill:var(--soft);stroke:var(--ln)}
+.steps li::before{color:var(--on,light-dark(#fff,#0e1116))}
+</style>
+<section class="sec" id="w6" style="--c:var(--r)">
+<div class="wrap">
+<h2>Week 6 · Naming, part 2</h2>
+<p class="sub">How a constrained IPv6 node finds routers and registers its address, and the two application protocols that run on top: CoAP and MQTT-SN.</p>
+
+<h3 id="nd">Neighbor Discovery: from multicast to registration</h3>
+<p><span class="k">IPv6 Neighbor Discovery (ND, RFC 4861)</span> is IPv6's toolkit for the link. It uses five ICMPv6 messages: Router Solicitation (RS), Router Advertisement (RA), Neighbor Solicitation (NS), Neighbor Advertisement (NA) and Redirect. With them it does seven jobs:</p>
+<div class="scroll"><table>
+<tr><th>Job</th><th>What it means</th></tr>
+<tr><td>Router discovery</td><td>Hosts find routers (RS asks, RA answers).</td></tr>
+<tr><td>Prefix discovery</td><td>RAs say which prefixes are on the link, e.g. 2001:db8:1::/64.</td></tr>
+<tr><td>Address resolution</td><td>IPv6 address → link-layer address with NS/NA (IPv6's ARP).</td></tr>
+<tr><td>Neighbor reachability detection</td><td>Check that a neighbour is still there.</td></tr>
+<tr><td>Address autoconfiguration (SLAAC)</td><td>Address = advertised prefix + own interface identifier.</td></tr>
+<tr><td>Duplicate Address Detection (DAD)</td><td>Check nobody else uses the address before using it.</td></tr>
+<tr><td>Redirect</td><td>A router points a host to a better first hop.</td></tr>
+</table></div>
+
+<h4>Why classic ND is expensive in a WSN</h4>
+<p>Classic ND assumes that multicast is cheap, nodes are awake, everyone on the link hears everyone, and links are transitive. In a low-power network none of these hold:</p>
+<ul>
+<li>Nodes sleep, so they miss multicasts unless these are repeated or flooded.</li>
+<li>One multicast wakes many nodes that do not care about it.</li>
+<li>Links are asymmetric (A hears B, B does not hear A) and non-transitive (A–B and B–C work, A–C does not), so "the link" is not well defined.</li>
+<li>RAM holds only a handful of neighbour entries.</li>
+</ul>
+<p>Result: periodic multicast RAs drain batteries, multicast DAD may never reach the node that already owns the address, and neighbour caches overflow.</p>
+
+<h4>6LoWPAN ND (RFC 6775, updated by RFC 8505)</h4>
+<p>It replaces multicast-heavy behaviour with <span class="k">host-initiated unicast registration and bounded state</span>. Three logical roles (one device may play several):</p>
+<ul>
+<li><span class="k">6LN</span> (6LoWPAN Node): a constrained host or simple node. It registers its addresses.</li>
+<li><span class="k">6LR</span> (6LoWPAN Router): serves nearby 6LNs, keeps their registrations and reachability.</li>
+<li><span class="k">6LBR</span> (6LoWPAN Border Router): connects to another IPv6 network; the authority for prefixes, contexts and network-wide duplicate checks; often also the RPL root.</li>
+</ul>
+<figure>
+<svg class="seq" viewBox="0 0 640 250" role="img" aria-label="Address registration: 6LN sends NS with EARO to 6LR, 6LR sends DAR to 6LBR, 6LBR replies DAC, 6LR replies NA with status">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--r)"/></marker></defs>
+<rect class="box" x="30" y="10" width="120" height="34" rx="6"/><text x="90" y="32" text-anchor="middle">6LN</text>
+<rect class="box" x="260" y="10" width="120" height="34" rx="6"/><text x="320" y="32" text-anchor="middle">6LR</text>
+<rect class="box" x="490" y="10" width="120" height="34" rx="6"/><text x="550" y="32" text-anchor="middle">6LBR</text>
+<line class="life" x1="90" y1="44" x2="90" y2="240"/><line class="life" x1="320" y1="44" x2="320" y2="240"/><line class="life" x1="550" y1="44" x2="550" y2="240"/>
+<line class="ar" x1="92" y1="80" x2="316" y2="80"/><text class="m" x="200" y="72" text-anchor="middle">NS + EARO (address, ID, lifetime)</text>
+<line class="ar" x1="322" y1="124" x2="546" y2="124"/><text class="m" x="434" y="116" text-anchor="middle">DAR (EDAR)</text>
+<text class="m" x="560" y="156">checks table</text>
+<line class="ar" x1="548" y1="186" x2="324" y2="186"/><text class="m" x="434" y="178" text-anchor="middle">DAC (EDAC): ok or duplicate</text>
+<line class="ar" x1="318" y1="226" x2="94" y2="226"/><text class="m" x="200" y="218" text-anchor="middle">NA + status</text>
+</svg>
+<figcaption>Address registration replaces multicast DAD. ARO/EARO = (Extended) Address Registration Option; DAR/DAC = Duplicate Address Request/Confirmation.</figcaption>
+</figure>
+<p>The 6LR learns exactly which neighbour owns which address, so registration also replaces multicast address resolution.</p>
+<ul>
+<li><span class="k">Lifetime:</span> a registration expires unless renewed. This bounds memory, cleans up after failed or departed nodes, lets addresses be reused safely and avoids permanent stale routes. Short lifetimes clean up fast but cost more re-registration traffic.</li>
+<li><span class="k">Duplicates:</span> if another node (different unique ID) already holds the address, registration fails and the node picks another address.</li>
+<li><span class="k">Routing integration:</span> a 6LR can advertise a host route into RPL for an RPL-unaware leaf.</li>
+</ul>
+<h4>Router Advertisements and the neighbour cache</h4>
+<p>An RA can carry prefixes, default-router availability, address-configuration parameters, compression contexts and their lifetimes. In 6LoWPAN ND, RAs are sent in reply to a unicast RS instead of periodic multicast. Per neighbour, a node may store IPv6 address, link-layer address, registration state, reachability state, lifetime and router relationship.</p>
+<p><span class="k">Neighbour-table exhaustion</span> is a real threat: spoofed addresses, stale entries, fast mobility and half-finished exchanges can fill scarce RAM so real nodes cannot register. Defences: bound table sizes, expire stale registrations, authenticate control messages (e.g. RFC 8928 address-protected ND).</p>
+
+<h3 id="coap">CoAP: web-style requests for constrained devices</h3>
+<p><span class="k">CoAP (Constrained Application Protocol, RFC 7252)</span> follows HTTP's REST model, resources named by URIs and manipulated with methods, but uses a compact binary header over UDP. Stack: application → CoAP → UDP → IPv6 → 6LoWPAN → 802.15.4. Ports: UDP <b>5683</b> (coap) and <b>5684</b> (coaps, over DTLS). 5683 is outside 6LoWPAN's compact port range, so it costs 2 bytes unless configured otherwise.</p>
+<p><span class="k">URI anatomy:</span> <code>coap://[2001:db8:1::25]/sensors/temperature</code> = scheme + endpoint (where) + resource path (what). The path names a resource on that endpoint; it is not the network route. On the wire the path travels as Uri-Path options.</p>
+
+<div class="duo">
+<div><h4>Methods</h4>
+<ul><li><b>GET</b> reads a representation.</li><li><b>POST</b> submits data or asks for processing. Not idempotent: two POSTs may create two records.</li><li><b>PUT</b> creates or replaces state.</li><li><b>DELETE</b> removes a resource.</li></ul>
+<p class="note">GET, PUT and DELETE are idempotent, so repeating them after a retransmission is safe.</p></div>
+<div><h4>Response codes (class.detail)</h4>
+<ul><li><b>2.01</b> Created · <b>2.04</b> Changed · <b>2.05</b> Content</li><li><b>4.00</b> Bad Request · <b>4.01</b> Unauthorized · <b>4.04</b> Not Found</li><li><b>5.00</b> Internal Server Error · <b>5.03</b> Service Unavailable</li></ul>
+<p class="note">Code byte = 3-bit class, 5-bit detail = class × 32 + detail. Requests use class 0: GET 0.01, POST 0.02, PUT 0.03, DELETE 0.04.</p></div>
+</div>
+
+<h4>Message format</h4>
+<div class="scroll"><table>
+<tr><th>Field</th><th>Size</th><th>Purpose</th></tr>
+<tr><td>Version</td><td>2 bits</td><td>Always 1</td></tr>
+<tr><td>Type</td><td>2 bits</td><td>CON 0, NON 1, ACK 2, RST 3</td></tr>
+<tr><td>Token Length</td><td>4 bits</td><td>0–8</td></tr>
+<tr><td>Code</td><td>8 bits</td><td>Method or response code</td></tr>
+<tr><td>Message ID</td><td>16 bits</td><td>Duplicate detection, ACK matching</td></tr>
+<tr><td>Token</td><td>0–8 bytes</td><td>Matches a response to its request</td></tr>
+<tr><td>Options</td><td>variable</td><td>Uri-Path, Content-Format, Observe, Block1/Block2… (about 1 byte + value each)</td></tr>
+<tr><td>Payload marker + payload</td><td>1 byte (0xFF) + data</td><td>Only when there is a payload</td></tr>
+</table></div>
+<p>The first four rows are the 4-byte fixed header. Example: GET /sensors/temperature with a 2-byte token = 4 + 2 + 8 + 12 = 26 bytes; a 2.05 reply with "21.5" = 4 + 2 + 2 + 1 + 4 = 13 bytes. Short resource names save bytes.</p>
+
+<h4>Message types and the two identifiers</h4>
+<ul>
+<li><b>CON</b> (Confirmable) must be answered by ACK or RST, and is retransmitted otherwise. Use for commands, configuration, important alarms.</li>
+<li><b>NON</b> (Non-confirmable) needs no ACK. Use for frequent readings where the next one replaces a lost one. A NON request can still get a response.</li>
+<li><b>ACK</b> confirms one CON (matched by Message ID); it may be empty or carry the response.</li>
+<li><b>RST</b> says "received, but I lack the context to process it".</li>
+</ul>
+<p><span class="k">Message ID</span> answers "which message exchange?": a retransmitted CON reuses it, and a server that sees it twice from the same endpoint resends its reply without executing twice. <span class="k">Token</span> answers "which request does this response belong to?": the client chooses it and the server copies it, even into a later message with a new Message ID.</p>
+
+<figure>
+<svg class="seq" viewBox="0 0 680 230" role="img" aria-label="Piggybacked response: CON GET then ACK 2.05. Separate response: CON GET, empty ACK, later CON 2.05 with same token, then ACK">
+<text x="160" y="18" text-anchor="middle">Piggybacked: 2 messages</text>
+<text x="510" y="18" text-anchor="middle">Separate: 4 messages</text>
+<text x="60" y="42" text-anchor="middle">Client</text><text x="260" y="42" text-anchor="middle">Server</text>
+<text x="410" y="42" text-anchor="middle">Client</text><text x="610" y="42" text-anchor="middle">Server</text>
+<line class="life" x1="60" y1="50" x2="60" y2="220"/><line class="life" x1="260" y1="50" x2="260" y2="220"/>
+<line class="life" x1="410" y1="50" x2="410" y2="220"/><line class="life" x1="610" y1="50" x2="610" y2="220"/>
+<line class="ar" x1="62" y1="80" x2="256" y2="80"/><text class="m" x="160" y="72" text-anchor="middle">CON GET, MID 0x1234, Token A1</text>
+<line class="ar" x1="258" y1="124" x2="64" y2="124"/><text class="m" x="160" y="116" text-anchor="middle">ACK 2.05 "21.5", MID 0x1234</text>
+<line class="ar" x1="412" y1="80" x2="606" y2="80"/><text class="m" x="510" y="72" text-anchor="middle">CON GET, MID 0x1234, Token A1</text>
+<line class="ar" x1="608" y1="116" x2="414" y2="116"/><text class="m" x="510" y="108" text-anchor="middle">empty ACK, MID 0x1234</text>
+<line class="ar" x1="608" y1="172" x2="414" y2="172"/><text class="m" x="510" y="164" text-anchor="middle">CON 2.05, new MID 0x5678, Token A1</text>
+<line class="ar" x1="412" y1="208" x2="606" y2="208"/><text class="m" x="510" y="200" text-anchor="middle">ACK, MID 0x5678</text>
+</svg>
+<figcaption>Piggybacked when the server can answer before the ACK timeout; separate when it needs time. The empty ACK stops the client's retransmissions; the Token links the late answer to the request.</figcaption>
+</figure>
+
+<h4>Retransmission and backoff</h4>
+<p>RFC 7252 defaults: ACK_TIMEOUT = 2 s, ACK_RANDOM_FACTOR = 1.5, so the first timeout T₀ is random in [2, 3] s; each retry doubles it; MAX_RETRANSMIT = 4. With T₀ = 2 s: original at 0 s, retries at 2, 6, 14 and 30 s, give up at about 62 s (2 + 4 + 8 + 16 + 32). With T₀ = 3 s: about 93 s (MAX_TRANSMIT_WAIT). T₀ is randomised so that nodes that lost their ACKs together do not retry together. Confirmable everywhere costs energy, delay, load during outages and duplicates.</p>
+
+<h4>Observe, Block-Wise Transfer and discovery</h4>
+<ul>
+<li><span class="k">Observe (RFC 7641):</span> GET with Observe = 0 registers interest; the server sends notifications (same Token, increasing sequence number) when the value changes. Deregister with Observe = 1 or an RST. Best effort: the client ends with the latest value, not necessarily every value (eventual consistency). The server sends an occasional CON to check the client is still there. Polling every 10 s for an hour = 720 messages; Observe with 6 changes ≈ 8.</li>
+<li><span class="k">Block-Wise Transfer (RFC 7959):</span> splits a large representation into independently exchanged blocks. <b>Block1</b> = large request body (firmware upload), <b>Block2</b> = large response body (log download). Each block option carries NUM, an M ("more") flag and SZX: block size = 2<sup>SZX+4</sup> = 16…1024 bytes. A lost block is resent alone, whereas one lost 6LoWPAN fragment kills a whole datagram (a 1280-byte datagram ≈ 18 fragments; at p = 0.9 only 0.9¹⁸ ≈ 15 % arrive).</li>
+<li><span class="k">Discovery:</span> <code>GET /.well-known/core</code> returns CoRE Link Format (RFC 6690) with attributes rt (resource type), if (interface), ct (content format), sz (size); filter with <code>?rt=…</code>. Large systems use a Resource Directory (RFC 9176).</li>
+<li><span class="k">Multicast requests</span> (e.g. All-CoAP-Nodes ff02::fd) are NON. Risk: response implosion; mitigation: random response delay ("leisure") and suppressing empty answers. Logically convenient, physically expensive in a duty-cycled mesh.</li>
+</ul>
+
+<h4>Security: DTLS versus OSCORE</h4>
+<div class="duo">
+<div><p><b>DTLS</b> (TLS for datagrams; coaps, port 5684) protects the channel between two transport endpoints. It ends at a proxy, which sees plaintext. It needs a multi-round-trip handshake, and certificate handshakes often need fragmentation.</p></div>
+<div><p><b>OSCORE</b> (RFC 8613) protects the CoAP message itself (COSE inside an OSCORE option), so protection survives proxies and CoAP–HTTP translation. Uses a pre-established security context; no per-session handshake; typically an 8-byte tag.</p></div>
+</div>
+<p>Both add bytes (key IDs, sequence numbers, tags, options), so a message that fitted one frame can need fragmentation once protected. Measure with the real security configuration.</p>
+
+<h3 id="mqttsn">MQTT-SN: publish–subscribe through a gateway</h3>
+<p><span class="k">MQTT-SN</span> adapts MQTT to constrained devices and networks without TCP (usually UDP, or non-IP links). A <b>publisher</b> sends messages to a topic, a <b>subscriber</b> registers interest, and a <b>gateway</b> bridges to an ordinary MQTT broker. Publishers and subscribers do not know each other's addresses; everyone talks to the gateway.</p>
+<h4>Topics and Topic IDs</h4>
+<p>Topics are hierarchical (<code>building3/room301/temperature</code>); MQTT subscriptions may use wildcards <code>+</code> (one level) and <code>#</code> (all below). A 29-byte topic in every PUBLISH would eat over a third of an 80-byte frame, so MQTT-SN uses a 2-byte <b>Topic ID</b>, saving 27 bytes per message. A Topic ID means something only inside its gateway session or predefined configuration, like a compression context. Three representations, distinguished by the TopicIdType flag bits:</p>
+<ul>
+<li><b>Normal topic name:</b> REGISTER the string, get REGACK with an ID; costs one exchange per topic per session and is lost with the session.</li>
+<li><b>Predefined Topic ID:</b> configured in advance on client and gateway; no runtime registration, works right after waking; needs coordinated configuration.</li>
+<li><b>Short topic name:</b> exactly two characters (e.g. T1) carried directly; no registration, tiny name space.</li>
+</ul>
+<h4>Discovery, session, publish and subscribe</h4>
+<ol class="steps" style="--on:light-dark(#fff,#0e1116)">
+<li>Find a gateway: listen for <b>ADVERTISE</b>, or broadcast <b>SEARCHGW</b> (after a random delay) and receive <b>GWINFO</b>.</li>
+<li>Open a session: <b>CONNECT</b> (client ID, keep-alive, clean-session flag) → <b>CONNACK</b>. UDP has no connection, so the session lives at the message layer, kept alive by PINGREQ/PINGRESP.</li>
+<li>Publish: <b>PUBLISH</b> carries flags (QoS, retain, DUP, topic-ID type), Topic ID, Message ID (0 for QoS 0) and payload; e.g. ID 0x0025 + "22.7" ≈ 11 bytes.</li>
+<li>Subscribe: <b>SUBSCRIBE</b> (topic, requested QoS) → <b>SUBACK</b> (granted QoS, Topic ID). Matching publications are then forwarded.</li>
+</ol>
+<h4>Quality of Service</h4>
+<div class="scroll"><table>
+<tr><th>QoS</th><th>Meaning</th><th>Messages</th><th>Cost and risk</th></tr>
+<tr><td>−1</td><td>Publish without connecting, using a predefined ID or short name</td><td>1</td><td>Minimal state, no guarantee</td></tr>
+<tr><td>0</td><td>At most once</td><td>1 (PUBLISH)</td><td>May be lost, never duplicated</td></tr>
+<tr><td>1</td><td>At least once</td><td>2 (PUBLISH, PUBACK)</td><td>Retries with DUP flag; duplicates possible</td></tr>
+<tr><td>2</td><td>Exactly once (protocol)</td><td>4 (PUBLISH, PUBREC, PUBREL, PUBCOMP)</td><td>Most state, energy and delay</td></tr>
+</table></div>
+<p>Typical choice: telemetry QoS 0, alarms and commands QoS 1 with application-level duplicate handling, QoS 2 rarely. QoS 2 makes the <i>protocol</i> deliver once; it cannot stop an actuator that crashes and reboots from acting twice. Idempotent commands and transaction IDs still matter.</p>
+<h4>Sleeping clients and gateway types</h4>
+<p>A client sends <b>DISCONNECT with a sleep duration</b>; the gateway keeps its session and buffers publications for it. On waking the client sends <b>PINGREQ</b>, receives the buffered messages, then <b>PINGRESP</b>, and can sleep again. A client that misses its announced wake time is treated as lost. Buffer size, drop-oldest vs drop-newest, session retention and late wake-ups are implementation decisions. A command published 2 minutes into a 10-minute sleep waits up to 8 minutes: fine for configuration, not for an emergency stop. The mote saves energy; memory and policy move to the gateway.</p>
+<div class="duo">
+<div><p><b>Transparent gateway:</b> one broker connection per client. Clear identities, independent sessions, simple per-client access control; many broker connections.</p></div>
+<div><p><b>Aggregating gateway:</b> many clients share one broker connection. Fewer broker relationships and central adaptation; more mapping complexity, and one failure affects all its clients.</p></div>
+</div>
+<p class="note">MQTT vs MQTT-SN: TCP stream vs datagrams; client↔broker vs client↔gateway; string topics vs strings, IDs and short names; no discovery vs ADVERTISE/SEARCHGW/GWINFO; sleep left to deployment vs explicit sleep support.</p>
+
+<h3 id="choose">Choosing a protocol and checking the byte budget</h3>
+<div class="scroll"><table>
+<tr><th>Property</th><th>CoAP</th><th>MQTT-SN</th></tr>
+<tr><td>Model</td><td>Request–response on resources and URIs</td><td>Publish–subscribe on topics</td></tr>
+<tr><td>Infrastructure</td><td>End to end; proxy optional</td><td>Gateway (and broker) central</td></tr>
+<tr><td>Direct node access</td><td>Natural</td><td>Through the gateway</td></tr>
+<tr><td>Events to many consumers</td><td>Observe, one registration per observer</td><td>Native fan-out via the broker</td></tr>
+<tr><td>Large payloads</td><td>Block-Wise Transfer</td><td>Application or gateway dependent</td></tr>
+<tr><td>Sleeping clients</td><td>Application specific</td><td>Built into the protocol</td></tr>
+</table></div>
+<p>Pick by traffic pattern: reading and configuring individual devices or pushing firmware → CoAP; event streams to several consumers, or clients that sleep for hours → MQTT-SN. Many systems use both.</p>
+<p><span class="k">Cross-layer budget</span> for one CoAP request: payload 50 + CoAP 10 + compressed UDP 4 + compressed IPv6 2 = <b>66 bytes</b>, fits an 80-byte frame. Uncompressed: 50 + 10 + 8 + 40 = <b>108 bytes</b>, fragmented. Security moves the line: OSCORE adds about 11–14 bytes (≈ 78–80, at the limit); DTLS 1.2 adds a 13-byte record header plus 8–16 bytes of nonce and tag (≈ 90, fragmented).</p>
+<p>One sensor carries a different identifier at every layer, and each can change independently: label "Room 301 temperature sensor", CoAP path <code>/sensors/temperature</code>, MQTT-SN topic <code>building3/room301/temperature</code>, IPv6 address <code>2001:db8:1::25</code>, 802.15.4 short address <code>0x0025</code>.</p>
+</div>
+</section>
+
+<style>
+.dag text{font:600 13px Figtree,system-ui,sans-serif;fill:var(--ink)}
+.dag .rk{font-weight:500;font-size:12px;fill:var(--mut)}
+.dag circle{fill:var(--bg);stroke:var(--b);stroke-width:3}
+.dag .root{fill:var(--b)}
+.dag .pp{stroke:var(--b);stroke-width:3}
+.dag .bk{stroke:var(--mut);stroke-width:1.6;stroke-dasharray:5 4}
+</style>
+<section class="sec" id="w7" style="--c:var(--b)">
+<div class="wrap">
+<h2>Week 7 · Routing I: collection and RPL</h2>
+<p class="sub">How unreliable links become a stable many-to-one IPv6 routing structure, and what it costs to keep it.</p>
+
+<h3 id="coll">Collection in low-power and lossy networks</h3>
+<p>An <span class="k">LLN (Low-Power and Lossy Network)</span> has asymmetric links, sleeping neighbours ("link down" and "asleep" look the same), costly retransmissions, tiny RAM and unbalanced traffic. So the fewest-hops path is often not the best one, and routing must react to real failures without chasing every fluctuation.</p>
+<div class="scroll"><table>
+<tr><th>Pattern</th><th>Direction</th><th>Example</th></tr>
+<tr><td>MP2P (multipoint-to-point)</td><td>Many sensors → root. Dominant WSN pattern; what RPL optimises.</td><td>Every sensor reports to the gateway</td></tr>
+<tr><td>P2MP (point-to-multipoint)</td><td>Root → devices. Needs state about descendants.</td><td>New sampling period, actuator command</td></tr>
+<tr><td>P2P (point-to-point)</td><td>Node → node, often via a common ancestor</td><td>Wireless switch → nearby lamp</td></tr>
+</table></div>
+<p><span class="k">Funnelling:</span> traffic converges toward the root, so near-root nodes forward whole subtrees, drain first (the "energy hole") and fill their queues first. When one dies, nodes behind it lose their path. Fixes outside RPL: mains-power them, add roots, aggregate in-network.</p>
+<p><span class="k">Four roles, often one box:</span> the <i>sink</i> is where data ends up (application); the <i>DODAG root</i> tops the RPL graph; the <i>6LBR</i> is the IPv6 edge; the <i>gateway</i> bridges to cloud or plant systems. Do not use them as synonyms.</p>
+<p>A <span class="k">collection tree</span> forms when each node picks one parent (next hop toward the root). Parent/child is a routing choice that changes, not a fixed hierarchy. The <span class="k">neighbour table</span> answers "who can I hear, how well?"; the <span class="k">routing state</span> answers "whom do I use?". A neighbour with a perfect link but no route to the root is not a parent.</p>
+<p><span class="k">Metric vs constraint</span> (RFC 6551): a metric scores candidates ("which is better?", e.g. ETX); a constraint filters them ("is this allowed?", e.g. avoid nodes below 20 % battery). Filter first, then compare. Example: A (ETX 3.0, 15 % battery), B (3.4, mains), C (2.8, 8 %): with the battery constraint B wins; without it C wins.</p>
+
+<h3 id="etx">ETX: the cost of a link</h3>
+<p><span class="k">ETX (Expected Transmission Count)</span> is the expected number of link-layer attempts per successful delivery. A delivery counts only when the ACK returns, so both directions matter:</p>
+<div class="eq">ETX = 1 / (d_f × d_r)        path ETX = sum of link ETX values</div>
+<p>d_f = forward (data) delivery ratio, d_r = reverse (ACK) delivery ratio. 0.9 × 0.8 → 1/0.72 ≈ <b>1.39</b>. 0.9 and 0.5 → 2.22. Two 70 % directions → 2.04, double a perfect link. ETX is an average over many packets, a reliability metric, not signal strength: a link whose broadcasts arrive 100 % of the time can still have ETX 2.2 if ACKs come back only half the time. Implementations smooth it (e.g. EWMA) so it does not jump on single losses.</p>
+<p>Path costs add (linearity of expectation): S–A–B–R with 1.2 + 1.6 + 1.1 = 3.9. <b>Hop count can pick the wrong path:</b> 2 hops at 2.4 + 2.2 = 4.6 versus 3 hops at 3 × 1.1 = 3.3. ETX picks the 3-hop path, 28 % fewer transmissions. Caveat: ETX optimises transmission effort, not delay.</p>
+<p><span class="k">Hysteresis:</span> keep the current parent unless a candidate is better by a clear margin. Too little → churn; too much → stuck on a degrading parent.</p>
+
+<h3 id="rpl">RPL structure: Instance, DODAG and Rank</h3>
+<p><span class="k">RPL (RFC 6550)</span>, "ripple", is the IETF IPv6 routing protocol for LLNs. Its control messages are ICMPv6 type 155. Unlike OSPF or RIP it keeps only local state for upward routing, adapts its message rate with Trickle and lets each deployment choose its optimisation rules.</p>
+<div class="duo">
+<div>
+<ul>
+<li><b>RPL Instance</b> (RPLInstanceID): one policy domain; may contain several DODAGs (e.g. two border routers). A node joins at most one DODAG per Instance; a network may run several Instances (telemetry vs alarms).</li>
+<li><b>DAG:</b> directed graph without cycles. <b>DODAG:</b> a DAG oriented toward one root. Extra edges are known backups; forwarding still uses one preferred parent at a time.</li>
+<li><b>Root, DODAGID, Version:</b> the root anchors the DODAG; DODAGID (an IPv6 address of the root) names it; incrementing the <b>Version</b> orders a <i>global repair</i> (everyone rebuilds). <i>Local repair</i> = one node switching parent.</li>
+</ul>
+</div>
+<figure>
+<svg class="dag" viewBox="0 0 360 260" role="img" aria-label="DODAG: root rank 256 at top, A and B rank 512, C D E rank 768 below; solid lines preferred parents, dashed lines backups">
+<line class="pp" x1="180" y1="40" x2="95" y2="112"/><line class="pp" x1="180" y1="40" x2="265" y2="112"/>
+<line class="pp" x1="95" y1="112" x2="55" y2="200"/><line class="pp" x1="95" y1="112" x2="180" y2="200"/><line class="pp" x1="265" y1="112" x2="305" y2="200"/>
+<line class="bk" x1="265" y1="112" x2="180" y2="200"/><line class="bk" x1="95" y1="112" x2="305" y2="200"/>
+<circle class="root" cx="180" cy="40" r="20"/><text x="180" y="45" text-anchor="middle" style="fill:#fff">R</text>
+<circle cx="95" cy="112" r="18"/><text x="95" y="117" text-anchor="middle">A</text>
+<circle cx="265" cy="112" r="18"/><text x="265" y="117" text-anchor="middle">B</text>
+<circle cx="55" cy="200" r="18"/><text x="55" y="205" text-anchor="middle">C</text>
+<circle cx="180" cy="200" r="18"/><text x="180" y="205" text-anchor="middle">D</text>
+<circle cx="305" cy="200" r="18"/><text x="305" y="205" text-anchor="middle">E</text>
+<text class="rk" x="212" y="30">Rank 256</text><text class="rk" x="8" y="96">Rank 512</text><text class="rk" x="286" y="96">512</text>
+<text class="rk" x="20" y="240">Rank 768</text><text class="rk" x="160" y="240">768</text><text class="rk" x="286" y="240">768</text>
+</svg>
+<figcaption>Solid: preferred parents (traffic forms a tree). Dashed: backups in the parent set. Rank grows away from the root.</figcaption>
+</figure>
+</div>
+<p><span class="k">Rank</span> is a node's position relative to the root under the Objective Function: lowest at the root, strictly increasing away from it. It is an ordering, not a hop count or a distance: two nodes 3 hops away can have very different Ranks if one path is lossy. MinHopRankIncrease (default 256) is the Rank step of one hop; comparisons use DAGRank = ⌊Rank / MinHopRankIncrease⌋.</p>
+<p><span class="k">Loop avoidance:</span> a node may only choose a parent with a strictly lower Rank. Following parents can then never return to the start (that would need a node to have lower Rank than itself). Equal or higher Rank is illegal; a node with no legal parent detaches rather than loops. Data packets carry Rank (RFC 6553 option), so a packet going "up" to a higher Rank exposes a loop, is dropped and triggers repair.</p>
+<p><span class="k">Parent set vs preferred parent:</span> the parent set holds validated candidates (RFC 6719 suggests 3); the preferred parent is the one used. Switching to a backup needs no new DIO. A node's Rank follows its preferred parent, so a switch can change its children's Ranks too.</p>
+
+<h3 id="of">Objective functions: OF0 and MRHOF</h3>
+<p>The <span class="k">Objective Function (OF)</span> is RPL's policy engine: from metrics and constraints it picks the preferred parent and computes Rank. The root advertises it as the OCP (Objective Code Point) in its DIO, so one DODAG uses one OF.</p>
+<div class="duo">
+<div><p><b>OF0</b> (RFC 6552, OCP 0): choose the candidate giving the best legal Rank. Rank(node) = Rank(parent) + rank_increase, where the step may be stretched for poor links, so OF0 is <i>not</i> automatically hop count. No metric hysteresis: with noisy inputs it can switch often.</p></div>
+<div><p><b>MRHOF</b> (RFC 6719, OCP 1): minimise an additive path metric (usually ETX) with hysteresis. cost(P) = P's advertised path cost + my link metric to P. Switch only if cost(current) − cost(best) &gt; PARENT_SWITCH_THRESHOLD (RFC 6719: 192 in ETX × 128 units = 1.5 ETX; implementations often use less). Default in Contiki-NG.</p></div>
+</div>
+<div class="scroll"><table>
+<tr><th>Situation (threshold 0.5 ETX)</th><th>Via A</th><th>Via B</th><th>Via C</th><th>Decision</th></tr>
+<tr><td>N joins</td><td>2.0 + 1.3 = 3.3</td><td>1.2 + 2.5 = 3.7</td><td>2.6 + 1.0 = 3.6</td><td>A (lowest)</td></tr>
+<tr><td>Link to B improves to 1.9</td><td>3.3</td><td>3.1</td><td>3.6</td><td>Stay: gap 0.2 ≤ 0.5</td></tr>
+<tr><td>A's path worsens to 2.9</td><td>4.2</td><td>3.1</td><td>3.6</td><td>Switch to B: gap 1.1 &gt; 0.5</td></tr>
+</table></div>
+<p class="note">C has the best link but not the best path; B has the best advertised cost but a bad link. With RFC 6719's 1.5 threshold N would stay on A even in row 3.</p>
+<p>RPL metric objects can also carry hop count, latency, node energy, link quality and constraints. Choose by goal: network lifetime → ETX plus an energy constraint; 1-second alarms → latency; mixed mains/battery → prefer mains-powered parents. Richer metrics mean bigger DIOs and more computation.</p>
+
+<h3 id="msgs">Control messages and DODAG formation</h3>
+<div class="scroll"><table>
+<tr><th>Message</th><th>Job</th><th>Sent</th></tr>
+<tr><td>DIO (DODAG Information Object)</td><td>Advertise Instance, Version, Rank, MOP, DTSN, DODAGID and config (OCP, MinHopRankIncrease, Trickle settings). Builds and maintains <b>upward</b> routes.</td><td>Link-local multicast (ff02::1a), timed by Trickle</td></tr>
+<tr><td>DIS (DODAG Information Solicitation)</td><td>"Please advertise now": a joining node need not wait for a slow DIO. Rate-limited to avoid DIO bursts.</td><td>Multicast (neighbours reset Trickle) or unicast</td></tr>
+<tr><td>DAO (Destination Advertisement Object)</td><td>"This target is reachable through me": builds <b>downward</b> routes. Carries target, lifetime, path sequence, and (non-storing) the parent used.</td><td>Unicast up: to the parent (storing) or the root (non-storing)</td></tr>
+<tr><td>DAO-ACK</td><td>Confirms a DAO when asked; optional because it doubles control traffic.</td><td>Back down</td></tr>
+</table></div>
+<p>A <b>No-Path DAO</b> (lifetime 0) withdraws a route, e.g. after a node moves from parent A to B, so packets stop going to A. Downward state has a lifecycle: install → refresh → invalidate → expire (the safety net). The root can request DAO refreshes by incrementing the DTSN in its DIO.</p>
+<p><span class="k">Formation:</span> the root sends a DIO → neighbours evaluate it, pick a parent, compute Rank → they send DIOs → the next ring repeats. Nodes need only one neighbour already in the DODAG, never the whole topology, which is why RPL scales. Upward data flows at once; downward routes follow once DAOs arrive.</p>
+
+<h3 id="trickle">Trickle: fast when things change, quiet when stable</h3>
+<p>A fixed DIO period is always wrong: short wastes energy when stable, long repairs slowly. <span class="k">Trickle (RFC 6206)</span> sends often after a change, less and less while consistent, and suppresses redundant messages in dense areas.</p>
+<div class="duo">
+<div><ul>
+<li><b>Imin</b>: smallest interval.</li><li><b>Imax</b>: number of doublings allowed (max interval = Imin × 2<sup>Imax</sup>).</li><li><b>k</b>: redundancy constant.</li>
+<li><b>I</b>: current interval; <b>t</b>: send time, random in [I/2, I); <b>c</b>: consistent messages heard this interval.</li></ul></div>
+<div><ol class="steps">
+<li>Start interval: c = 0, pick t in [I/2, I).</li><li>Each consistent DIO heard: c = c + 1.</li><li>At t: send only if c &lt; k.</li><li>End of interval: double I (up to the maximum), whether or not you sent.</li><li>Inconsistency (new Version, lost parent, loop) or a DIS: I = Imin at once.</li></ol></div>
+</div>
+<p>RPL defaults: DIOIntervalMin = 3 → Imin = 2³ = 8 ms; DIOIntervalDoublings = 20 → max ≈ 8 ms × 2²⁰ ≈ 2.3 h; DIORedundancyConstant k = 10. The listen-only first half of each interval lets a node hear others before deciding. With suppression, a neighbourhood sends roughly k DIOs per interval however dense it is; suppression is fair only on average.</p>
+<div class="scroll"><table>
+<tr><th>I</th><th>t</th><th>c before t</th><th>Action (k = 1)</th><th>Next I</th></tr>
+<tr><td>1 s</td><td>0.6 s</td><td>1</td><td>suppress</td><td>2 s</td></tr>
+<tr><td>2 s</td><td>1.5 s</td><td>0</td><td>send DIO</td><td>4 s</td></tr>
+<tr><td>4 s</td><td>2.4 s</td><td>2</td><td>suppress</td><td>8 s</td></tr>
+<tr><td>8 s</td><td>5.0 s</td><td>0</td><td>send DIO</td><td>8 s (max)</td></tr>
+<tr><td>8 s</td><td>—</td><td>new Version heard</td><td>reset</td><td>1 s</td></tr>
+</table></div>
+
+<h3 id="down">Downward routing: storing and non-storing</h3>
+<p>Upward needs one entry (the preferred parent) whatever the network size. Downward needs one entry per descendant, and it changes whenever anyone above moves. The root sets the <span class="k">Mode of Operation (MOP)</span> in its DIO for the whole DODAG: <b>0</b> no downward routes, <b>1</b> non-storing, <b>2</b> storing without multicast, <b>3</b> storing with multicast. A node that cannot support the MOP may join only as a leaf.</p>
+<div class="scroll"><table>
+<tr><th></th><th>Storing (MOP 2/3)</th><th>Non-storing (MOP 1)</th></tr>
+<tr><td>Downward state</td><td>In every router, for its sub-DODAG</td><td>Only at the root (child–parent pairs from DAOs)</td></tr>
+<tr><td>Forwarding</td><td>Hop-by-hop table lookup</td><td>Root writes the path into a Source Routing Header (RFC 6554)</td></tr>
+<tr><td>Headers</td><td>Small</td><td>Grow with depth (a 6-hop path may add 20–50 bytes → fragmentation risk)</td></tr>
+<tr><td>Pressure point</td><td>RAM near the root (150 descendants × 20–30 B ≈ 3–5 KB of a 16–32 KB mote)</td><td>Root memory and header size</td></tr>
+<tr><td>P2P traffic</td><td>Turns down at the first common ancestor</td><td>Must go all the way to the root</td></tr>
+</table></div>
+<p>Storing example: root table C → A, D → A, E → B; A's table C, D direct. Non-storing: root knows "C's parent is A", sends to A with [C] in the header; A needs no entry for C. Choose non-storing for tiny routers with a powerful root and mostly collection traffic; storing for deep networks with frequent downward or local P2P traffic.</p>
+<p><span class="k">Path stretch</span> = route used ÷ best route: X and Y in range of each other but routed X → A → R → B → Y have stretch 4. Fine for collection; for chatty P2P use storing mode, root placement or P2P-RPL (RFC 6997).</p>
+
+<h3 id="path">Pathologies: churn and repair bursts</h3>
+<ul>
+<li><span class="k">Parent churn:</span> candidates keep overtaking each other by tiny amounts. Each switch can change Rank, reset Trickle, trigger DAOs and No-Path DAOs, and lose queued packets. Seen as frequent DAOs and DIO resets in logs. Fix: more hysteresis, smoother ETX, a limit on how often a node may switch.</li>
+<li><span class="k">Convergence bursts and bottlenecks:</span> after a Version increment or a near-root failure many nodes reset Trickle at once, DIOs collide, new DAOs converge on the root and near-root queues overflow. Fix: avoid unnecessary global repairs, sensible Imin, rate-limited DAOs, more capacity near the root (mains power, more TSCH cells).</li>
+</ul>
+<p class="note">When unsure, separate four questions: what is measured (link evidence, ETX), what is advertised (DIO, DAO), what is selected (parent, by the OF), and where state is stored (parent set, neighbour table, downward routes per MOP).</p>
+</div>
+</section>
+
+<section class="sec" id="cov" style="--c:var(--g)">
+<div class="wrap">
+<h2>Coverage and topology control</h2>
+<p class="sub">How few nodes, awake how rarely, at what transmit power, still observe the field and stay connected. Week 8 lecture deck and notes; Week 9 in the self-study edition.</p>
+
+<h3 id="ranges">Coverage, connectivity and the two ranges</h3>
+<p><span class="k">Coverage</span> is a property of sensing: how well the region, targets, barrier or events are observed. <span class="k">Connectivity</span> is a property of the communication graph: whether nodes that must exchange data have usable paths, above all to the sink. <span class="k">Topology control</span> deliberately chooses active nodes, links, TX powers, clusters and sleep states to meet both goals with acceptable energy. They are independent: good coverage + poor connectivity means readings that cannot leave the field; poor coverage + good connectivity means packets flow but the phenomenon is under-observed.</p>
+<p>Every node has two ranges set by different hardware. <b>Sensing range Rs</b> (transducer and target: PIR metres, soil probe centimetres) decides coverage. <b>Communication range Rc</b> (TX power, antenna, path loss, fade margin) decides connectivity. Never assume Rs = Rc.</p>
+<div class="duo">
+<div><h4>Sensing models</h4><ul>
+<li><b>Binary disk:</b> covered iff d ≤ Rs. Used by most coverage theory.</li>
+<li><b>Probabilistic (Elfes):</b> certain up to Rs − r<sub>e</sub>, impossible beyond Rs + r<sub>e</sub>, p = e<sup>−λa<sup>β</sup></sup> with a = d − (Rs − r<sub>e</sub>) in between.</li>
+<li><b>Attenuation:</b> S(d) = S₀ / d<sup>k</sup>, k ≈ 2–4 (sound, vibration); detect above a threshold or by fusing nodes.</li>
+<li><b>Point sensor</b> (soil probe, leaf-wetness clip): its useful "range" is the spatial correlation length of the quantity, so placement follows the field's variability.</li></ul></div>
+<div><h4>Radio models</h4><ul>
+<li><b>Unit disk graph:</b> link iff d ≤ Rc (Cooja's UDGM, plus a separate interference range).</li>
+<li><b>Log-normal shadowing:</b> Pr(d) = Pt − PL(d₀) − 10 n log₁₀(d/d₀) + X<sub>σ</sub>; n = 2 in free space, 3–4 near the ground or in vegetation.</li>
+<li>Real links have <b>connected</b>, <b>transitional</b> (PRR varies widely, often asymmetric) and <b>disconnected</b> regions. Design to the edge of the connected region with a 10–20 dB fade margin, never to the maximum range.</li></ul></div>
+</div>
+<h4>When coverage implies connectivity</h4>
+<p>If a convex area is fully covered, neighbouring active nodes are at most 2Rs apart. So <b>if Rc ≥ 2Rs, coverage implies connectivity</b>, and k-coverage implies k-connectivity (Zhang &amp; Hou 2005; Wang et al. 2003). Schedulers that plan only coverage (CCP, OGDC) then get connectivity for free; below 2Rs, plan the two separately. How range scales with power:</p>
+<div class="eq">Rc(P₂) / Rc(P₁) = 10^((P₂ − P₁) / (10 n))</div>
+<p>PIR with Rs = 8 m: at 0 dBm Rc ≈ 30 m, ratio 3.75 ≥ 2. At −15 dBm with n = 3, range × 10<sup>−0.5</sup> ≈ 0.32 → Rc ≈ 9.5 m, ratio 1.2: a covering set may now be disconnected.</p>
+
+<h3 id="ktypes">Coverage types, k-coverage and k-connectivity</h3>
+<div class="scroll"><table>
+<tr><th>Type</th><th>What must be covered</th><th>Typical use</th><th>Cost</th></tr>
+<tr><td>Area (blanket)</td><td>Every point of a region</td><td>Environmental fields, surveillance</td><td>Highest</td></tr>
+<tr><td>Point / target</td><td>A finite set of known points</td><td>Machines, vines, doors, beehives</td><td>Low</td></tr>
+<tr><td>Barrier</td><td>Every crossing path</td><td>Border, perimeter, fence</td><td>A belt, not a field</td></tr>
+<tr><td>Sweep</td><td>Points visited periodically</td><td>Drones, robots, patrols</td><td>Mobility instead of nodes</td></tr>
+</table></div>
+<p>Barrier coverage needs detection somewhere on every path, not everywhere: <i>weak</i> barrier coverage catches intruders on known straight paths, <i>strong</i> catches every path. Naming the coverage type decides the node count more than any protocol.</p>
+<div class="eq">C(x) = Σᵢ 1{ ‖x − pᵢ‖ ≤ Rs,ᵢ }      k-coverage: C(x) ≥ k for every required x</div>
+<p>C(x) counts active sensors covering point x; it is local, so a high average can hide a hole. Reasons for k &gt; 1: fault tolerance, fusion (fewer false alarms), localization (trilateration needs k ≥ 3), and spare nodes that can sleep. <b>Boundary effect:</b> edge nodes have only part of their disk inside the field; add a boundary row or deploy slightly larger. <b>Perimeter test</b> (Huang &amp; Tseng 2003): a region is k-covered iff every point on every sensor's disk perimeter is k-covered by others, a check each node runs locally. Square grid with one sensor per cell centre: s ≤ √2·Rs is sufficient for 1-coverage (ideal disks only).</p>
+<p>In the graph G = (V, E): <b>connected</b> = every node reaches every other; <b>partition</b> = split into components; <b>articulation point</b> = a node whose removal disconnects the graph; <b>k-connected</b> = connected after removing any k − 1 nodes, equivalently k node-disjoint paths between every pair (Menger). Practical first check: minimum degree ≥ k. <b>Sink reachability</b> = fraction of active sources with a route to the sink. Same k, different object: k-coverage is sensing redundancy at a point; k-connectivity is path redundancy in the graph, and only connectivity depends strongly on TX power.</p>
+
+<h3 id="density">How many nodes: random drop versus lattice</h3>
+<p>Random scattering ≈ a Poisson process of density λ per m². The number of disks covering a point is Poisson with mean μ:</p>
+<div class="eq">μ = λ π Rs²    P(1-covered) = 1 − e^(−μ)    P(k-covered) = 1 − Σ_{i&lt;k} μⁱ e^(−μ) / i!</div>
+<p>Worked, 1 ha, Rs = 10 m, 99 % of points:</p>
+<ul>
+<li>1-coverage: μ = ln 100 = 4.61 → λ = 4.61 / (π × 100) = 0.0147 m⁻² → <b>N ≈ 147</b>.</li>
+<li>3-coverage: μ ≈ 8.4 → <b>N ≈ 268</b>.</li>
+<li>Planned triangular lattice: spacing √3·Rs = 17.3 m, density 2 / (3√3·Rs²) → <b>N ≈ 39</b> plus edge nodes.</li>
+<li>Connectivity with Rc = 30 m: mean degree ≈ 0.0147 × π × 900 ≈ 42, far more than needed.</li>
+</ul>
+<p>So a random drop needs about 4× the nodes of a planned lattice, and N scales as 1/Rs². Place a lattice where you can (vineyards, buildings); where you cannot (forest, battlefield), over-deploy and let sleep scheduling spend the redundancy.</p>
+
+<h3 id="sleep">Sleep scheduling</h3>
+<p>Two layers multiply: <b>MAC duty cycling</b> turns the radio off between packets (milliseconds, ContikiMAC/X-MAC), and <b>coverage scheduling</b> turns whole nodes off for rounds of minutes to hours. Deploy m times the density you need and rotate who stays awake: lifetime can stretch by up to about m times. Redundancy is stored lifetime.</p>
+<ul>
+<li><b>Coverage-preserving:</b> node i may sleep only if every required point keeps C₋ᵢ(x) ≥ k without it, boundaries included.</li>
+<li><b>Connectivity-preserving:</b> a sensing-redundant node may be a relay or articulation point. Check sink reachability after each sleep decision; routing may need time to reconverge.</li>
+</ul>
+<div class="scroll"><table>
+<tr><th>Scheduler</th><th>Rule</th><th>Needs location?</th><th>Wasted redundancy</th></tr>
+<tr><td>Random independent</td><td>Awake with probability p per round; coverage 1 − e^(−pλπRs²); no messages</td><td>No</td><td>High</td></tr>
+<tr><td>PEAS (Ye et al. 2003)</td><td>Wake after a random exponential time, PROBE within Rp; any working node replies → sleep again, else start working. Rp sets density.</td><td>No</td><td>Medium</td></tr>
+<tr><td>Sponsored area (Tian &amp; Georganas 2002)</td><td>Sleep if neighbours' sectors cover your whole disk; random back-off stops two neighbours sleeping together</td><td>Neighbours</td><td>Medium</td></tr>
+<tr><td>OGDC (Zhang &amp; Hou 2005)</td><td>Working nodes near lattice points √3·Rs apart; assumes Rc ≥ 2Rs</td><td>Yes</td><td>Low</td></tr>
+<tr><td>CCP (Wang et al. 2003)</td><td>Sleep when every disk-intersection point inside your disk is k-covered; states SLEEP, LISTEN, ACTIVE; with SPAN when Rc &lt; 2Rs</td><td>Yes</td><td>Low</td></tr>
+</table></div>
+<p>By who decides: static rotation (simple, ignores failures), local distributed (scalable, decisions can conflict), centralized (global optimum, signalling and controller dependence), event-adaptive (more nodes wake on alarms; needs reliable triggers: normal → suspicion → alarm → recovery). Every scheme pays: brief holes or duplicates at round changes, events seen only by awake nodes, control traffic, clock drift, coverage churn (calibration context changes) and routing churn. Geometric schemes trust positions, so position error becomes coverage error. Contiki 3.0 has no built-in coverage scheduler: it is an application process with an etimer per round, a decision rule and <code>NETSTACK_RDC.off(0)</code> while asleep.</p>
+<p><span class="k">Worked lifetime</span> (300 nodes, 1 ha, Rs = 10 m, 2 × AA ≈ 2,500 mAh, awake 1 mA, asleep 5 µA):</p>
+<div class="bars" style="--c:var(--g)">
+<div class="bar"><span>All awake (1 mA)</span><i style="width:17%"></i><em>104 d</em></div>
+<div class="bar"><span>Random, p ≈ 0.49 (0.49 mA)</span><i style="width:35%"></i><em>212 d</em></div>
+<div class="bar"><span>OGDC-like, 6 shifts (0.171 mA)</span><i style="width:100%"></i><em>610 d</em></div>
+</div>
+<p class="note">Deployed μ = 300 × π × 100 / 10,000 = 9.42; needed 4.61 → p = 0.49. Lattice needs ≈ 50 working nodes → 300/50 = 6 shifts → 1/6 × 1 + 5/6 × 0.005 = 0.171 mA. About 2× from random sleeping, 6× from geometric selection.</p>
+
+<h3 id="tpc">Transmission power control</h3>
+<p><span class="k">TPC</span> adapts output power so links have enough <b>link margin</b> (received signal above the level needed for reliable decoding) without excess power. Power decides which links exist, how many neighbours hear each frame and how large the interference footprint is.</p>
+<div class="eq">Pt ≥ S_rx + M_fade + PL(d)     PL(d) = PL(d₀) + 10 n log₁₀(d / d₀)</div>
+<p>CC2420: S_rx ≈ −95 dBm; M_fade 10–20 dB; PL(1 m) ≈ 40 dB at 2.4 GHz. Neighbour at 15 m, n = 3, 15 dB margin: PL = 40 + 30 × 1.176 = 75.3 dB → Pt ≥ −95 + 15 + 75.3 = −4.7 dBm → no such setting, round <b>up</b> to PA_LEVEL 23 (−3 dBm). At 25 m: PL = 81.9 dB → Pt ≥ +1.9 dBm, above the 0 dBm maximum: accept 13 dB margin, add a relay or use a better antenna.</p>
+<div class="scroll"><table>
+<tr><th>PA_LEVEL</th><th>31</th><th>27</th><th>23</th><th>19</th><th>15</th><th>11</th><th>7</th><th>3</th></tr>
+<tr><td>Output (dBm)</td><td>0</td><td>−1</td><td>−3</td><td>−5</td><td>−7</td><td>−10</td><td>−15</td><td>−25</td></tr>
+<tr><td>TX current (mA)</td><td>17.4</td><td>16.5</td><td>15.2</td><td>13.9</td><td>12.5</td><td>11.2</td><td>9.9</td><td>8.5</td></tr>
+</table></div>
+<p class="note">CC2420 datasheet; receive current 18.8 mA. Energy per bit at 3 V and 250 kbit/s = V·I / 250,000.</p>
+<div class="bars" style="--c:var(--g)">
+<div class="bar"><span>RX / listen</span><i style="width:100%"></i><em>226 nJ</em></div>
+<div class="bar"><span>TX 0 dBm</span><i style="width:92%"></i><em>209 nJ</em></div>
+<div class="bar"><span>TX −10 dBm</span><i style="width:59%"></i><em>134 nJ</em></div>
+<div class="bar"><span>TX −25 dBm</span><i style="width:45%"></i><em>102 nJ</em></div>
+</div>
+<p>A 25 dB (≈ 300×) cut in radiated power only halves TX current, and receiving costs more than any transmit level. On the CC2420 the electronics dominate, so lower power buys less overhearing and interference, not a big per-packet saving. Sending a bit 60 m: one hop at 0 dBm = 209 + 226 = <b>435 nJ</b>; two hops at −10 dBm = 2 × (134 + 226) = <b>720 nJ</b>. "Multi-hop saves energy" holds only where the amplifier term grows fast with distance (long range, high power, the d⁴ regime below).</p>
+<ul>
+<li><b>Too low:</b> weak links, retries, longer routes, partitions. <b>Moderate:</b> enough reliable alternatives, controlled footprint (usually the goal). <b>Too high:</b> dense graph, overhearing, contention, less spatial reuse. Target: lowest practical power that keeps robust service with margin. Lower power can raise total energy if it forces retries or extra hops.</li>
+<li>Power control can create <b>asymmetric links</b> (A reaches B, B's ACK does not reach A), so link selection needs bidirectional evidence.</li>
+<li><b>Degree control:</b> keep a moderate number of neighbours; there is no universal number.</li>
+</ul>
+<div class="scroll"><table>
+<tr><th>Algorithm</th><th>Rule</th><th>Needs</th></tr>
+<tr><td>LMST (Li, Hou &amp; Sha 2003)</td><td>Local minimum spanning tree over 1-hop neighbours; power to reach the farthest tree neighbour; connected, degree ≤ 6</td><td>Positions</td></tr>
+<tr><td>CBTC (cone-based)</td><td>Raise power until a neighbour exists in every cone of angle α ≤ 5π/6</td><td>Direction</td></tr>
+<tr><td>k-NEIGH</td><td>Keep the k nearest neighbours; k ≈ 9 gives connectivity with high probability</td><td>Distance ranking (RSSI)</td></tr>
+<tr><td>ATPC (Lin et al. 2006)</td><td>Adapt power per link from RSSI/LQI feedback over time; copes with asymmetric, drifting links</td><td>Online feedback</td></tr>
+</table></div>
+<p>Contiki 3.0: <code>cc2420_set_txpower(23)</code> and <code>cc2420_get_txpower()</code> from <code>dev/cc2420/cc2420.h</code>. Cooja caveat: UDGM multiplies its TX and interference ranges by PA_LEVEL/31, so range shrinks linearly with PA_LEVEL, not with dBm as on hardware; use MRM or a testbed when the curve's shape matters.</p>
+
+<h3 id="leach">Clustering and LEACH</h3>
+<p>A <b>cluster</b> is a local group around a <b>cluster head (CH)</b> that receives member data, schedules access, aggregates and forwards toward the sink. Benefits: short member links, aggregation, hierarchy for scheduling and routing, less contention. Costs: CHs spend far more energy, badly placed CHs create long member links, reclustering costs control traffic, uneven clusters unbalance load, a failed CH cuts off many members, and single-hop CH → base station may be unrealistic.</p>
+<p><span class="k">LEACH</span> (Low-Energy Adaptive Clustering Hierarchy; Heinzelman, Chandrakasan &amp; Balakrishnan 2000/2002) rotates the expensive CH role. Each round:</p>
+<ol class="steps">
+<li>Elect: each node draws u in [0, 1) and becomes CH if u &lt; T(n). No messages.</li>
+<li>Advertise: new CHs broadcast ADV using CSMA.</li>
+<li>Join: each other node joins the CH whose ADV it heard strongest.</li>
+<li>Schedule: each CH sends a TDMA schedule, one slot per member.</li>
+<li>Steady state (most of the round): members send in their slot and sleep otherwise; the CH stays awake, aggregates and sends one packet per frame to the base station (BS).</li>
+</ol>
+<div class="eq">T(n) = p / (1 − p · (r mod 1/p))   if n ∈ G,  otherwise 0</div>
+<p>p = desired CH fraction (typically 0.05), r = round, G = nodes not CH in the last 1/p rounds. With p = 0.05 a cycle is 20 rounds: T = 0.05 at r mod 20 = 0, 0.10 at 10, 0.50 at 18, <b>1.00 at 19</b>. The threshold rises as G shrinks, keeping about p·N heads per round, and forces every remaining node to serve in the last round: each node is CH exactly once per 1/p rounds.</p>
+<h4>LEACH's first-order radio model</h4>
+<div class="eq">E_TX(k,d) = k·E_elec + k·ε_fs·d²  (d &lt; d₀)   |   k·E_elec + k·ε_mp·d⁴  (d ≥ d₀)   |   E_RX(k) = k·E_elec</div>
+<p>E_elec = 50 nJ/bit (paid by sender and receiver), ε_fs = 10 pJ/bit/m², ε_mp = 0.0013 pJ/bit/m⁴, d₀ = √(ε_fs/ε_mp) ≈ 87.7 m, aggregation E_DA = 5 nJ/bit per signal. Twice the distance costs 4× amplifier energy below d₀ and 16× above. In this regime long hops are expensive, so clustering and multi-hop pay off; on the CC2420 the fixed electronics dominate instead. The radio model decides the protocol.</p>
+<p><span class="k">Worked frame</span> (100 nodes, 100 m × 100 m, BS ≈ 100 m away, k = 5 heads, 2,000-bit messages):</p>
+<div class="scroll"><table>
+<tr><th>Step</th><th>Calculation</th><th>Energy</th></tr>
+<tr><td>Member → CH</td><td>E[d²] = M²/(2πk) ≈ 318 m² → 2,000 × 50 nJ + 2,000 × 10 pJ × 318</td><td>106 µJ</td></tr>
+<tr><td>CH receives 19</td><td>19 × 2,000 × 50 nJ</td><td>1.90 mJ</td></tr>
+<tr><td>CH aggregates 20</td><td>20 × 2,000 × 5 nJ</td><td>0.20 mJ</td></tr>
+<tr><td>CH → BS (100 m ≥ d₀)</td><td>0.10 mJ + 2,000 × 0.0013 pJ × 100⁴ = 0.10 + 0.26</td><td>0.36 mJ</td></tr>
+<tr><td>One CH</td><td>1.90 + 0.20 + 0.36 (≈ 23× a member)</td><td>2.46 mJ</td></tr>
+<tr><td>LEACH network</td><td>5 × 2.46 + 95 × 0.106</td><td><b>22.4 mJ</b></td></tr>
+<tr><td>Direct to BS</td><td>100 × 0.36</td><td><b>36 mJ</b></td></tr>
+</table></div>
+<p>LEACH saves ≈ 38 % and only 5 packets reach the BS. With the BS at 150 m: direct 142 mJ vs LEACH ≈ 27.7 mJ (d⁴). Without rotation the heads would die about 23× faster than members.</p>
+<p><span class="k">Optimal cluster count:</span> k_opt = √(N/2π) · √(ε_fs/ε_mp) · M / d²_toBS. N = 100, M = 100 m, BS 75–185 m away → k_opt ≈ 1–6, hence p ≈ 0.05.</p>
+<div class="scroll"><table>
+<tr><th>LEACH weakness</th><th>Successor and fix</th></tr>
+<tr><td>Number and placement of heads random; heads bunched or at the edge</td><td>LEACH-C: BS chooses heads centrally from positions and energy (simulated annealing)</td></tr>
+<tr><td>Election ignores residual energy; heads need one hop to the BS</td><td>HEED (Younis &amp; Fahmy 2004): probability grows with residual energy; multi-hop between clusters</td></tr>
+<tr><td>Periodic reports even when nothing changes</td><td>TEEN / APTEEN: threshold-triggered reporting</td></tr>
+<tr><td>Cluster overhead</td><td>PEGASIS: one chain, one leader per round</td></tr>
+</table></div>
+<p>LEACH also assumes homogeneous nodes, a static network and that aggregation is meaningful for the application. Its teaching value: hierarchy saves energy but creates privileged roles that must be selected and maintained. Contiki 3.0 has no LEACH; a teaching version uses Rime broadcast (ADV), unicast (JOIN, data), an etimer per round and <code>random_rand()</code> for the election, and ContikiMAC is not TDMA.</p>
+<p class="note">The three levers combine but interact: sleeping one node may force neighbours to raise power, trigger route changes or move a cluster boundary. Measure service, not only battery: coverage ratio and minimum C(x), connected components and sink reachability, degree, PDR/ETX, TX/RX/listen time, lifetime (until the defined service fails) and control overhead.</p>
+
+<h3 id="lab9">Lab 9 and the vineyard plan</h3>
+<h4>Lab 9: TX power versus connectivity and energy</h4>
+<ul>
+<li>Instant Contiki 3.0, Cooja, 25 Sky motes in 100 m × 100 m (random, fixed seed), node 1 = sink, Rime collect from <code>examples/rime/example-collect.c</code>, powertrace every 10 s, 120 s for the tree to form, one packet every 30–35 s.</li>
+<li>UDGM Distance Loss, TX range 50 m, interference 100 m, success ratios 1.0. Makefile: <code>APPS += powertrace</code>, <code>TXPOWER ?= 31</code>, <code>CFLAGS += -DTXPOWER=$(TXPOWER)</code>; build <code>make lab9.sky TARGET=sky TXPOWER=…</code>.</li>
+<li>Run PA_LEVEL 31, 23, 15, 11, 7, 3 for 15 simulated minutes each → UDGM ranges 50, 37, 24, 18, 11, 5 m (50 × PA/31). Change only TX power; reset between runs.</li>
+<li>Record: originators seen at the sink, PDR = SINK lines ÷ SENT lines, mean hops, energy per node.</li>
+</ul>
+<div class="eq">E = V/32768 · (t_cpu·1.8 + t_lpm·0.0545 + t_tx·I_tx(PA) + t_listen·18.8)   [ticks, mA → mJ]</div>
+<p>Powertrace counts time (ticks, 32,768 per second), not current, and its counters are cumulative: use deltas over equal windows. Using one fixed TX current for every level is the most common mistake. Expect: hops rise first, then delivery collapses when the graph partitions; energy falls far less than TX current because listening dominates; near the critical level, retries can even raise energy.</p>
+<h4>Vineyard: plan around the grower's decisions</h4>
+<p>10 ha (≈ 400 m × 250 m), rows 2.5 m apart, canopy to 1.8 m, winery with mains and cellular in one corner. Decisions drive sensing: frost protection (air temperature at bud height in low spots, 15 min, 1–2 min below 3 °C at night, latency minutes), downy mildew (rain, leaf wetness, temperature; "3-10" rule: ≥ 10 °C, ≥ 10 mm rain, shoots ≥ 10 cm), powdery mildew (hours in a favourable band), irrigation (soil moisture at 30 and 60 cm), harvest (growing degree days).</p>
+<ul>
+<li><b>Coverage</b> is target coverage of management zones (most sensors are point sensors): 8 zones × (1 soil station + 3 canopy nodes, i.e. 3-coverage of each microclimate) + 8 frost nodes at low points + 1 weather station = <b>41 sensing nodes</b> plus relays.</li>
+<li><b>Radio:</b> aisles guide propagation, leafy rows attenuate, reflection dominates above the canopy. Mount radios at ≈ 2.2 m, survey links in full summer canopy (July, not March), relays at row ends and mid-row, aim for 2-connectivity, ≥ 15 dB fade margin. 802.15.4 mesh in the block; LoRa or cellular back to the winery (EU 868 MHz: 1 % duty cycle).</li>
+<li><b>Sleep</b> redundant canopy nodes in dense zones; keep unique microclimate sensors and articulation relays awake; more nodes active during frost nights.</li>
+<li><b>Energy</b> of a canopy node on 2 × AA: listening ≈ 1 % × 18.8 mA = 0.19 mA + MCU in LPM 0.05 mA + sensors 0.02 mA ≈ <b>0.26 mA → ≈ 9,600 h ≈ 13 months</b>, one season. Relays near the gateway forward for many others: give them solar.</li>
+<li><b>Checklist:</b> radiation shields, IP67 enclosures, recorded positions, link survey, gateway on mains plus battery, battery swap before bud break. Reference deployment: Intel Research, 65 nodes, up to 8 hops, 2-acre vineyard, six months (Beckwith et al. 2004): it paid off only when designed around agricultural knowledge.</li>
+</ul>
+</div>
+</section>
+
+<section class="sec" id="w10" style="--c:var(--a);--on:#14171a">
+<div class="wrap">
+<h2>Week 10 · In-network processing</h2>
+<p class="sub">How few bits, and above all how few packets, must leave each node to answer the user's question. Spend cheap computation to avoid expensive communication.</p>
+
+<h3 id="bits">Why raw data is expensive</h3>
+<div class="scroll"><table>
+<tr><th>Operation (Sky mote)</th><th>Energy</th><th>Basis</th></tr>
+<tr><td>One MSP430 instruction</td><td>≈ 1.4 nJ</td><td>1.8 mA × 3 V at ≈ 4 MIPS</td></tr>
+<tr><td>One bit over one hop (TX 209 + RX 226)</td><td>≈ 435 nJ</td><td>≈ 310 instructions</td></tr>
+<tr><td>Average of 10 readings (≈ 100 instructions)</td><td>≈ 0.14 µJ</td><td></td></tr>
+<tr><td>20-byte frame, TX only, radio on just for the frame</td><td>≈ 33 µJ</td><td>160 bits × 209 nJ</td></tr>
+<tr><td>ContikiMAC unicast, receiver phase unknown</td><td>≈ 3.3 mJ</td><td>Repeating ≈ half a 125 ms wake-up interval at ≈ 52 mW</td></tr>
+</table></div>
+<p>The last row is the point: with a duty-cycled MAC the sender repeats the frame until the receiver wakes, so the cost is <b>per packet, not per byte</b>. One packet with 10 readings costs nearly the same as one with 1. Phase lock reduces it but it stays per packet. (Pottie &amp; Kaiser 2000: sending 1 kbit over 100 m ≈ 3 J ≈ 3 million instructions on a 100 MIPS/W processor.)</p>
+<p><span class="k">Funnelling</span> makes it worse: every packet passes the sink's neighbours, and 250 kbit/s is shared near the sink. Worked: 100-node tree, 5 sink children, 1 packet/node/min, 1 mJ per forwarded packet, 2 × AA ≈ 27 kJ, listening baseline 0.19 mA × 3 V ≈ 49 J/day for everyone.</p>
+<div class="bars">
+<div class="bar"><span>Leaf, raw (50.4 J/day)</span><i style="width:100%"></i><em>536 d</em></div>
+<div class="bar"><span>Sink child, aggregated (55 J/day)</span><i style="width:91%"></i><em>490 d</em></div>
+<div class="bar"><span>Sink child, raw (78 J/day)</span><i style="width:65%"></i><em>346 d</em></div>
+<div class="bar"><span>Sink child, raw, 3.3 mJ/packet</span><i style="width:35%"></i><em>≈ 190 d</em></div>
+</div>
+<p class="note">Raw sink child forwards 20 packets/min = 28.8 J/day extra. Aggregated it receives about 3 children and sends 1 packet/min ≈ 4 mJ/min ≈ 5.8 J/day. When a sink child dies, the 20 nodes behind it lose their path while they still have energy. In-network processing helps twice: less total energy, spent more evenly.</p>
+
+<h3 id="tag">TAG: aggregation inside the routing tree</h3>
+<p><span class="k">TAG (Tiny AGgregation; Madden et al., OSDI 2002, in TinyDB)</span> answers declarative queries inside the tree. <code>sensors</code> is a virtual table with one row per node per epoch:</p>
+<div class="eq">SELECT room, AVG(temp) FROM sensors WHERE floor = 6 GROUP BY room HAVING AVG(temp) &gt; 20 EPOCH DURATION 30 s</div>
+<ul>
+<li><b>Distribution:</b> the sink floods the query; each node picks a parent and learns its depth, building the tree.</li>
+<li><b>Collection:</b> each epoch is split into slots by depth. The deepest nodes send first; a parent listens in its children's slot, merges, and sends in its own slot. Nodes sleep outside their slots, so loose time sync is needed.</li>
+</ul>
+<p>Each node sends one merged record per epoch whatever its subtree size: <b>raw collection costs the sum of node depths; TAG costs the number of nodes.</b> An 8-node tree (two relays with three leaves each): raw 6 + 4 + 4 = 14 transmissions, TAG 8. Complete binary tree of depth 3 (14 nodes): raw 2×1 + 4×2 + 8×3 = 34, each sink child forwarding 7; TAG AVG 14 transmissions of 4 bytes. Depth 4 (30 nodes): raw 98, TAG 30.</p>
+<p>Every aggregate is a <span class="k">partial state record (PSR)</span> plus three functions: i(x) initialises from one reading, f(a, b) merges two PSRs, e(PSR) evaluates the answer.</p>
+<div class="scroll"><table>
+<tr><th>Aggregate</th><th>PSR</th><th>i(x)</th><th>f(a, b)</th><th>e(PSR)</th></tr>
+<tr><td>COUNT</td><td>⟨c⟩</td><td>⟨1⟩</td><td>⟨c₁ + c₂⟩</td><td>c</td></tr>
+<tr><td>SUM</td><td>⟨s⟩</td><td>⟨x⟩</td><td>⟨s₁ + s₂⟩</td><td>s</td></tr>
+<tr><td>MAX</td><td>⟨m⟩</td><td>⟨x⟩</td><td>⟨max(m₁, m₂)⟩</td><td>m</td></tr>
+<tr><td>AVG</td><td>⟨s, c⟩</td><td>⟨x, 1⟩</td><td>⟨s₁ + s₂, c₁ + c₂⟩</td><td>s / c</td></tr>
+<tr><td>VARIANCE</td><td>⟨s, q, c⟩</td><td>⟨x, x², 1⟩</td><td>add each field</td><td>q/c − (s/c)²</td></tr>
+</table></div>
+<p>AVG cannot be merged as an average of averages: a 10-node and a 2-node subtree must be weighted, so the PSR carries the count. "Percentage above 25 °C": PSR ⟨above, total⟩, i(x) = ⟨x &gt; 25 ? 1 : 0, 1⟩, f adds both, e = 100 × above / total.</p>
+<div class="scroll"><table>
+<tr><th>Class</th><th>Examples</th><th>PSR size</th><th>Saving</th></tr>
+<tr><td>Distributive</td><td>COUNT, SUM, MIN, MAX</td><td>Same as result</td><td>Full</td></tr>
+<tr><td>Algebraic</td><td>AVG, VARIANCE</td><td>Constant</td><td>Full</td></tr>
+<tr><td>Holistic</td><td>MEDIAN, exact quantiles</td><td>Grows with readings</td><td>None</td></tr>
+<tr><td>Unique</td><td>COUNT DISTINCT</td><td>Grows with distinct values</td><td>Data dependent</td></tr>
+<tr><td>Content-sensitive</td><td>Histograms, approximate quantiles</td><td>Depends on distribution</td><td>Partial</td></tr>
+</table></div>
+<p>TAG also classifies duplicate sensitivity (COUNT, SUM sensitive; MAX, MIN not), exemplary vs summary results, and monotonicity. The median of a subtree cannot be computed from the medians of its parts, so MEDIAN falls back to raw cost; approximate quantile summaries (fixed-bin histograms, quantile digests) merge with bounded size and error.</p>
+<ul>
+<li><b>Loss:</b> one lost PSR loses a whole subtree. Child caching reuses a child's last PSR for an epoch or two; multi-path delivery double-counts SUM and COUNT, so synopsis diffusion (Nath et al. 2004) uses duplicate-insensitive Flajolet–Martin sketches; link-layer ACKs matter most near the sink.</li>
+<li><b>Optimisations:</b> snooping (suppress a MAX lower than one overheard), hypothesis testing (sink broadcasts a guess; only nodes that change it reply), GROUP BY with early eviction when RAM runs out.</li>
+<li><b>Security:</b> an aggregator can lie about its whole subtree. Secure aggregation (SIA; Przydatek, Song &amp; Perrig 2003) uses commitments and random sampling so the sink can verify. Aggregation concentrates value and risk in the inner nodes.</li>
+</ul>
+
+<h3 id="comp">Compression</h3>
+<div class="duo">
+<div><h4>Lossless</h4><ul>
+<li>Delta encoding: first value, then small differences.</li>
+<li>Run-length: "v repeated n times".</li>
+<li>LEC (Marcelloni &amp; Vecchio 2008): Huffman-codes deltas with a fixed table, no dictionary.</li>
+<li>S-LZW (Sadler &amp; Martonosi 2006): dictionary method for larger blocks, sized for mote RAM.</li></ul></div>
+<div><h4>Lossy within ±ε</h4><ul>
+<li>Send-on-delta: send only when the value moves more than ε.</li>
+<li>LTC (Schoellhammer et al. 2004): line segments within ±ε; send end points.</li>
+<li>Dual prediction: node and sink run the same model; send only when error &gt; ε.</li>
+<li>Transforms (DCT, wavelets): good for audio and vibration, heavy for 10 KB RAM.</li></ul></div>
+</div>
+<p>One hour of temperature at one reading per minute, 16-bit values in 0.01 °C units:</p>
+<div class="bars">
+<div class="bar"><span>Raw, 60 × 2 B</span><i style="width:100%"></i><em>120 B</em></div>
+<div class="bar"><span>Delta, 4-bit codes</span><i style="width:27%"></i><em>32 B</em></div>
+<div class="bar"><span>Send-on-delta, ε = 0.2 °C</span><i style="width:15%"></i><em>18 B</em></div>
+</div>
+<p class="note">Delta: first value 2 B + 59 × 4 bits = 31.5 → 32 B, if every change is within ±7 units (an escape code handles larger jumps). Send-on-delta: about 6 changes on a calm night × 3 B (minute, value).</p>
+<p>If the node already sends one packet per hour, all three fit one frame and energy barely changes. If it sent one packet per minute, batching the hour removes 59 rendezvous: that is the real saving. <b>Compression saves energy when it removes packets, not when it trims bytes inside one.</b> The price is up to an hour of latency, so events need a separate path.</p>
+
+<h3 id="event">Event detection</h3>
+<ul>
+<li><b>Threshold + hysteresis:</b> enter alarm when x &lt; T_on, leave only when x &gt; T_off (T_off &gt; T_on), so noise near one threshold does not produce a stream of alarms.</li>
+<li><b>Persistence:</b> require m consecutive samples beyond the threshold. Fewer false alarms, more delay.</li>
+<li><b>CUSUM:</b> S_t = max(0, S_{t−1} + x_t − μ₀ − κ); alarm when S_t &gt; h. Catches small persistent shifts with two numbers of memory.</li>
+<li><b>k-of-n voting:</b> a cluster head raises an event only if k of its n members report it. Fewer false alarms; may miss events seen by one node.</li>
+</ul>
+<p>Every detector trades detection delay against false alarms. With independent per-node false-alarm probability p:</p>
+<div class="eq">P_FA(2-of-3) = 3p²(1 − p) + p³      p = 0.01 → 0.000298 (≈ 33× fewer than one node)</div>
+<p><span class="k">Vineyard frost alarm:</span> sample every 15 min by day, every 1 min when T &lt; 3 °C at night (adaptive sampling); alarm when T &lt; 1.0 °C for 2 consecutive samples, clear when T &gt; 1.5 °C; the zone CH confirms 2-of-3 over its canopy nodes; one high-priority packet to the gateway, while routine data still travels as hourly zone aggregates. On the MSP430: no FPU, so fixed point (temperature × 100) and shifts; detector state in a few static variables; log decisions while testing.</p>
+
+<h3 id="tinyml">TinyML: send a label instead of the signal</h3>
+<ol class="steps">
+<li>Collect and label data on the target sensor in the real environment.</li>
+<li>Train on a PC or in the cloud.</li>
+<li>Shrink: int8 quantisation (≈ 4× smaller, integer-only), pruning, distillation.</li>
+<li>Convert to the LiteRT flat format compiled into firmware.</li>
+<li>Run with TensorFlow Lite Micro (LiteRT for Microcontrollers).</li>
+<li>Report the result as an event.</li>
+</ol>
+<p>TFLM's core runtime fits in about 16 KB on an Arm Cortex-M3, needs no OS, standard library or dynamic allocation, and <b>requires a 32-bit platform</b>, so the Sky's 16-bit MSP430 cannot run it.</p>
+<div class="scroll"><table>
+<tr><th>Node class</th><th>Memory</th><th>Realistic models</th></tr>
+<tr><td>Sky (MSP430F1611, 16-bit)</td><td>10 KB RAM, 48 KB flash</td><td>Thresholds, CUSUM, decision trees, logistic regression, fixed point</td></tr>
+<tr><td>Cortex-M4F (nRF52840 class)</td><td>256 KB RAM, 1 MB flash</td><td>Keyword spotting, vibration anomalies, gestures (small CNNs)</td></tr>
+<tr><td>Cortex-M7/M55 + NPU, ESP32-S3</td><td>100s of KB to a few MB</td><td>Low-resolution person detection, small image classifiers</td></tr>
+<tr><td>Edge gateway</td><td>Gigabytes</td><td>Full vision models, fusion across nodes</td></tr>
+</table></div>
+<p><span class="k">Pump vibration</span>, 1 kHz × 16 bit = 16 kbit/s: raw = 960,000 bits/min ≈ 0.42 J per hop per minute and a big share of a 250 kbit/s channel. FFT band energies once a minute ≈ 20 bytes → ≈ 6,000× less radio. A classifier sends 1 byte, or nothing until the label changes. Risks: drift (still upload some raw data to retrain), costly and integrity-critical OTA model updates, hard debugging without raw data, model extraction and adversarial inputs, and peak RAM decided by activations rather than weights.</p>
+
+<h3 id="lab10">Lab 10 and the autonomous-vehicle case</h3>
+<div class="scroll"><table>
+<tr><th>Mode</th><th>Sends</th><th>Packets/min</th><th>Payload</th></tr>
+<tr><td>RAW</td><td>Each 10 s sample</td><td>6</td><td>2 B</td></tr>
+<tr><td>BATCH</td><td>6 samples in one packet</td><td>1</td><td>12 B</td></tr>
+<tr><td>AVG</td><td>Mean, min, max, count</td><td>1</td><td>7 B</td></tr>
+</table></div>
+<p>Same 25-node network and seed as Lab 9, at the lowest fully connected PA_LEVEL plus one level of margin; 30 simulated minutes per mode; <code>MODE ?= 0</code>, <code>CFLAGS += -DMODE=$(MODE)</code>. Cooja's emulated SHT11 gives no useful values, so <code>read_temp()</code> synthesises 20.00–20.49 °C. Expect RAW clearly highest; BATCH ≈ AVG because 12 vs 7 bytes hardly matters beside headers, rendezvous and ACKs; sink neighbours (hops = 1) spend most in every mode, most of all in RAW. AVG loses individual samples; BATCH keeps them at nearly the same cost. Packets, not bytes, drive energy.</p>
+<p><span class="k">Autonomous vehicles</span> are the same problem six orders of magnitude larger. Raw rates: camera 500–3,500 Mbit/s each, LiDAR 20–100, radar 0.1–15, ultrasonic &lt; 0.01, motion/GNSS/IMU &lt; 0.1 Mbit/s; a lower-autonomy car ≈ 3 Gbit/s ≈ 1.4 TB/h (up to 19 TB/h with more sensors). Processing must be on board: at 100 km/h the car moves 2.8 m in 100 ms; a cellular uplink is ≈ 100× too small; tunnels have no coverage; continuous street video is neither private nor affordable. Pipeline: smart sensors → perception → fusion and localisation → prediction and planning → control. An object list of 100 objects × 50 B × 20 Hz = 100 kB/s = 0.8 Mbit/s, a ≈ 3,750× reduction. Still uploaded: event-triggered clips (hard brakes, disengagements) for fleet learning, map updates, small V2X messages. Mapping: TAG ↔ sensor fusion, compression ↔ video codecs, event detection ↔ trigger-based logging, TinyML ↔ on-board NN accelerators, LEACH clusters ↔ zonal controllers.</p>
+</div>
+</section>
+
+<section class="sec" id="formulas" style="--c:var(--k)">
+<div class="wrap">
+<h2>Formula sheet</h2>
+<p class="sub">Every formula from Weeks 6–10 in one table, with one worked number each. Explanations are in the sections above.</p>
+<div class="scroll"><table>
+<tr><th>Topic</th><th>Formula or rule</th><th>Example</th></tr>
+<tr><td>CoAP code byte</td><td>class × 32 + detail</td><td>2.05 → 69; 4.04 → 132</td></tr>
+<tr><td>CoAP retransmission</td><td>T₀ ∈ [2, 3] s, doubling, up to 4 retries</td><td>T₀ = 2: retries at 2, 6, 14, 30 s; give up ≈ 62 s (≈ 93 s at T₀ = 3)</td></tr>
+<tr><td>CoAP block size</td><td>2^(SZX + 4)</td><td>SZX 2 → 64 B; 2,000 B log → 32 blocks</td></tr>
+<tr><td>MQTT-SN messages per publication</td><td>QoS 0: 1 · QoS 1: 2 · QoS 2: 4</td><td>QoS 2 ≈ 4× the radio messages of QoS 0</td></tr>
+<tr><td>Topic ID saving</td><td>topic length − 2 bytes per PUBLISH</td><td>29-byte topic → 27 B saved per message</td></tr>
+<tr><td>Byte budget</td><td>payload + CoAP + UDP + IPv6 ≤ frame budget</td><td>50 + 10 + 4 + 2 = 66 ≤ 80; uncompressed 108</td></tr>
+<tr><td>Link ETX</td><td>1 / (d_f × d_r)</td><td>1 / (0.9 × 0.8) = 1.39</td></tr>
+<tr><td>Path ETX</td><td>Σ link ETX</td><td>1.2 + 1.6 + 1.1 = 3.9</td></tr>
+<tr><td>MRHOF</td><td>cost(P) = P's path cost + link ETX; switch if gain &gt; threshold</td><td>RFC 6719 threshold 192/128 = 1.5 ETX</td></tr>
+<tr><td>Rank rule</td><td>parent's Rank &lt; my Rank (strictly)</td><td>Rank 768 may choose 512, not 768 or 1024</td></tr>
+<tr><td>DAGRank</td><td>⌊Rank / MinHopRankIncrease⌋, default 256</td><td>Rank 600 → DAGRank 2</td></tr>
+<tr><td>Trickle</td><td>t ∈ [I/2, I); send if c &lt; k; I doubles to Imin·2^Imax; reset on inconsistency</td><td>RPL: 8 ms × 2²⁰ ≈ 2.3 h, k = 10</td></tr>
+<tr><td>Path stretch</td><td>hops used ÷ best hops</td><td>4 hops instead of 1 → 4</td></tr>
+<tr><td>Coverage ⇒ connectivity</td><td>Rc ≥ 2Rs (convex area)</td><td>Rs 8 m, Rc 30 m → ratio 3.75</td></tr>
+<tr><td>Range scaling</td><td>Rc₂ / Rc₁ = 10^((P₂ − P₁)/(10 n))</td><td>−15 dB, n = 3 → × 0.32</td></tr>
+<tr><td>Coverage count</td><td>C(x) = Σ 1{‖x − pᵢ‖ ≤ Rs}; k-coverage: C(x) ≥ k</td><td>—</td></tr>
+<tr><td>Random deployment</td><td>μ = λπRs²; P(1-cov) = 1 − e^(−μ)</td><td>99 % → μ = 4.61; 1 ha, Rs 10 m → 147 nodes</td></tr>
+<tr><td>Triangular lattice</td><td>spacing √3·Rs; density 2 / (3√3·Rs²)</td><td>1 ha, Rs 10 m → ≈ 39 nodes</td></tr>
+<tr><td>Square grid</td><td>s ≤ √2·Rs</td><td>Rs 10 m → s ≤ 14.1 m</td></tr>
+<tr><td>Random sleeping</td><td>coverage 1 − e^(−pλπRs²)</td><td>deployed μ 9.42, need 4.61 → p ≈ 0.49</td></tr>
+<tr><td>Link budget</td><td>Pt ≥ S_rx + M_fade + PL(d); PL = PL(d₀) + 10 n log₁₀(d/d₀)</td><td>15 m, n 3, 15 dB → −4.7 → −3 dBm</td></tr>
+<tr><td>Energy per bit</td><td>V · I / bit rate</td><td>3 V × 17.4 mA / 250 kb/s = 209 nJ</td></tr>
+<tr><td>LEACH threshold</td><td>T(n) = p / (1 − p (r mod 1/p)) for n ∈ G</td><td>p 0.05: 0.05, 0.10, 0.50, 1.00 at 0, 10, 18, 19</td></tr>
+<tr><td>LEACH radio</td><td>E_TX = k E_elec + k ε d² (d &lt; d₀) or k ε_mp d⁴; E_RX = k E_elec</td><td>d₀ = √(ε_fs/ε_mp) ≈ 87.7 m</td></tr>
+<tr><td>Member–CH distance</td><td>E[d²] = M² / (2πk)</td><td>100 m, k 5 → 318 m²</td></tr>
+<tr><td>Optimal clusters</td><td>k_opt = √(N/2π) · √(ε_fs/ε_mp) · M / d²_toBS</td><td>N 100, M 100, d 75–185 → 1–6</td></tr>
+<tr><td>Powertrace energy</td><td>E = V/32768 · Σ ticks × current</td><td>I_cpu 1.8, I_lpm 0.0545, I_rx 18.8 mA, I_tx per PA</td></tr>
+<tr><td>UDGM range in Lab 9</td><td>50 m × PA_LEVEL / 31</td><td>PA 15 → 24 m</td></tr>
+<tr><td>Lifetime</td><td>capacity (mAh) / average current (mA)</td><td>2,500 / 0.26 ≈ 9,600 h</td></tr>
+<tr><td>Bit-hop vs instruction</td><td>(TX + RX per bit) / energy per instruction</td><td>435 / 1.4 ≈ 310</td></tr>
+<tr><td>TAG cost</td><td>raw = Σ depths; aggregated = number of nodes</td><td>binary depth 3: 34 vs 14</td></tr>
+<tr><td>Voting false alarm</td><td>2-of-3: 3p²(1 − p) + p³</td><td>p 0.01 → 0.000298</td></tr>
+<tr><td>CUSUM</td><td>S_t = max(0, S_{t−1} + x_t − μ₀ − κ); alarm if S_t &gt; h</td><td>—</td></tr>
+</table></div>
+</div>
+</section>
+
+<style>
+.qs h4{margin:26px 0 8px;font-size:17px}
+.qs h4 small{color:var(--mut);font-weight:500;font-size:14px}
+details.q{border-bottom:1px solid var(--ln)}
+details.q summary{list-style:none;overflow-wrap:anywhere;cursor:pointer;display:grid;grid-template-columns:3.2em minmax(0,1fr) auto;gap:10px;padding:11px 4px;align-items:baseline}
+details.q summary::-webkit-details-marker{display:none}
+details.q summary b{display:inline-block;text-align:center;font-size:13.5px;font-weight:800;background:var(--c);color:var(--on);border-radius:999px;padding:1px 0}
+details.q summary::after{content:"Answer";font-size:13.5px;font-weight:600;color:var(--mut);border:1px solid var(--ln);border-radius:999px;padding:1px 10px}
+details.q[open] summary::after{content:"Hide"}
+details.q summary:hover span{text-decoration:underline;text-decoration-color:var(--ln)}
+details.q summary:focus-visible{outline:3px solid var(--c);outline-offset:2px}
+.dk{font-style:normal;font-size:12.5px;font-weight:700;color:var(--mut);border:1px solid var(--ln);border-radius:4px;padding:0 5px;margin-left:6px;white-space:nowrap}
+.ans{padding:2px 4px 14px calc(3.2em + 14px);color:var(--ink)}
+.ans p{margin:0}
+.bl{display:inline-block;min-width:5.5em;border-bottom:2px solid var(--ink);margin:0 3px;vertical-align:-3px}
+@media(max-width:600px){details.q summary{grid-template-columns:2.8em minmax(0,1fr)}details.q summary::after{display:none}.ans{padding-left:4px}}
+</style>
+<section class="sec qs" id="qa" style="--c:var(--r);--on:light-dark(#fff,#0e1116)"><div class="wrap">
+<h2>Questions · Week 6: Neighbor Discovery, CoAP, MQTT-SN</h2>
+<h4>Fill in the blank <small>· 17</small></h4>
+<details class="q"><summary><b>A1</b><span>The five ICMPv6 messages of classic ND are RS, RA, NS, NA and <span class="bl"></span>.</span></summary><div class="ans"><p><b>Redirect</b>.</p></div></details>
+<details class="q"><summary><b>A2</b><span>Before using an address, IPv6 checks that nobody else uses it with <span class="bl"></span>.</span></summary><div class="ans"><p><b>Duplicate Address Detection (DAD)</b>.</p></div></details>
+<details class="q"><summary><b>A3</b><span>Building an address from an advertised prefix plus your own interface identifier is called <span class="bl"></span>.</span></summary><div class="ans"><p><b>SLAAC</b> (Stateless Address Autoconfiguration).</p></div></details>
+<details class="q"><summary><b>A4</b><span>In 6LoWPAN ND a node registers its address with an NS carrying an <span class="bl"></span> option.</span></summary><div class="ans"><p><b>ARO / EARO</b> (Extended Address Registration Option, RFC 8505).</p></div></details>
+<details class="q"><summary><b>A5</b><span>For a network-wide duplicate check the 6LR sends a <span class="bl"></span> to the 6LBR and receives a <span class="bl"></span>.</span></summary><div class="ans"><p><b>DAR</b> (Duplicate Address Request) and <b>DAC</b> (Duplicate Address Confirmation); EDAR/EDAC in RFC 8505.</p></div></details>
+<details class="q"><summary><b>A6</b><span>The 6LoWPAN ND role that connects the low-power network to another IPv6 network is the <span class="bl"></span>.</span></summary><div class="ans"><p><b>6LBR</b> (6LoWPAN Border Router).</p></div></details>
+<details class="q"><summary><b>A7</b><span>A registration that is not renewed before its <span class="bl"></span> runs out is removed automatically.</span></summary><div class="ans"><p><b>lifetime</b>.</p></div></details>
+<details class="q"><summary><b>A8</b><span>CoAP over DTLS uses the scheme <span class="bl"></span> and UDP port <span class="bl"></span>.</span></summary><div class="ans"><p><b>coaps</b> and <b>5684</b> (plain coap: 5683).</p></div></details>
+<details class="q"><summary><b>A9</b><span>The fixed CoAP header is <span class="bl"></span> bytes; the Token is 0 to <span class="bl"></span> bytes.</span></summary><div class="ans"><p><b>4</b> bytes; <b>8</b> bytes.</p></div></details>
+<details class="q"><summary><b>A10</b><span>The byte that separates CoAP options from the payload is <span class="bl"></span>.</span></summary><div class="ans"><p><b>0xFF</b> (payload marker).</p></div></details>
+<details class="q"><summary><b>A11</b><span>A CoAP response carried inside the ACK is a <span class="bl"></span> response.</span></summary><div class="ans"><p><b>piggybacked</b>.</p></div></details>
+<details class="q"><summary><b>A12</b><span>CoAP's default discovery resource is <span class="bl"></span>.</span></summary><div class="ans"><p><b>/.well-known/core</b> (CoRE Link Format, RFC 6690).</p></div></details>
+<details class="q"><summary><b>A13</b><span>The Block-Wise option for a large response body is <span class="bl"></span>; for a large request body it is <span class="bl"></span>.</span></summary><div class="ans"><p><b>Block2</b>; <b>Block1</b>.</p></div></details>
+<details class="q"><summary><b>A14</b><span>An MQTT-SN client that does not know the gateway's address broadcasts <span class="bl"></span> and receives <span class="bl"></span>.</span></summary><div class="ans"><p><b>SEARCHGW</b>; <b>GWINFO</b>.</p></div></details>
+<details class="q"><summary><b>A15</b><span>An MQTT-SN client announces it will sleep by sending <span class="bl"></span> with a duration, and on waking sends <span class="bl"></span>.</span></summary><div class="ans"><p><b>DISCONNECT</b>; <b>PINGREQ</b>.</p></div></details>
+<details class="q"><summary><b>A16</b><span>MQTT-SN QoS 2 uses the four messages PUBLISH, <span class="bl"></span>, PUBREL and PUBCOMP.</span></summary><div class="ans"><p><b>PUBREC</b>.</p></div></details>
+<details class="q"><summary><b>A17</b><span>OSCORE protects the CoAP <span class="bl"></span> itself, while DTLS protects the transport <span class="bl"></span>.</span></summary><div class="ans"><p><b>message</b> (object); <b>channel</b> (connection between endpoints).</p></div></details>
+<h4>True or false (justify) <small>· 13</small></h4>
+<details class="q"><summary><b>A18</b><span>6LoWPAN ND keeps multicast DAD but sends it less often.</span></summary><div class="ans"><p><b>False.</b> It replaces multicast DAD with unicast registration to a 6LR, checked network-wide at the 6LBR (DAR/DAC).</p></div></details>
+<details class="q"><summary><b>A19</b><span>6LN, 6LR and 6LBR must be three different devices.</span></summary><div class="ans"><p><b>False.</b> They are logical roles: a mains-powered relay can be a 6LN and a 6LR at once; in a single-hop star the 6LBR is the only router.</p></div></details>
+<details class="q"><summary><b>A20</b><span>A Non-confirmable (NON) CoAP request cannot receive a response.<i class="dk">deck</i></span></summary><div class="ans"><p><b>False.</b> NON only means the message itself needs no ACK; the server can still answer.</p></div></details>
+<details class="q"><summary><b>A21</b><span>A retransmitted CON reuses the same Message ID.</span></summary><div class="ans"><p><b>True.</b> That is how the server detects the duplicate and resends its reply instead of executing twice.</p></div></details>
+<details class="q"><summary><b>A22</b><span>In a separate response, the late response reuses the request's Message ID.<i class="dk">deck</i></span></summary><div class="ans"><p><b>False.</b> It has a new Message ID and the same Token.</p></div></details>
+<details class="q"><summary><b>A23</b><span>POST is idempotent, so retransmitting it is always safe.</span></summary><div class="ans"><p><b>False.</b> Two POSTs may create two records; GET, PUT and DELETE are idempotent.</p></div></details>
+<details class="q"><summary><b>A24</b><span>Observe guarantees the client receives every intermediate value.</span></summary><div class="ans"><p><b>False.</b> Notifications are best effort; the client ends with the latest value (eventual consistency).</p></div></details>
+<details class="q"><summary><b>A25</b><span>MQTT-SN Topic ID 0x0025 means the same topic at every gateway.<i class="dk">deck</i></span></summary><div class="ans"><p><b>False.</b> A Topic ID is local to its gateway session or predefined configuration.</p></div></details>
+<details class="q"><summary><b>A26</b><span>MQTT-SN QoS 2 guarantees an actuator performs a command exactly once.</span></summary><div class="ans"><p><b>False.</b> The protocol delivers once, but a crash or reboot without persistent state can still repeat or skip the physical action.</p></div></details>
+<details class="q"><summary><b>A27</b><span>DTLS protection survives a CoAP–HTTP proxy.</span></summary><div class="ans"><p><b>False.</b> DTLS ends at the proxy, which sees plaintext. OSCORE survives proxies.</p></div></details>
+<details class="q"><summary><b>A28</b><span>The path in coap://[2001:db8:1::25]/sensors/temperature is the route packets take.</span></summary><div class="ans"><p><b>False.</b> The path names a resource on that endpoint; routing decides how to reach the endpoint.</p></div></details>
+<details class="q"><summary><b>A29</b><span>Multicast CoAP requests are normally Confirmable.</span></summary><div class="ans"><p><b>False.</b> They are NON: a group cannot usefully ACK.</p></div></details>
+<details class="q"><summary><b>A30</b><span>Turning on OSCORE can bring a 66-byte CoAP message right to the limit of an 80-byte frame.</span></summary><div class="ans"><p><b>True.</b> OSCORE adds about 11–14 bytes (tag ≈ 8 plus option and sequence data): ≈ 78–80 bytes.</p></div></details>
+<h4>Short answer <small>· 20</small></h4>
+<details class="q"><summary><b>A31</b><span>List the seven jobs of IPv6 Neighbor Discovery.</span></summary><div class="ans"><p>Router discovery, prefix discovery, address resolution, neighbour reachability detection, address autoconfiguration (SLAAC), Duplicate Address Detection, redirect.</p></div></details>
+<details class="q"><summary><b>A32</b><span>Give three reasons classic ND is expensive on a duty-cycled LLN.</span></summary><div class="ans"><p>Any three: sleeping nodes miss multicasts unless repeated or flooded; one multicast wakes many uninterested nodes; links are asymmetric or non-transitive, so "the link" is ill-defined; RAM holds few neighbour entries; periodic multicast RAs drain batteries; multicast DAD may not reach the owner of the address.</p></div></details>
+<details class="q"><summary><b>A33</b><span>Why does 6LoWPAN ND use address registration instead of multicast DAD?<i class="dk">deck</i></span></summary><div class="ans"><p>Multicast is expensive and unreliable when nodes sleep. Registration is unicast to a 6LR and checked once at the 6LBR, giving bounded, stateful, reliable duplicate detection; the 6LR also learns who owns which address (replacing multicast address resolution).</p></div></details>
+<details class="q"><summary><b>A34</b><span>Describe the four messages of a network-wide address registration and who sends each.</span></summary><div class="ans"><p>6LN → 6LR: NS with EARO (address, unique ID, lifetime). 6LR → 6LBR: DAR. 6LBR → 6LR: DAC with success or duplicate. 6LR → 6LN: NA with the status.</p></div></details>
+<details class="q"><summary><b>A35</b><span>Why does a registration carry a lifetime? What is the trade-off between short and long lifetimes?</span></summary><div class="ans"><p>Expiry bounds memory, cleans up after failed or departed nodes, allows address reuse and avoids permanent stale routes. Short lifetimes clean up quickly but cost more re-registration traffic; long lifetimes save energy but leave stale state longer.</p></div></details>
+<details class="q"><summary><b>A36</b><span>What is neighbour-table exhaustion? Give three defences.</span></summary><div class="ans"><p>Spoofed addresses, stale entries, fast mobility or half-finished exchanges fill a node's small neighbour cache so legitimate nodes cannot register. Defences: bound table sizes, expire stale registrations, authenticate control messages (e.g. RFC 8928).</p></div></details>
+<details class="q"><summary><b>A37</b><span>What can a Router Advertisement carry, and how are RAs sent in 6LoWPAN ND?</span></summary><div class="ans"><p>Prefixes, default-router availability, address-configuration parameters, compression contexts and lifetimes. They are sent in reply to a unicast Router Solicitation rather than as periodic multicast.</p></div></details>
+<details class="q"><summary><b>A38</b><span>Explain the different jobs of the CoAP Message ID and Token using a separate response.</span></summary><div class="ans"><p>Client sends CON GET (MID 0x1234, Token A1). Server sends an empty ACK with MID 0x1234: this matches and stops the retransmissions (Message ID = which exchange). Later the server sends CON 2.05 with a new MID 0x5678 but Token A1: the client matches the answer to its request by Token, and ACKs MID 0x5678.</p></div></details>
+<details class="q"><summary><b>A39</b><span>When does a server use a separate response, and why must it send an empty ACK first?</span></summary><div class="ans"><p>When it cannot answer within the ACK timeout (waking a sensor, measuring, asking another device, proxying). The empty ACK stops the client retransmitting every few seconds, which would waste energy and risk duplicate processing.</p></div></details>
+<details class="q"><summary><b>A40</b><span>Why is the initial CoAP retransmission timeout randomised?</span></summary><div class="ans"><p>So nodes that lost their ACKs at the same moment (e.g. a gateway restart) do not all retry at the same instant and collide again. T₀ is random in [2, 3] s.</p></div></details>
+<details class="q"><summary><b>A41</b><span>Compare polling with Observe. When is polling still the better choice?</span></summary><div class="ans"><p>Polling repeats a request and response each time, waking both ends, wasteful when the value rarely changes. Observe registers once and the server pushes changes, but best effort. Polling suits a client that needs strict control of sampling times or every sample at fixed instants.</p></div></details>
+<details class="q"><summary><b>A42</b><span>Why is Block-Wise Transfer better than sending one large fragmented datagram?</span></summary><div class="ans"><p>Each block is its own exchange that fits one frame; a lost block is resent alone. In one fragmented datagram any lost fragment kills the whole datagram (pᴺ), and payloads above 1280 bytes cannot be one IPv6 datagram anyway.</p></div></details>
+<details class="q"><summary><b>A43</b><span>What is response implosion and how is it mitigated?</span></summary><div class="ans"><p>Many servers answering a multicast request simultaneously, colliding and congesting the network. Mitigation: random response delay (leisure period) and suppressing responses that carry nothing relevant.</p></div></details>
+<details class="q"><summary><b>A44</b><span>Compare DTLS and OSCORE in three points.</span></summary><div class="ans"><p>Scope: DTLS secures the transport channel between two endpoints; OSCORE secures the CoAP message. Proxies: DTLS ends at a proxy (plaintext there); OSCORE survives proxies and CoAP–HTTP translation. Setup: DTLS needs a multi-round-trip handshake; OSCORE uses a pre-established context. Both add bytes.</p></div></details>
+<details class="q"><summary><b>A45</b><span>Describe the three MQTT-SN topic representations and one cost of each.</span></summary><div class="ans"><p>Normal name: REGISTER/REGACK gives an ID; costs one exchange per topic per session and is lost with the session. Predefined ID: configured on both sides; needs coordinated configuration. Short name: two characters sent directly; tiny name space.</p></div></details>
+<details class="q"><summary><b>A46</b><span>Describe the sleep and wake sequence of an MQTT-SN client, and three buffering decisions left to the gateway.</span></summary><div class="ans"><p>DISCONNECT(duration) → gateway acknowledges → client sleeps while the gateway buffers → client wakes, sends PINGREQ → gateway delivers buffered publications → PINGRESP → sleep again. Decisions: how many messages per client, drop oldest or newest when full, how long session state is kept, what to do if the client wakes late, which QoS applies to buffered traffic.</p></div></details>
+<details class="q"><summary><b>A47</b><span>Compare a transparent and an aggregating MQTT-SN gateway.</span></summary><div class="ans"><p>Transparent: one broker connection per client; clear identities, independent sessions, simple access control, but many connections. Aggregating: many clients share broker connections; fewer relationships and central adaptation, but more mapping complexity and a failure affects all its clients.</p></div></details>
+<details class="q"><summary><b>A48</b><span>MQTT-SN is not just "MQTT over UDP". Name its three main additions.</span></summary><div class="ans"><p>Compact topics (Topic IDs, predefined IDs, short names), gateway discovery (ADVERTISE, SEARCHGW, GWINFO) and explicit sleeping-client support.</p></div></details>
+<details class="q"><summary><b>A49</b><span>Name the identifier of one temperature sensor at five layers.</span></summary><div class="ans"><p>Label "Room 301 temperature sensor"; CoAP path /sensors/temperature; MQTT-SN topic building3/room301/temperature; IPv6 address 2001:db8:1::25; 802.15.4 short address 0x0025.</p></div></details>
+<details class="q"><summary><b>A50</b><span>A node switches to a new RPL parent. Which changes: its name, its IPv6 address, or its route?<i class="dk">deck</i></span></summary><div class="ans"><p>The route (and next hop). The name is unchanged and the IPv6 address normally stays the same while the prefix and border router stay the same.</p></div></details>
+<h4>Calculation <small>· 12</small></h4>
+<details class="q"><summary><b>A51</b><span>Compute the CoAP code byte for 2.04 Changed, 4.01 Unauthorized and 5.03 Service Unavailable.</span></summary><div class="ans"><p>class × 32 + detail: 2 × 32 + 4 = <b>68</b>; 4 × 32 + 1 = <b>129</b>; 5 × 32 + 3 = <b>163</b>.</p></div></details>
+<details class="q"><summary><b>A52</b><span>A capture shows CoAP code bytes 0x45 and 0x84. Which codes are they?</span></summary><div class="ans"><p>0x45 = 69 = 2 × 32 + 5 → <b>2.05 Content</b>. 0x84 = 132 = 4 × 32 + 4 → <b>4.04 Not Found</b>.</p></div></details>
+<details class="q"><summary><b>A53</b><span>What is the code byte of a PUT request?</span></summary><div class="ans"><p>PUT = 0.03 → 0 × 32 + 3 = <b>3</b>.</p></div></details>
+<details class="q"><summary><b>A54</b><span>A CON is sent with T₀ = 2.5 s and never acknowledged. When are the retries sent and when does the sender give up?</span></summary><div class="ans"><p>Timeouts 2.5, 5, 10, 20, 40 s. Retries at <b>2.5, 7.5, 17.5 and 37.5 s</b>; give up at 2.5 × (1 + 2 + 4 + 8 + 16) = <b>77.5 s</b>.</p></div></details>
+<details class="q"><summary><b>A55</b><span>Size of GET /t with a 1-byte token and no payload? Compare with GET /sensors/temperature with the same token.</span></summary><div class="ans"><p>/t: 4 + 1 + (1 + 1) = <b>7 bytes</b>. /sensors/temperature: 4 + 1 + (1 + 7) + (1 + 11) = <b>25 bytes</b>. Short names save 18 bytes.</p></div></details>
+<details class="q"><summary><b>A56</b><span>A 1,500-byte firmware image is uploaded with SZX = 3. Which option, what block size, how many blocks, and how big is the last one?</span></summary><div class="ans"><p>Block1 (request body). Size 2<sup>3+4</sup> = 128 bytes. ⌈1500/128⌉ = <b>12 blocks</b>; last = 1500 − 11 × 128 = <b>92 bytes</b>.</p></div></details>
+<details class="q"><summary><b>A57</b><span>A client polls a temperature every 30 s for 2 hours; the value changes 10 times. Count messages for polling and for Observe.</span></summary><div class="ans"><p>Polling: 240 requests + 240 responses = <b>480</b>. Observe: 1 registration + 1 initial response + 10 notifications = <b>12</b>.</p></div></details>
+<details class="q"><summary><b>A58</b><span>A sensor publishes on farm/zone4/soil/moisture every 5 minutes. How many bytes per day does a Topic ID save?</span></summary><div class="ans"><p>Topic = 24 bytes; ID = 2 → 22 bytes per message × 288 messages/day = <b>6,336 bytes/day</b>.</p></div></details>
+<details class="q"><summary><b>A59</b><span>A sensor publishes once a minute. How many radio messages per day at QoS 0, 1 and 2 (no retries)?</span></summary><div class="ans"><p>1,440 readings: QoS 0 <b>1,440</b>; QoS 1 <b>2,880</b>; QoS 2 <b>5,760</b>.</p></div></details>
+<details class="q"><summary><b>A60</b><span>Payload 40 B, CoAP 12 B, compressed UDP 4 B, compressed IPv6 2 B, frame budget 80 B. Does it fit? With OSCORE (+13 B)? With DTLS 1.2 (+29 B)? Uncompressed?</span></summary><div class="ans"><p>58 B fits. OSCORE 71 B fits. DTLS 87 B > 80 → <b>fragmented</b>. Uncompressed 40 + 12 + 48 = <b>100 B</b>, fragmented.</p></div></details>
+<details class="q"><summary><b>A61</b><span>A valve controller sleeps 15 minutes; a command is published 4 minutes after it fell asleep. How long does the command wait? Worst case?</span></summary><div class="ans"><p><b>11 minutes</b> (until the wake-up PINGREQ). Worst case ≈ the full <b>15 minutes</b>.</p></div></details>
+<details class="q"><summary><b>A62</b><span>A 1,280-byte datagram needs about 18 fragments. Probability it arrives at p = 0.95 and p = 0.9 per fragment?</span></summary><div class="ans"><p>0.95¹⁸ ≈ <b>0.40</b>; 0.9¹⁸ ≈ <b>0.15</b>.</p></div></details>
+<h4>Scenario <small>· 7</small></h4>
+<details class="q"><summary><b>A63</b><span>A utility reads 300 smart meters individually and occasionally pushes 120 KB firmware. CoAP or MQTT-SN? Which options?</span></summary><div class="ans"><p><b>CoAP</b>: resources on individual devices, direct access, GET for readings, PUT/POST for configuration, <b>Block1</b> for the firmware upload so a lost block is resent alone. CON for configuration commands.</p></div></details>
+<details class="q"><summary><b>A64</b><span>500 vibration sensors stream to three analytics services; occasional fault alarms. Protocol and QoS?</span></summary><div class="ans"><p><b>MQTT-SN</b>: publish–subscribe fans one publication out to all subscribers via the broker. QoS 0 for routine telemetry, QoS 1 for alarms with application-level duplicate handling.</p></div></details>
+<details class="q"><summary><b>A65</b><span>Battery door sensors sleep for hours and several dashboards consume their data; configuration changes must still reach them. CoAP or MQTT-SN?<i class="dk">deck</i></span></summary><div class="ans"><p><b>MQTT-SN</b>: native fan-out to several dashboards, and sleeping-client support with gateway buffering delivers configuration at the next wake-up. CoAP could work with a Resource Directory and queue mode, but MQTT-SN supports it in the protocol.</p></div></details>
+<details class="q"><summary><b>A66</b><span>A gateway reboots; 100 sensors lose their ACKs at the same moment and their CON retries collide repeatedly. Explain and fix.</span></summary><div class="ans"><p>Identical timers would retry in lock-step. CoAP randomises T₀ in [2, 3] s and doubles it, spreading retries. Also send routine readings as NON so only commands and alarms are confirmable, reducing outage load.</p></div></details>
+<details class="q"><summary><b>A67</b><span>After enabling DTLS, requests that used to fit one frame are fragmented and delivery falls. Why, and what can you do?</span></summary><div class="ans"><p>The DTLS record header plus nonce and tag (≈ 21–29 B) pushes ≈ 66 B past 80 B, and fragmented datagrams succeed with pᴺ. Options: OSCORE (smaller overhead, no handshake), shorter resource names and tokens, keep header compression, and measure with the real security configuration.</p></div></details>
+<details class="q"><summary><b>A68</b><span>A 6LR's neighbour table fills with registrations for addresses no real node uses; new sensors cannot join. Diagnose and defend.</span></summary><div class="ans"><p>Neighbour-table exhaustion via spoofed registrations. Bound table size, give registrations short lifetimes so stale entries expire, authenticate registrations (RFC 8928 address-protected ND or link-layer security), rate-limit new registrations per neighbour.</p></div></details>
+<details class="q"><summary><b>A69</b><span>A node's registration returns a duplicate status. What happened and what must the node do?</span></summary><div class="ans"><p>The 6LBR's table already holds that address for a different unique ID, so the DAC says duplicate and the 6LR's NA carries the failure. The node must configure another address and register again.</p></div></details>
+</div></section>
+<section class="sec qs" id="qb" style="--c:var(--b);--on:light-dark(#fff,#0e1116)"><div class="wrap">
+<h2>Questions · Week 7: routing and RPL</h2>
+<h4>Fill in the blank <small>· 18</small></h4>
+<details class="q"><summary><b>B1</b><span>RPL control messages are ICMPv6 type <span class="bl"></span>.</span></summary><div class="ans"><p><b>155</b>.</p></div></details>
+<details class="q"><summary><b>B2</b><span>The traffic pattern RPL is optimised for is <span class="bl"></span>, many sensors to one root.</span></summary><div class="ans"><p><b>MP2P</b> (multipoint-to-point, collection).</p></div></details>
+<details class="q"><summary><b>B3</b><span>ETX = 1 / (<span class="bl"></span> × <span class="bl"></span>).</span></summary><div class="ans"><p><b>d_f × d_r</b>: forward and reverse delivery ratios.</p></div></details>
+<details class="q"><summary><b>B4</b><span>A <span class="bl"></span> scores candidate paths; a <span class="bl"></span> decides whether a candidate is allowed.</span></summary><div class="ans"><p><b>metric</b>; <b>constraint</b>.</p></div></details>
+<details class="q"><summary><b>B5</b><span>The default MinHopRankIncrease is <span class="bl"></span>.</span></summary><div class="ans"><p><b>256</b>.</p></div></details>
+<details class="q"><summary><b>B6</b><span>The root increments the DODAG <span class="bl"></span> to order a global repair.</span></summary><div class="ans"><p><b>Version</b>.</p></div></details>
+<details class="q"><summary><b>B7</b><span>OF0 is RFC <span class="bl"></span>; MRHOF is RFC <span class="bl"></span>.</span></summary><div class="ans"><p><b>6552</b>; <b>6719</b>.</p></div></details>
+<details class="q"><summary><b>B8</b><span>The value in the DIO that names the Objective Function is the <span class="bl"></span>.</span></summary><div class="ans"><p><b>OCP</b> (Objective Code Point): 0 for OF0, 1 for MRHOF.</p></div></details>
+<details class="q"><summary><b>B9</b><span>DIOs are sent to the link-local multicast address <span class="bl"></span>.</span></summary><div class="ans"><p><b>ff02::1a</b> (all RPL nodes).</p></div></details>
+<details class="q"><summary><b>B10</b><span>A DAO with lifetime 0 that withdraws a route is a <span class="bl"></span> DAO.</span></summary><div class="ans"><p><b>No-Path</b>.</p></div></details>
+<details class="q"><summary><b>B11</b><span>In Trickle, the send time t is random in <span class="bl"></span> and the node sends only if <span class="bl"></span>.</span></summary><div class="ans"><p><b>[I/2, I)</b>; <b>c &lt; k</b>.</p></div></details>
+<details class="q"><summary><b>B12</b><span>RPL's default DIORedundancyConstant k is <span class="bl"></span> and DIOIntervalMin is <span class="bl"></span> (giving Imin = 8 ms).</span></summary><div class="ans"><p><b>10</b>; <b>3</b> (2³ ms).</p></div></details>
+<details class="q"><summary><b>B13</b><span>MOP <span class="bl"></span> is non-storing mode; MOP <span class="bl"></span> is storing mode without multicast.</span></summary><div class="ans"><p><b>1</b>; <b>2</b>.</p></div></details>
+<details class="q"><summary><b>B14</b><span>In non-storing mode the root carries the downward path in a <span class="bl"></span> (RFC 6554).</span></summary><div class="ans"><p><b>Source Routing Header</b>.</p></div></details>
+<details class="q"><summary><b>B15</b><span>The route used divided by the best available route is the <span class="bl"></span>.</span></summary><div class="ans"><p><b>path stretch</b>.</p></div></details>
+<details class="q"><summary><b>B16</b><span>Frequent switching of the preferred parent over tiny metric differences is <span class="bl"></span>.</span></summary><div class="ans"><p><b>parent churn</b>.</p></div></details>
+<details class="q"><summary><b>B17</b><span>RFC 6719 suggests a parent set size of <span class="bl"></span> and a switch threshold of <span class="bl"></span> ETX.</span></summary><div class="ans"><p><b>3</b>; <b>1.5</b> (192 in ETX × 128 units).</p></div></details>
+<details class="q"><summary><b>B18</b><span>Rank carried in data packets (RFC 6553) lets RPL detect <span class="bl"></span> in the data plane.</span></summary><div class="ans"><p><b>loops</b> (a packet going up reaching a higher Rank).</p></div></details>
+<h4>True or false (justify) <small>· 14</small></h4>
+<details class="q"><summary><b>B19</b><span>Rank is the hop count to the root.</span></summary><div class="ans"><p><b>False.</b> Rank is an ordering computed by the OF; with ETX two nodes 3 hops away can have very different Ranks.</p></div></details>
+<details class="q"><summary><b>B20</b><span>ETX measures signal strength.</span></summary><div class="ans"><p><b>False.</b> It estimates transmission effort (reliability) from delivery and ACK statistics; a strong signal can still have high ETX.</p></div></details>
+<details class="q"><summary><b>B21</b><span>DIO messages build downward routes.</span></summary><div class="ans"><p><b>False.</b> DIOs build and maintain the upward DODAG; DAOs advertise downward reachability.</p></div></details>
+<details class="q"><summary><b>B22</b><span>Non-storing mode means there is no downward routing.</span></summary><div class="ans"><p><b>False.</b> The root source-routes downward using the topology learnt from DAOs. MOP 0 is the mode without downward routes.</p></div></details>
+<details class="q"><summary><b>B23</b><span>Trickle sends DIOs at a fixed period.</span></summary><div class="ans"><p><b>False.</b> Intervals double while consistent, reset on inconsistency, and redundant DIOs are suppressed.</p></div></details>
+<details class="q"><summary><b>B24</b><span>The candidate with the lowest metric always becomes the preferred parent immediately.</span></summary><div class="ans"><p><b>False.</b> MRHOF keeps the current parent unless the improvement exceeds the switch threshold.</p></div></details>
+<details class="q"><summary><b>B25</b><span>A node may choose a parent with the same Rank as its own.</span></summary><div class="ans"><p><b>False.</b> The parent's Rank must be strictly lower; equal Rank gives no progress and can form loops.</p></div></details>
+<details class="q"><summary><b>B26</b><span>Under Trickle, hearing more consistent DIOs can make a node send more.</span></summary><div class="ans"><p><b>False.</b> Hearing more only raises c, which can only suppress.</p></div></details>
+<details class="q"><summary><b>B27</b><span>The Trickle interval doubles only if the node actually sent in that interval.</span></summary><div class="ans"><p><b>False.</b> I doubles at the end of every interval (up to the maximum) whether or not the node sent or suppressed.</p></div></details>
+<details class="q"><summary><b>B28</b><span>OF0 is the same as hop-count routing.</span></summary><div class="ans"><p><b>False.</b> Its Rank step may be stretched for poor links; it equals hop count only if every link uses the same step.</p></div></details>
+<details class="q"><summary><b>B29</b><span>A DODAG can contain more edges than a tree, yet the traffic at any moment still forms a tree.</span></summary><div class="ans"><p><b>True.</b> Extra edges are backups; forwarding uses one preferred parent per node.</p></div></details>
+<details class="q"><summary><b>B30</b><span>Sink, DODAG root, 6LBR and gateway are synonyms.</span></summary><div class="ans"><p><b>False.</b> Application, RPL, IPv6-edge and system roles; often one box, not one concept.</p></div></details>
+<details class="q"><summary><b>B31</b><span>Upward routing state grows with the size of the network.</span></summary><div class="ans"><p><b>False.</b> Each node needs only its preferred parent (plus a small parent set). Downward state grows.</p></div></details>
+<details class="q"><summary><b>B32</b><span>Path ETX is the product of link ETX values.</span></summary><div class="ans"><p><b>False.</b> It is the sum (expected transmissions add per hop).</p></div></details>
+<h4>Short answer <small>· 20</small></h4>
+<details class="q"><summary><b>B33</b><span>Name the three traffic patterns RPL supports, with an example of each.</span></summary><div class="ans"><p>MP2P: sensors report to the gateway. P2MP: root sends a new sampling period or actuator command. P2P: a wireless switch talks to a lamp.</p></div></details>
+<details class="q"><summary><b>B34</b><span>Why do near-root nodes become bottlenecks? Give the consequence and two fixes.</span></summary><div class="ans"><p>They forward their whole subtree, so they spend the most energy and fill queues first (energy hole). When one dies, nodes behind it lose their path. Fixes: mains-power them, add roots/border routers, aggregate in-network, give them more MAC capacity.</p></div></details>
+<details class="q"><summary><b>B35</b><span>Distinguish the neighbour table from routing state, with an example of a neighbour that is not a valid parent.</span></summary><div class="ans"><p>Neighbour table: who I can hear and link quality. Routing state: whom I use. A leaf with ETX 1.0 but no route to the root offers no progress, so it is not a parent.</p></div></details>
+<details class="q"><summary><b>B36</b><span>Why must ETX include the reverse direction? Give a numeric example.</span></summary><div class="ans"><p>A delivery counts only when the ACK returns; a lost ACK causes a retransmission. Broadcasts from B reach A 100 %, but A's data reaches B 90 % and ACKs come back 50 %: ETX = 1/(0.9 × 0.5) = 2.2, not 1.</p></div></details>
+<details class="q"><summary><b>B37</b><span>Why can hop count choose the wrong path?</span></summary><div class="ans"><p>It treats a 50 %-loss link like a perfect one, and long links tend to be weak. 2 hops at 2.4 + 2.2 = 4.6 transmissions lose to 3 hops at 1.1 each = 3.3.</p></div></details>
+<details class="q"><summary><b>B38</b><span>What does hysteresis trade off? What happens with too little and too much?</span></summary><div class="ans"><p>Stability against responsiveness. Too little: churn over noise. Too much: staying on a degrading parent too long.</p></div></details>
+<details class="q"><summary><b>B39</b><span>Define in one line each: RPL Instance, DODAG, Rank, parent, Objective Function.</span></summary><div class="ans"><p>Instance: one policy domain, possibly several DODAGs. DODAG: acyclic graph oriented to one root. Rank: position relative to the root under the OF. Parent: neighbour with lower Rank used as next hop. OF: rules that pick parents and compute Rank.</p></div></details>
+<details class="q"><summary><b>B40</b><span>Explain how Rank prevents routing loops, what a node does with no legal parent, and how loops are caught in the data plane.</span></summary><div class="ans"><p>Parents must have strictly lower Rank, so following parents always decreases Rank and cannot return to the start. With no legal parent the node detaches rather than picking a child. Data packets carry Rank (RFC 6553); a packet going up to a higher Rank reveals a loop, is dropped and triggers repair.</p></div></details>
+<details class="q"><summary><b>B41</b><span>Compare local repair and global repair and the cost of the latter.</span></summary><div class="ans"><p>Local: one node switches to another parent from its parent set. Global: the root increments the Version and every node rebuilds. Global repair resets Trickle everywhere, causing a burst of DIOs and DAOs, so it is used rarely.</p></div></details>
+<details class="q"><summary><b>B42</b><span>Why does RPL keep a parent set as well as a preferred parent?</span></summary><div class="ans"><p>Backups are already validated (lower Rank, acceptable cost), so a node can switch immediately when its parent stops ACKing, without waiting for DIOs. Larger sets cost memory and link monitoring.</p></div></details>
+<details class="q"><summary><b>B43</b><span>Compare OF0 and MRHOF in three points.</span></summary><div class="ans"><p>Basis: OF0 the Rank a candidate gives; MRHOF an additive path metric. Stability: MRHOF has explicit hysteresis, OF0 does not. Metric: OF0 can be link-aware via its step; MRHOF commonly uses ETX but can use other additive metrics.</p></div></details>
+<details class="q"><summary><b>B44</b><span>Give the job and direction of DIO, DIS, DAO and DAO-ACK.</span></summary><div class="ans"><p>DIO: advertise DODAG info, multicast outward, builds upward routes. DIS: ask neighbours to advertise, multicast or unicast. DAO: advertise reachability, unicast upward to the parent (storing) or root (non-storing), builds downward routes. DAO-ACK: confirm a DAO when requested, back down.</p></div></details>
+<details class="q"><summary><b>B45</b><span>Why does DIS exist, and why is it rate-limited?</span></summary><div class="ans"><p>A joining or rebooted node need not wait minutes for the next DIO in a stable network. A multicast DIS makes neighbours reset Trickle, so in a dense network it causes a DIO burst; implementations send it only when needed, e.g. with no parent.</p></div></details>
+<details class="q"><summary><b>B46</b><span>What problem does Trickle solve, and what are its three mechanisms?</span></summary><div class="ans"><p>A fixed DIO period is either wasteful when stable or slow to repair. Mechanisms: interval doubling while consistent, suppression when c ≥ k, and reset to Imin on inconsistency.</p></div></details>
+<details class="q"><summary><b>B47</b><span>Why is t chosen in the second half of the interval?</span></summary><div class="ans"><p>The first half is listen-only: nodes that started together do not all transmit at once, and each hears others before deciding whether to suppress.</p></div></details>
+<details class="q"><summary><b>B48</b><span>Compare storing and non-storing mode: where state lives, headers, pressure point, P2P.</span></summary><div class="ans"><p>Storing: routes in every router for its subtree, small headers, RAM pressure near the root, P2P turns at the common ancestor. Non-storing: only the root keeps child–parent pairs, Source Routing Header grows with depth, root memory and header size are the pressure, P2P goes via the root.</p></div></details>
+<details class="q"><summary><b>B49</b><span>Why is the MOP set by the root and identical for the whole DODAG?</span></summary><div class="ans"><p>If some routers stored routes and others did not, downward forwarding would break midway. A node that cannot support the MOP may join only as a leaf.</p></div></details>
+<details class="q"><summary><b>B50</b><span>Describe how a fresh DODAG forms.</span></summary><div class="ans"><p>Root sends a DIO; neighbours evaluate it, pick it as parent, compute Rank and start Trickle; their DIOs reach the next ring, which repeats. Each node needs only one neighbour already in the DODAG. Upward data flows immediately; downward routes follow once DAOs arrive.</p></div></details>
+<details class="q"><summary><b>B51</b><span>What does one parent switch trigger, how do you spot churn, and how do you fix it?</span></summary><div class="ans"><p>A Rank change, Trickle reset and DIOs, children re-evaluating, new DAOs and No-Path DAOs, possibly lost queued packets. Spot it by frequent DAOs and DIO resets and candidate ETX values within a few percent. Fix: more hysteresis, smoother ETX, limit switch frequency.</p></div></details>
+<details class="q"><summary><b>B52</b><span>Name the four questions that separate RPL concepts.</span></summary><div class="ans"><p>What is measured (link evidence, ETX)? What is advertised (DIO, DAO)? What is selected (parent, by the OF)? Where is state stored (parent set, neighbour table, downward routes per MOP)?</p></div></details>
+<h4>Calculation <small>· 15</small></h4>
+<details class="q"><summary><b>B53</b><span>A link delivers 95 % of data frames and 80 % of ACKs. ETX?<i class="dk">deck</i></span></summary><div class="ans"><p>1 / (0.95 × 0.8) = 1 / 0.76 ≈ <b>1.32</b>. Not 1/0.95 + 1/0.8.</p></div></details>
+<details class="q"><summary><b>B54</b><span>Path A: links 1.9 + 2.3. Path B: 1.2 + 1.1 + 1.3. Which does ETX routing prefer?<i class="dk">deck</i></span></summary><div class="ans"><p>A = 4.2, B = 3.6 → <b>B</b>, despite one extra hop. Hop-count routing would pick A.</p></div></details>
+<details class="q"><summary><b>B55</b><span>Your Rank is 768. Neighbours advertise 512, 768 and 1024. Which may be your parent?<i class="dk">deck</i></span></summary><div class="ans"><p>Only <b>512</b>. Equal or higher Rank could create a loop.</p></div></details>
+<details class="q"><summary><b>B56</b><span>Trickle with k = 1 hears two consistent DIOs before t. Does the node send? What happens to I?<i class="dk">deck</i></span></summary><div class="ans"><p>c = 2 ≥ k → <b>suppress</b>. I still <b>doubles</b> (up to the maximum).</p></div></details>
+<details class="q"><summary><b>B57</b><span>d_f = 0.6, d_r = 0.9. ETX? If each transmission costs 1 mJ and the node forwards 30 packets/min, what does this link cost per minute?</span></summary><div class="ans"><p>ETX = 1/0.54 ≈ <b>1.85</b> → 1.85 mJ per packet × 30 ≈ <b>55.6 mJ/min</b>.</p></div></details>
+<details class="q"><summary><b>B58</b><span>A neighbour's broadcasts always arrive (d_f = 1.0 for its beacons), but your ACKed data succeeds with d_f = 1.0 and d_r = 0.5. ETX?</span></summary><div class="ans"><p>1 / (1.0 × 0.5) = <b>2.0</b>: the link looks perfect from beacons but costs two transmissions per packet.</p></div></details>
+<details class="q"><summary><b>B59</b><span>MRHOF, threshold 0.5. Current parent A: advertised 2.4, link 1.2. Candidate B: advertised 1.8, link 1.4. Switch? Then B's link improves to 1.0. With RFC 6719's 1.5 threshold?</span></summary><div class="ans"><p>A = 3.6, B = 3.2: gap 0.4 ≤ 0.5 → <b>stay</b>. B = 2.8: gap 0.8 → <b>switch</b>. With 1.5: still <b>stay</b>.</p></div></details>
+<details class="q"><summary><b>B60</b><span>Trickle, Imin 1 s, max 16 s, k = 2. Heard before t in successive intervals: 3, 1, 0, 2 consistent DIOs, then a new Version. Actions and intervals?</span></summary><div class="ans"><p>I = 1: c 3 → suppress → 2. I = 2: c 1 → send → 4. I = 4: c 0 → send → 8. I = 8: c 2 → suppress → 16. New Version → <b>reset to 1 s</b>.</p></div></details>
+<details class="q"><summary><b>B61</b><span>Maximum Trickle interval for RPL defaults (Imin 8 ms, 20 doublings)? For Imin 4 s with 6 doublings?</span></summary><div class="ans"><p>8 ms × 2²⁰ ≈ 8,389 s ≈ <b>2.3 h</b>. 4 s × 2⁶ = <b>256 s</b>.</p></div></details>
+<details class="q"><summary><b>B62</b><span>Stable network, Imin 1 s, 6 doublings, no suppression. At most how many DIOs does a node send in the first 127 s?</span></summary><div class="ans"><p>Intervals 1 + 2 + 4 + 8 + 16 + 32 + 64 = 127 s → <b>7 DIOs</b> at most (one per interval).</p></div></details>
+<details class="q"><summary><b>B63</b><span>Storing mode: a router has 150 descendants at 25 bytes per entry and 10 KB of RAM. Table size and share of RAM?</span></summary><div class="ans"><p>150 × 25 = <b>3,750 B ≈ 3.75 KB</b>, about <b>37 %</b> of RAM.</p></div></details>
+<details class="q"><summary><b>B64</b><span>X and Y share ancestor A one hop above both; A's parent is the root. Hops for X → Y in storing and in non-storing mode?</span></summary><div class="ans"><p>Storing: X → A → Y = <b>2</b>. Non-storing: X → A → R → A → Y = <b>4</b> (stretch 2 relative to storing).</p></div></details>
+<details class="q"><summary><b>B65</b><span>MinHopRankIncrease 256. You have Rank 700. Do neighbours with Rank 600 and 450 offer progress in DAGRank terms?</span></summary><div class="ans"><p>DAGRank(700) = 2, DAGRank(600) = 2 → <b>no</b>; DAGRank(450) = 1 → <b>yes</b>.</p></div></details>
+<details class="q"><summary><b>B66</b><span>A node has 9 descendants, each sending 1 packet/min. How many transmissions per minute does it make compared with a leaf?</span></summary><div class="ans"><p>9 forwarded + 1 own = <b>10/min</b>, 10× a leaf (more with ETX > 1).</p></div></details>
+<details class="q"><summary><b>B67</b><span>Candidates: A ETX 3.0 at 15 % battery, B 3.4 mains, C 2.8 at 8 %. Constraint: battery ≥ 20 %. Which parent? Without the constraint?</span></summary><div class="ans"><p>Constraint removes A and C → <b>B</b>. Without it the metric picks <b>C</b>.</p></div></details>
+<h4>Scenario <small>· 9</small></h4>
+<details class="q"><summary><b>B68</b><span>A node picked parent P because P's DIOs arrive with strong RSSI, but many data frames to P need retries. What is wrong and what fixes it?</span></summary><div class="ans"><p>The link is asymmetric: P's broadcasts reach the node, but ACKs (or data) fail. Use ETX from both directions (data and ACK statistics); MRHOF will then prefer a parent with a lower path ETX.</p></div></details>
+<details class="q"><summary><b>B69</b><span>After a battery change a node takes minutes to rejoin a stable network. Why, and what should it do?</span></summary><div class="ans"><p>Trickle intervals have grown toward the maximum, so the next DIO may be far away. The node sends a DIS, making neighbours reset Trickle (multicast) or reply directly (unicast).</p></div></details>
+<details class="q"><summary><b>B70</b><span>Node D moves from parent A to parent B in storing mode; commands to D are lost for a while. Explain and fix.</span></summary><div class="ans"><p>A and the root still route D via A. D's new DAO via B installs the new route; a No-Path DAO via A removes the old one, and lifetimes expire it if that is lost. Until then packets for D black-hole at A.</p></div></details>
+<details class="q"><summary><b>B71</b><span>A meter network has routers with 10 KB RAM, a Linux border router, and mostly upward traffic with occasional commands. Which MOP?</span></summary><div class="ans"><p><b>Non-storing (MOP 1):</b> routers keep no downward tables, the powerful root holds the map and source-routes the rare commands.</p></div></details>
+<details class="q"><summary><b>B72</b><span>Wireless switches control lamps on the same floor; commands take a long detour through the root. Explain and give options.</span></summary><div class="ans"><p>Path stretch: P2P goes up to a common ancestor (the root in non-storing mode). Options: storing mode to turn at the common ancestor, root placement, P2P-RPL (RFC 6997).</p></div></details>
+<details class="q"><summary><b>B73</b><span>Logs show DAOs every few seconds and constant DIO resets; candidate ETX values differ by about 3 %. Diagnosis and fix?</span></summary><div class="ans"><p>Parent churn. Increase the switch threshold (hysteresis), smooth ETX more, and limit how often a node may switch.</p></div></details>
+<details class="q"><summary><b>B74</b><span>After the root incremented the Version, near-root nodes dropped data for a minute. Explain.</span></summary><div class="ans"><p>Global repair resets Trickle everywhere: DIO bursts collide, DAOs converge on the root, and near-root queues overflow. Avoid unnecessary global repairs, use sensible Imin, rate-limit DAOs, give near-root nodes more capacity.</p></div></details>
+<details class="q"><summary><b>B75</b><span>Alarms need low latency and must avoid low-battery relays; routine telemetry wants minimum energy. How can RPL serve both?</span></summary><div class="ans"><p>Run two RPL Instances: one with a latency metric and an energy constraint for alarms, one with MRHOF + ETX for telemetry. Packets are tagged with their Instance.</p></div></details>
+<details class="q"><summary><b>B76</b><span>In a deep non-storing network, downward packets to far nodes start to fragment. Why, and what are the options?</span></summary><div class="ans"><p>The Source Routing Header grows with each hop (a 6-hop path can add 20–50 B). Options: storing mode, more border routers/roots to reduce depth, shorter payloads.</p></div></details>
+</div></section>
+<section class="sec qs" id="qc" style="--c:var(--g);--on:light-dark(#fff,#0e1116)"><div class="wrap">
+<h2>Questions · Coverage and topology control</h2>
+<h4>Fill in the blank <small>· 19</small></h4>
+<details class="q"><summary><b>C1</b><span>Coverage depends on the <span class="bl"></span> range; connectivity depends on the <span class="bl"></span> range.</span></summary><div class="ans"><p><b>sensing (Rs)</b>; <b>communication (Rc)</b>.</p></div></details>
+<details class="q"><summary><b>C2</b><span>If Rc ≥ <span class="bl"></span>, full coverage of a convex area implies connectivity.</span></summary><div class="ans"><p><b>2Rs</b>.</p></div></details>
+<details class="q"><summary><b>C3</b><span>For a point sensor such as a soil probe, the useful range is the spatial <span class="bl"></span> length of the quantity.</span></summary><div class="ans"><p><b>correlation</b>.</p></div></details>
+<details class="q"><summary><b>C4</b><span>Coverage that must detect every path crossing a region is <span class="bl"></span> coverage.</span></summary><div class="ans"><p><b>barrier</b>.</p></div></details>
+<details class="q"><summary><b>C5</b><span>Mobile nodes visiting points periodically provide <span class="bl"></span> coverage.</span></summary><div class="ans"><p><b>sweep</b>.</p></div></details>
+<details class="q"><summary><b>C6</b><span>A node whose removal disconnects a connected graph is an <span class="bl"></span>.</span></summary><div class="ans"><p><b>articulation point</b>.</p></div></details>
+<details class="q"><summary><b>C7</b><span>A graph is k-connected iff every pair has k node-disjoint paths (<span class="bl"></span>'s theorem).</span></summary><div class="ans"><p><b>Menger</b>.</p></div></details>
+<details class="q"><summary><b>C8</b><span>A random drop needs about <span class="bl"></span> times the nodes of a planned lattice.</span></summary><div class="ans"><p><b>4</b>.</p></div></details>
+<details class="q"><summary><b>C9</b><span>For a triangular lattice the node spacing is <span class="bl"></span>.</span></summary><div class="ans"><p><b>√3 · Rs</b>.</p></div></details>
+<details class="q"><summary><b>C10</b><span>In PEAS a waking node sends a <span class="bl"></span> within the probing range Rp.</span></summary><div class="ans"><p><b>PROBE</b>.</p></div></details>
+<details class="q"><summary><b>C11</b><span>CCP's node states are SLEEP, LISTEN and <span class="bl"></span>.</span></summary><div class="ans"><p><b>ACTIVE</b>.</p></div></details>
+<details class="q"><summary><b>C12</b><span>The CC2420's receiver sensitivity is about <span class="bl"></span> dBm; its RX current is <span class="bl"></span> mA.</span></summary><div class="ans"><p><b>−95</b> dBm; <b>18.8</b> mA.</p></div></details>
+<details class="q"><summary><b>C13</b><span>PA_LEVEL 23 gives <span class="bl"></span> dBm and PA_LEVEL 3 gives <span class="bl"></span> dBm.</span></summary><div class="ans"><p><b>−3</b>; <b>−25</b>.</p></div></details>
+<details class="q"><summary><b>C14</b><span>Cooja's UDGM scales TX and interference ranges by PA_LEVEL / <span class="bl"></span>.</span></summary><div class="ans"><p><b>31</b>.</p></div></details>
+<details class="q"><summary><b>C15</b><span>LMST keeps the network connected and bounds node degree at <span class="bl"></span>.</span></summary><div class="ans"><p><b>6</b>.</p></div></details>
+<details class="q"><summary><b>C16</b><span>The LEACH crossover distance d₀ = √(ε_fs/ε_mp) ≈ <span class="bl"></span> m.</span></summary><div class="ans"><p><b>87.7</b>.</p></div></details>
+<details class="q"><summary><b>C17</b><span>In LEACH, new heads advertise using <span class="bl"></span>, and members send data in <span class="bl"></span> slots.</span></summary><div class="ans"><p><b>CSMA</b>; <b>TDMA</b>.</p></div></details>
+<details class="q"><summary><b>C18</b><span>The LEACH successor in which the base station picks heads centrally is <span class="bl"></span>.</span></summary><div class="ans"><p><b>LEACH-C</b>.</p></div></details>
+<details class="q"><summary><b>C19</b><span>HEED makes the cluster-head probability grow with <span class="bl"></span>.</span></summary><div class="ans"><p><b>residual energy</b>.</p></div></details>
+<h4>True or false (justify) <small>· 15</small></h4>
+<details class="q"><summary><b>C20</b><span>A fully covered network is always connected.</span></summary><div class="ans"><p><b>False.</b> Only if Rc ≥ 2Rs (convex area). Otherwise a covering set may be disconnected.</p></div></details>
+<details class="q"><summary><b>C21</b><span>A connected network has no sensing holes.</span></summary><div class="ans"><p><b>False.</b> Packets can flow while the phenomenon is under-observed.</p></div></details>
+<details class="q"><summary><b>C22</b><span>k-coverage means k disjoint routes to the sink.</span></summary><div class="ans"><p><b>False.</b> k-coverage is sensing redundancy at a point; k-connectivity is path redundancy.</p></div></details>
+<details class="q"><summary><b>C23</b><span>More neighbours are always better.</span></summary><div class="ans"><p><b>False.</b> Dense neighbourhoods add contention, overhearing and control overhead.</p></div></details>
+<details class="q"><summary><b>C24</b><span>Lower TX power always saves energy.</span></summary><div class="ans"><p><b>False.</b> Retries, longer routes and route repair can erase the saving, and receiving dominates on the CC2420.</p></div></details>
+<details class="q"><summary><b>C25</b><span>A node whose area is covered by others can always sleep.</span></summary><div class="ans"><p><b>False.</b> It may be a relay or articulation point; sleeping it can partition the network.</p></div></details>
+<details class="q"><summary><b>C26</b><span>TX power strongly changes sensing coverage.</span></summary><div class="ans"><p><b>False.</b> Coverage depends on Rs; TX power strongly changes connectivity.</p></div></details>
+<details class="q"><summary><b>C27</b><span>On the CC2420, receiving a bit costs more than transmitting it at 0 dBm.</span></summary><div class="ans"><p><b>True.</b> 226 nJ vs 209 nJ per bit.</p></div></details>
+<details class="q"><summary><b>C28</b><span>Cutting CC2420 output power by 25 dB cuts TX current about 300×.</span></summary><div class="ans"><p><b>False.</b> Radiated power falls ≈ 300×, but current only halves (17.4 → 8.5 mA).</p></div></details>
+<details class="q"><summary><b>C29</b><span>Multi-hop always saves energy compared with one long hop.</span></summary><div class="ans"><p><b>False.</b> Only when the amplifier term grows fast with distance; on the CC2420 the RX cost per hop dominates (435 vs 720 nJ/bit for 60 m).</p></div></details>
+<details class="q"><summary><b>C30</b><span>LEACH always extends network lifetime.</span></summary><div class="ans"><p><b>False.</b> It depends on geometry, BS distance, traffic, radio model and whether aggregation is meaningful.</p></div></details>
+<details class="q"><summary><b>C31</b><span>The UDGM range in Cooja is the physical range of a Sky mote.</span></summary><div class="ans"><p><b>False.</b> It is a model parameter; it also scales linearly with PA_LEVEL, unlike hardware.</p></div></details>
+<details class="q"><summary><b>C32</b><span>The LEACH election requires messages between nodes.</span></summary><div class="ans"><p><b>False.</b> Each node draws a random number locally; only ADV, JOIN and the schedule are messages.</p></div></details>
+<details class="q"><summary><b>C33</b><span>With p = 0.05, a node can be cluster head twice in one 20-round cycle.</span></summary><div class="ans"><p><b>False.</b> Only nodes in G (not head in the last 1/p rounds) are eligible; each serves exactly once per cycle.</p></div></details>
+<details class="q"><summary><b>C34</b><span>Barrier coverage needs fewer nodes than area coverage of the same region.</span></summary><div class="ans"><p><b>True.</b> It needs a belt that detects every crossing somewhere, not every point.</p></div></details>
+<h4>Short answer <small>· 23</small></h4>
+<details class="q"><summary><b>C35</b><span>Define coverage, connectivity and topology control, and give a covered-but-useless example.</span></summary><div class="ans"><p>Coverage: how well the phenomenon is observed. Connectivity: usable paths for the data, above all to the sink. Topology control: deliberately choosing active nodes, links, powers, clusters and sleep states. Example: every point sensed but a field section has no route to the gateway.</p></div></details>
+<details class="q"><summary><b>C36</b><span>Name the four sensing models and when each fits.</span></summary><div class="ans"><p>Binary disk (simple detectors, theory); probabilistic Elfes (noise and terrain near the edge); attenuation S₀/d^k (sound, vibration, threshold or fusion); point sensor with correlation length (soil, leaf wetness, thermistors).</p></div></details>
+<details class="q"><summary><b>C37</b><span>Why design with the reliable range instead of the maximum range?</span></summary><div class="ans"><p>Beyond the connected region lies the transitional region where PRR varies widely and links are asymmetric. A design on maximum range relies on unstable links; use the connected range with a 10–20 dB fade margin.</p></div></details>
+<details class="q"><summary><b>C38</b><span>Explain why Rc ≥ 2Rs makes coverage imply connectivity.</span></summary><div class="ans"><p>If a convex area is fully covered, the sensing disks of neighbouring active nodes overlap or touch, so their centres are at most 2Rs apart. A radio reaching 2Rs links every such pair, so the active set is connected (and k-coverage gives k-connectivity).</p></div></details>
+<details class="q"><summary><b>C39</b><span>Name the four coverage types with a use, and distinguish weak and strong barrier coverage.</span></summary><div class="ans"><p>Area (environmental field), point/target (machines, vines), barrier (perimeter), sweep (drones, patrols). Weak barrier: catches intruders on known straight paths; strong: catches every path.</p></div></details>
+<details class="q"><summary><b>C40</b><span>Give four reasons to require k > 1.</span></summary><div class="ans"><p>Fault tolerance, more accurate fused readings and fewer false alarms, localization (trilateration needs k ≥ 3), and spare nodes that can sleep in rotation.</p></div></details>
+<details class="q"><summary><b>C41</b><span>What is the boundary effect, and how does the Huang–Tseng perimeter test check k-coverage?</span></summary><div class="ans"><p>Edge nodes have only part of their disk in the field, so edge points get fewer sensors; add a boundary row or deploy a slightly larger area. Test: the region is k-covered iff every point on every sensor's disk perimeter is k-covered by other sensors; each node checks its own perimeter.</p></div></details>
+<details class="q"><summary><b>C42</b><span>Distinguish the two layers of sleeping.</span></summary><div class="ans"><p>MAC duty cycling turns the radio off between packets (milliseconds; ContikiMAC, X-MAC). Coverage scheduling turns whole nodes off for rounds of minutes to hours. An awake node still duty-cycles; the savings multiply.</p></div></details>
+<details class="q"><summary><b>C43</b><span>What must a scheduler check before a node sleeps?</span></summary><div class="ans"><p>Coverage: every required point keeps C(x) ≥ k without it (boundaries included). Connectivity: it is not a relay or articulation point whose sleep cuts sources from the sink.</p></div></details>
+<details class="q"><summary><b>C44</b><span>Compare random, PEAS, sponsored-area, OGDC and CCP scheduling by what they need to know.</span></summary><div class="ans"><p>Random: nothing, no messages, wastes most redundancy. PEAS: no location, probes and replies. Sponsored area: neighbour positions/sectors. OGDC and CCP: location; least waste but sensitive to position error.</p></div></details>
+<details class="q"><summary><b>C45</b><span>Name four costs every sleep scheduler pays.</span></summary><div class="ans"><p>Any four: holes or duplicates at round changes, wake-up latency (events seen only by awake nodes), control traffic, clock drift, coverage churn (changing calibration context), routing churn, dependence on correct positions.</p></div></details>
+<details class="q"><summary><b>C46</b><span>Why does lowering TX power give little per-packet saving on the CC2420, yet still help network-wide?</span></summary><div class="ans"><p>Electronics dominate: TX current only halves over 25 dB and RX costs more than any TX level. But fewer nodes overhear each frame, so less RX energy is spent network-wide, with less interference and more spatial reuse.</p></div></details>
+<details class="q"><summary><b>C47</b><span>Describe the too-low, moderate and too-high power regimes.</span></summary><div class="ans"><p>Too low: weak links, retries, longer routes, partitions. Moderate: enough reliable alternatives with a controlled footprint (the goal). Too high: dense graph, overhearing, contention, reduced spatial reuse.</p></div></details>
+<details class="q"><summary><b>C48</b><span>How can power control create asymmetric links, and what follows for routing?</span></summary><div class="ans"><p>A may reach B at A's power while B's ACK at B's lower power does not reach A. Link selection must use bidirectional evidence (e.g. ETX), not broadcast reception alone.</p></div></details>
+<details class="q"><summary><b>C49</b><span>Give the rule of LMST, CBTC, k-NEIGH and ATPC in one line each.</span></summary><div class="ans"><p>LMST: local MST over 1-hop neighbours, power to reach the farthest tree neighbour. CBTC: raise power until there is a neighbour in every cone of angle ≤ 5π/6. k-NEIGH: keep the k nearest neighbours (k ≈ 9). ATPC: adapt power per link from RSSI/LQI feedback.</p></div></details>
+<details class="q"><summary><b>C50</b><span>Describe a LEACH round.</span></summary><div class="ans"><p>Set-up: local election (u < T(n)), new heads broadcast ADV with CSMA, others join the strongest ADV, heads send TDMA schedules. Steady state: members send in their slots and sleep, heads stay awake, aggregate and send one packet per frame to the BS. Then a new round.</p></div></details>
+<details class="q"><summary><b>C51</b><span>Why does T(n) reach 1, and why does the threshold rise during a cycle?<i class="dk">deck</i></span></summary><div class="ans"><p>As heads serve, G shrinks; the threshold rises to keep about p·N heads per round, and in the last round every node still in G must become head, so each serves exactly once per 1/p rounds.</p></div></details>
+<details class="q"><summary><b>C52</b><span>Why must the cluster-head role rotate?</span></summary><div class="ans"><p>A head receives from all members, aggregates and makes the long transmission to the BS: about 23× a member's energy in the worked example. Fixed heads would die first and cut off their clusters.</p></div></details>
+<details class="q"><summary><b>C53</b><span>List LEACH's main weaknesses and the successor that addresses each.</span></summary><div class="ans"><p>Random number and placement of heads → LEACH-C (BS chooses centrally). Ignores residual energy, single hop to BS → HEED. Periodic reports when nothing changes → TEEN/APTEEN. Cluster overhead → PEGASIS chain.</p></div></details>
+<details class="q"><summary><b>C54</b><span>Why is target coverage of zones more useful than area coverage in a vineyard, and what changes in the radio plan between winter and summer?<i class="dk">deck</i></span></summary><div class="ans"><p>Most sensors are point sensors and the grower decides per management zone, so each zone's microclimate must be watched, not every square metre. In summer the canopy attenuates links lower down, so radios go at ≈ 2.2 m and links are surveyed in full canopy.</p></div></details>
+<details class="q"><summary><b>C55</b><span>Give two reasons for three canopy nodes per vineyard zone.<i class="dk">deck</i></span></summary><div class="ans"><p>Fault tolerance (one failure does not blind the zone) and better estimates by fusing three readings; it also allows rotation (sleep).</p></div></details>
+<details class="q"><summary><b>C56</b><span>What is the most common energy mistake in Lab 9, and what result should you expect?</span></summary><div class="ans"><p>Using one fixed TX current for every PA_LEVEL (and comparing cumulative counters). Expect hops to rise first, then PDR to collapse at partition, and energy to fall much less than TX current because listening dominates.</p></div></details>
+<details class="q"><summary><b>C57</b><span>List five metrics for a topology-control experiment beyond battery level.</span></summary><div class="ans"><p>Any five: coverage ratio, minimum coverage count, connected components, sink reachability, average/minimum degree, PDR/PRR/ETX, TX/RX/listen time and duty cycle, lifetime until service failure, control overhead.</p></div></details>
+<h4>Calculation <small>· 21</small></h4>
+<details class="q"><summary><b>C58</b><span>200 m × 200 m field, Rs = 15 m. Nodes for 99 % 1-coverage with a random drop?<i class="dk">deck</i></span></summary><div class="ans"><p>μ = ln 100 = 4.61; λ = 4.61/(π × 225) = 0.00652 m⁻²; N = 0.00652 × 40,000 ≈ <b>261</b>.</p></div></details>
+<details class="q"><summary><b>C59</b><span>Energy per bit at −7 dBm on the CC2420?<i class="dk">deck</i></span></summary><div class="ans"><p>12.5 mA × 3 V = 37.5 mW; / 250 kbit/s = <b>150 nJ/bit</b>.</p></div></details>
+<details class="q"><summary><b>C60</b><span>1 ha, Rs = 15 m, 99 % 1-coverage. Nodes? How does N scale with Rs?<i class="dk">deck</i></span></summary><div class="ans"><p>λ = 4.61/(π × 225) = 0.00652 → N ≈ <b>65</b>. N ∝ 1/Rs².</p></div></details>
+<details class="q"><summary><b>C61</b><span>1 ha, Rs = 10 m, only 95 % 1-coverage required. Nodes?</span></summary><div class="ans"><p>μ = ln 20 = 3.0; λ = 3.0/(π × 100) = 0.00954 → N ≈ <b>95</b>.</p></div></details>
+<details class="q"><summary><b>C62</b><span>Random density λ = 0.01 m⁻², Rs = 10 m. Fraction of points 1-covered?</span></summary><div class="ans"><p>μ = 0.01 × π × 100 = π → 1 − e^(−π) ≈ <b>95.7 %</b>.</p></div></details>
+<details class="q"><summary><b>C63</b><span>1 ha, Rs = 10 m, 99 % 2-coverage: solve e^(−μ)(1 + μ) = 0.01 (μ ≈ 6.64). Nodes?</span></summary><div class="ans"><p>λ = 6.64/(π × 100) = 0.0211 → N ≈ <b>211</b> (vs 147 for 1-coverage, 268 for 3-coverage).</p></div></details>
+<details class="q"><summary><b>C64</b><span>Triangular lattice, Rs = 15 m, 1 ha. Spacing and approximate node count?</span></summary><div class="ans"><p>Spacing √3 × 15 ≈ <b>26 m</b>; density 2/(3√3 × 225) ≈ 0.00171 → ≈ <b>17 nodes</b> plus edges.</p></div></details>
+<details class="q"><summary><b>C65</b><span>Square grid with Rs = 10 m: maximum spacing for 1-coverage of each cell?</span></summary><div class="ans"><p>s ≤ √2 × 10 ≈ <b>14.1 m</b>.</p></div></details>
+<details class="q"><summary><b>C66</b><span>Rc = 40 m at 0 dBm, n = 3. What is Rc at −6 dBm? Is Rc ≥ 2Rs for Rs = 12 m?</span></summary><div class="ans"><p>Factor 10^(−6/30) ≈ 0.63 → Rc ≈ <b>25.2 m</b>; 25.2 ≥ 24 → <b>yes</b>, just.</p></div></details>
+<details class="q"><summary><b>C67</b><span>Reducing power by 10 dB: range factor for n = 2 and n = 4?</span></summary><div class="ans"><p>n = 2: 10^(−0.5) ≈ <b>0.32</b>. n = 4: 10^(−0.25) ≈ <b>0.56</b>.</p></div></details>
+<details class="q"><summary><b>C68</b><span>Neighbour at 20 m, n = 3, PL(1 m) = 40 dB, 15 dB margin, sensitivity −95 dBm. Minimum CC2420 level?</span></summary><div class="ans"><p>PL = 40 + 30 × 1.301 = 79.0 dB; Pt ≥ −95 + 15 + 79.0 = −1.0 dBm → <b>PA_LEVEL 27 (−1 dBm)</b>.</p></div></details>
+<details class="q"><summary><b>C69</b><span>Same model, neighbour at 10 m?</span></summary><div class="ans"><p>PL = 70 dB; Pt ≥ −10 dBm → <b>PA_LEVEL 11 (−10 dBm)</b> exactly.</p></div></details>
+<details class="q"><summary><b>C70</b><span>Energy per bit at −15 dBm and −5 dBm?</span></summary><div class="ans"><p>9.9 × 3 / 250k = <b>118.8 nJ</b>; 13.9 × 3 / 250k = <b>166.8 nJ</b>.</p></div></details>
+<details class="q"><summary><b>C71</b><span>Send one bit 60 m: one hop at 0 dBm vs three hops at −25 dBm?</span></summary><div class="ans"><p>One hop 209 + 226 = <b>435 nJ</b>; three hops 3 × (102 + 226) = <b>984 nJ</b>.</p></div></details>
+<details class="q"><summary><b>C72</b><span>LEACH with p = 0.1: T(n) at r mod 10 = 0, 5, 8, 9? And p = 0.05 at r mod 20 = 15?</span></summary><div class="ans"><p>0.1, 0.1/0.5 = <b>0.2</b>, 0.1/0.2 = <b>0.5</b>, <b>1.0</b>. p = 0.05: 0.05/(1 − 0.75) = <b>0.2</b>.</p></div></details>
+<details class="q"><summary><b>C73</b><span>LEACH model: energy to send 4,000 bits over 50 m, over 100 m, and to receive them?</span></summary><div class="ans"><p>50 m: 0.2 mJ + 4,000 × 10 pJ × 2,500 = 0.2 + 0.1 = <b>0.3 mJ</b>. 100 m (≥ d₀): 0.2 + 4,000 × 0.0013 pJ × 10⁸ = 0.2 + 0.52 = <b>0.72 mJ</b>. RX: <b>0.2 mJ</b>.</p></div></details>
+<details class="q"><summary><b>C74</b><span>Redo the LEACH frame with the BS 150 m away.</span></summary><div class="ans"><p>Direct: 0.1 + 2,000 × 0.0013 pJ × 150⁴ = 0.1 + 1.32 = 1.42 mJ × 100 = <b>142 mJ</b>. One head: 1.90 + 0.20 + 1.42 = 3.52 mJ; LEACH = 5 × 3.52 + 95 × 0.106 ≈ <b>27.7 mJ</b>.</p></div></details>
+<details class="q"><summary><b>C75</b><span>400 nodes on 1 ha, Rs = 10 m, random sleeping for 99 % 1-coverage; awake 1 mA, asleep 5 µA, 2,500 mAh. p and lifetime?</span></summary><div class="ans"><p>Deployed μ = 400π × 100/10,000 = 12.57; p = 4.61/12.57 ≈ 0.37; I ≈ 0.37 + 0.63 × 0.005 ≈ 0.37 mA → ≈ 6,760 h ≈ <b>282 days</b>.</p></div></details>
+<details class="q"><summary><b>C76</b><span>Powertrace over 10 s: CPU 1 %, LPM 99 %, TX 0.5 %, listen 2 %, 3 V. Energy at PA 31 and at PA 7?</span></summary><div class="ans"><p>PA 31: 3 × (0.1 × 1.8 + 9.9 × 0.0545 + 0.05 × 17.4 + 0.2 × 18.8) = <b>16.0 mJ</b>. PA 7: TX term 0.05 × 9.9 → <b>14.9 mJ</b>. Only ≈ 7 % less despite 25 dB less power.</p></div></details>
+<details class="q"><summary><b>C77</b><span>UDGM range at PA_LEVEL 19 with a 50 m base range?</span></summary><div class="ans"><p>50 × 19/31 ≈ <b>30.6 m</b>.</p></div></details>
+<details class="q"><summary><b>C78</b><span>A canopy node listens 2 % instead of 1 %. With MCU 0.05 mA and sensors 0.02 mA on 2,500 mAh, lifetime?</span></summary><div class="ans"><p>0.02 × 18.8 = 0.376 → total 0.446 mA → 5,605 h ≈ <b>234 days</b> (vs ≈ 400 days at 1 %).</p></div></details>
+<h4>Scenario <small>· 8</small></h4>
+<details class="q"><summary><b>C79</b><span>A warehouse wants intruder detection with PIR sensors around its fence. Area or barrier coverage, and why?</span></summary><div class="ans"><p><b>Barrier coverage:</b> every crossing path must be detected somewhere, which needs a belt, not every point inside. Strong barrier coverage if intruders may take any path.</p></div></details>
+<details class="q"><summary><b>C80</b><span>Sensors must be dropped from the air over a forest. How do you plan density and lifetime?</span></summary><div class="ans"><p>Placement is random, so over-deploy (≈ 4× a lattice for 1-coverage, more for k) and use a scheduler that needs no location, e.g. PEAS, to rotate awake nodes and turn redundancy into lifetime.</p></div></details>
+<details class="q"><summary><b>C81</b><span>A coverage scheduler put a sensing-redundant node to sleep and half the field stopped reporting. Explain and prevent.</span></summary><div class="ans"><p>The node was an articulation point (only relay between two halves). Check sink reachability before each sleep decision, never sleep articulation relays without an alternate path, keep 2-connectivity near junctions.</p></div></details>
+<details class="q"><summary><b>C82</b><span>An engineer drops every node to −25 dBm to save energy. PDR collapses and energy per delivered packet rises. Why?</span></summary><div class="ans"><p>Links fall into the transitional region or vanish: retries, longer routes and route repair rise, while TX current only fell to about half and RX/listening dominates. Choose the lowest level with margin, from a link budget and measurements.</p></div></details>
+<details class="q"><summary><b>C83</b><span>A vineyard link survey in March showed good links; in July many links fail. Why, and what should change?</span></summary><div class="ans"><p>Foliage attenuates links in full canopy. Mount radios above the canopy (≈ 2.2 m), survey in summer, add relays at row ends and mid-row, keep ≥ 15 dB margin and 2-connectivity.</p></div></details>
+<details class="q"><summary><b>C84</b><span>The base station is 20 m from every node. Is LEACH still attractive?</span></summary><div class="ans"><p>Much less: all distances are below d₀, so the d⁴ amplifier term disappears and the heads' extra receive and aggregation costs dominate. Direct or simple multi-hop may cost about the same with less overhead.</p></div></details>
+<details class="q"><summary><b>C85</b><span>Half the nodes are mains-powered. Do LEACH's assumptions still hold?</span></summary><div class="ans"><p>No: LEACH assumes homogeneous nodes. Fix heads on mains nodes (or weight the election by energy, as in HEED/LEACH-C) instead of rotating the role to battery nodes.</p></div></details>
+<details class="q"><summary><b>C86</b><span>A student plots Cooja range against PA_LEVEL, finds a straight line, and concludes real hardware behaves the same. Comment.</span></summary><div class="ans"><p>UDGM multiplies ranges by PA_LEVEL/31 by construction; real range scales with dBm through path loss and shadowing. Use MRM or a testbed when the curve's shape matters, and state the radio model.</p></div></details>
+</div></section>
+<section class="sec qs" id="qd" style="--c:var(--a);--on:#14171a"><div class="wrap">
+<h2>Questions · Week 10: in-network processing</h2>
+<h4>Fill in the blank <small>· 16</small></h4>
+<details class="q"><summary><b>D1</b><span>One bit over one hop on a Sky mote costs about the same as <span class="bl"></span> MSP430 instructions.</span></summary><div class="ans"><p><b>310</b> (435 nJ / 1.4 nJ).</p></div></details>
+<details class="q"><summary><b>D2</b><span>With a duty-cycled MAC, communication cost is per <span class="bl"></span>, not per byte.</span></summary><div class="ans"><p><b>packet</b>.</p></div></details>
+<details class="q"><summary><b>D3</b><span>TAG stands for Tiny <span class="bl"></span>; it was implemented in <span class="bl"></span>.</span></summary><div class="ans"><p><b>AGgregation</b>; <b>TinyDB</b>.</p></div></details>
+<details class="q"><summary><b>D4</b><span>Each TAG aggregate is a PSR plus three functions: i, f and <span class="bl"></span>.</span></summary><div class="ans"><p><b>e</b> (evaluate).</p></div></details>
+<details class="q"><summary><b>D5</b><span>The PSR of AVG is ⟨<span class="bl"></span>, <span class="bl"></span>⟩.</span></summary><div class="ans"><p><b>sum, count</b>.</p></div></details>
+<details class="q"><summary><b>D6</b><span>MEDIAN is a <span class="bl"></span> aggregate; COUNT DISTINCT is a <span class="bl"></span> aggregate.</span></summary><div class="ans"><p><b>holistic</b>; <b>unique</b>.</p></div></details>
+<details class="q"><summary><b>D7</b><span>Synopsis diffusion uses duplicate-insensitive <span class="bl"></span> sketches.</span></summary><div class="ans"><p><b>Flajolet–Martin (FM)</b>.</p></div></details>
+<details class="q"><summary><b>D8</b><span>The secure aggregation scheme based on commitments and random sampling is <span class="bl"></span>.</span></summary><div class="ans"><p><b>SIA</b> (Przydatek, Song &amp; Perrig).</p></div></details>
+<details class="q"><summary><b>D9</b><span>The lossy scheme that sends line-segment end points within ±ε is <span class="bl"></span>.</span></summary><div class="ans"><p><b>LTC</b> (Lightweight Temporal Compression).</p></div></details>
+<details class="q"><summary><b>D10</b><span>Sending only when the value moves more than ε is called <span class="bl"></span>.</span></summary><div class="ans"><p><b>send-on-delta</b> (dead band).</p></div></details>
+<details class="q"><summary><b>D11</b><span>CUSUM raises an alarm when S_t exceeds <span class="bl"></span>.</span></summary><div class="ans"><p><b>h</b>.</p></div></details>
+<details class="q"><summary><b>D12</b><span>TensorFlow Lite Micro requires a <span class="bl"></span>-bit platform; its core fits in about <span class="bl"></span> KB.</span></summary><div class="ans"><p><b>32</b>; <b>16</b>.</p></div></details>
+<details class="q"><summary><b>D13</b><span>Int8 quantisation makes a model about <span class="bl"></span> times smaller.</span></summary><div class="ans"><p><b>4</b>.</p></div></details>
+<details class="q"><summary><b>D14</b><span>At 100 km/h a car travels about <span class="bl"></span> m in 100 ms.</span></summary><div class="ans"><p><b>2.8</b>.</p></div></details>
+<details class="q"><summary><b>D15</b><span>In Lab 10 the mode that sends mean, min, max and count is <span class="bl"></span>.</span></summary><div class="ans"><p><b>AVG</b> (7-byte payload).</p></div></details>
+<details class="q"><summary><b>D16</b><span>In TAG's collection phase, the <span class="bl"></span> nodes transmit first in each epoch.</span></summary><div class="ans"><p><b>deepest</b>.</p></div></details>
+<h4>True or false (justify) <small>· 11</small></h4>
+<details class="q"><summary><b>D17</b><span>Compression always saves energy.</span></summary><div class="ans"><p><b>False.</b> It saves energy when it removes packets; trimming bytes inside one already-needed frame barely changes energy.</p></div></details>
+<details class="q"><summary><b>D18</b><span>AVG can be merged as an average of averages.</span></summary><div class="ans"><p><b>False.</b> Subtrees of different size must be weighted, so the PSR carries ⟨sum, count⟩.</p></div></details>
+<details class="q"><summary><b>D19</b><span>MEDIAN can be computed exactly in-network with a constant-size PSR.</span></summary><div class="ans"><p><b>False.</b> It is holistic: a subtree's median cannot be built from its parts' medians.</p></div></details>
+<details class="q"><summary><b>D20</b><span>MAX is duplicate-sensitive.</span></summary><div class="ans"><p><b>False.</b> Counting a value twice does not change the maximum; COUNT and SUM are duplicate-sensitive.</p></div></details>
+<details class="q"><summary><b>D21</b><span>Losing one TAG PSR loses one reading.</span></summary><div class="ans"><p><b>False.</b> It loses the whole subtree it summarises.</p></div></details>
+<details class="q"><summary><b>D22</b><span>The Sky mote can run TensorFlow Lite Micro.</span></summary><div class="ans"><p><b>False.</b> TFLM needs a 32-bit platform; the MSP430 is 16-bit.</p></div></details>
+<details class="q"><summary><b>D23</b><span>In Lab 10, BATCH costs far more energy than AVG.</span></summary><div class="ans"><p><b>False.</b> Both send one packet per minute; 12 vs 7 bytes is small next to headers, rendezvous and ACKs.</p></div></details>
+<details class="q"><summary><b>D24</b><span>Raw reporting drains leaf nodes first.</span></summary><div class="ans"><p><b>False.</b> The sink's neighbours forward everything and drain first.</p></div></details>
+<details class="q"><summary><b>D25</b><span>k-of-n voting reduces false alarms but can miss events seen by only one node.</span></summary><div class="ans"><p><b>True.</b></p></div></details>
+<details class="q"><summary><b>D26</b><span>Threshold-with-hysteresis detection uses a single threshold.</span></summary><div class="ans"><p><b>False.</b> Two thresholds: enter below T_on, leave only above T_off.</p></div></details>
+<details class="q"><summary><b>D27</b><span>Multi-path delivery of TAG SUM records can double-count readings.</span></summary><div class="ans"><p><b>True.</b> That is why synopsis diffusion uses duplicate-insensitive sketches.</p></div></details>
+<h4>Short answer <small>· 17</small></h4>
+<details class="q"><summary><b>D28</b><span>Why does per-packet cost dominate with ContikiMAC?</span></summary><div class="ans"><p>Without the receiver's phase the sender repeats the frame for about half a 125 ms wake-up interval (≈ 3.3 mJ), versus ≈ 33 µJ for the frame bits alone. One packet with 10 readings costs nearly the same as one with 1.</p></div></details>
+<details class="q"><summary><b>D29</b><span>Give three reasons raw reporting hurts.</span></summary><div class="ans"><p>Energy per packet (rendezvous, ≈ 17 bytes PHY/MAC overhead, ACKs, retries); funnelling through the sink's neighbours; channel capacity near the sink (250 kbit/s shared, contention grows).</p></div></details>
+<details class="q"><summary><b>D30</b><span>Describe TAG's two phases and why loose time synchronisation is needed.</span></summary><div class="ans"><p>Distribution: sink floods the query; nodes pick parents and learn depth. Collection: epoch split into slots by depth, deepest first; parents listen in children's slot, merge, send in their own. Nodes sleep outside their slots, so their clocks must roughly agree.</p></div></details>
+<details class="q"><summary><b>D31</b><span>State the cost of raw collection versus TAG aggregation in a tree.</span></summary><div class="ans"><p>Raw: sum of node depths (each reading travels its depth). TAG: number of nodes (one record each per epoch).</p></div></details>
+<details class="q"><summary><b>D32</b><span>Give the PSR and i, f, e for MIN and for AVG.<i class="dk">deck</i></span></summary><div class="ans"><p>MIN: ⟨m⟩, i(x) = ⟨x⟩, f = ⟨min(m₁, m₂)⟩, e = m. AVG: ⟨s, c⟩, i(x) = ⟨x, 1⟩, f = ⟨s₁ + s₂, c₁ + c₂⟩, e = s/c.</p></div></details>
+<details class="q"><summary><b>D33</b><span>Why is MEDIAN holistic, and what is an approximate fix?<i class="dk">deck</i></span></summary><div class="ans"><p>The median of a subtree cannot be computed from the medians of its parts; all values are needed. Approximate quantile summaries (fixed-bin histograms, quantile digests) merge with bounded size and error.</p></div></details>
+<details class="q"><summary><b>D34</b><span>Name the five aggregate classes with an example and the saving each allows.</span></summary><div class="ans"><p>Distributive (COUNT, SUM, MIN, MAX): full. Algebraic (AVG, VARIANCE): full. Holistic (MEDIAN): none. Unique (COUNT DISTINCT): data dependent. Content-sensitive (histograms, approximate quantiles): partial.</p></div></details>
+<details class="q"><summary><b>D35</b><span>Give three ways TAG copes with lost records.</span></summary><div class="ans"><p>Child caching (reuse a child's last PSR), multi-path delivery with duplicate-insensitive sketches (synopsis diffusion), link-layer ACKs near the sink.</p></div></details>
+<details class="q"><summary><b>D36</b><span>Explain snooping and hypothesis testing in TAG.</span></summary><div class="ans"><p>Snooping: a node that overhears a higher MAX suppresses its own. Hypothesis testing: the sink broadcasts a guess and only nodes whose value would change it reply.</p></div></details>
+<details class="q"><summary><b>D37</b><span>What security risk does aggregation create, and what counters it?</span></summary><div class="ans"><p>An aggregator can falsify its whole subtree's contribution. Secure aggregation (SIA) uses commitments and random sampling so the sink can verify.</p></div></details>
+<details class="q"><summary><b>D38</b><span>Compare send-on-delta, LTC, dual prediction and transforms.</span></summary><div class="ans"><p>Send-on-delta: send when change > ε. LTC: line segments within ±ε, send end points. Dual prediction: shared model at node and sink, send when error > ε. Transforms (DCT, wavelets): keep large coefficients; good for high-rate signals, heavy for 10 KB RAM.</p></div></details>
+<details class="q"><summary><b>D39</b><span>When does compression actually save energy?<i class="dk">deck</i></span></summary><div class="ans"><p>When it removes packets, e.g. batching an hour of readings into one packet instead of sixty. Trimming bytes inside a frame that would be sent anyway barely changes energy.</p></div></details>
+<details class="q"><summary><b>D40</b><span>Name four event detectors and the trade-off they all make.</span></summary><div class="ans"><p>Threshold with hysteresis, persistence (m consecutive samples), CUSUM, k-of-n voting. All trade detection delay against false alarms.</p></div></details>
+<details class="q"><summary><b>D41</b><span>Describe the TinyML workflow and three risks.</span></summary><div class="ans"><p>Collect and label on the target sensor → train off-node → quantise to int8 → convert to LiteRT → run with TFLM → report events. Risks: drift (keep some raw uploads), costly OTA updates needing integrity, hard debugging without raw data, model extraction and adversarial inputs, activation RAM peaks.</p></div></details>
+<details class="q"><summary><b>D42</b><span>Why are BATCH and AVG close in Lab 10?<i class="dk">deck</i></span></summary><div class="ans"><p>Both send one packet per minute; a 5-byte payload difference is small next to headers, rendezvous and ACKs.</p></div></details>
+<details class="q"><summary><b>D43</b><span>Why upload event-triggered clips rather than continuous video from autonomous vehicles?<i class="dk">deck</i></span></summary><div class="ans"><p>Bandwidth and cost, and because rare unusual situations are what improve the models; continuous data is mostly redundant.</p></div></details>
+<details class="q"><summary><b>D44</b><span>Give four reasons an autonomous car must process sensor data on board.</span></summary><div class="ans"><p>Latency (2.8 m per 100 ms at 100 km/h), bandwidth (cellular ≈ 100× smaller than 3 Gbit/s), availability (tunnels, rural roads), privacy and cost of continuous street video.</p></div></details>
+<h4>Calculation <small>· 15</small></h4>
+<details class="q"><summary><b>D45</b><span>How many MSP430 instructions equal one 20-byte frame over one hop?<i class="dk">deck</i></span></summary><div class="ans"><p>160 bits × 435 nJ = 69.6 µJ; / 1.4 nJ ≈ <b>50,000 instructions</b>.</p></div></details>
+<details class="q"><summary><b>D46</b><span>Complete binary tree of depth 4: raw versus TAG transmissions?<i class="dk">deck</i></span></summary><div class="ans"><p>Nodes 2 + 4 + 8 + 16 = 30. Raw 2×1 + 4×2 + 8×3 + 16×4 = <b>98</b>; TAG <b>30</b>.</p></div></details>
+<details class="q"><summary><b>D47</b><span>P_FA of a 2-of-3 rule with p = 0.02?<i class="dk">deck</i></span></summary><div class="ans"><p>3 × 0.0004 × 0.98 + 0.000008 ≈ <b>0.00118</b>.</p></div></details>
+<details class="q"><summary><b>D48</b><span>P_FA of a 3-of-5 rule with p = 0.01?</span></summary><div class="ans"><p>10p³(1 − p)² + 5p⁴(1 − p) + p⁵ ≈ <b>1 × 10⁻⁵</b>.</p></div></details>
+<details class="q"><summary><b>D49</b><span>2-of-3 voting with p = 0.05: P_FA and improvement over one node?</span></summary><div class="ans"><p>3 × 0.0025 × 0.95 + 0.000125 = <b>0.00725</b>, about <b>7×</b> fewer false alarms.</p></div></details>
+<details class="q"><summary><b>D50</b><span>A chain of 5 nodes below the sink (depths 1–5). Raw versus TAG transmissions per epoch?</span></summary><div class="ans"><p>Raw 1 + 2 + 3 + 4 + 5 = <b>15</b>; TAG <b>5</b>.</p></div></details>
+<details class="q"><summary><b>D51</b><span>Complete binary tree of depth 2: raw versus TAG?</span></summary><div class="ans"><p>Nodes 6. Raw 2×1 + 4×2 = <b>10</b>; TAG <b>6</b>.</p></div></details>
+<details class="q"><summary><b>D52</b><span>Two hours of 1-per-minute 16-bit readings: raw bytes, and with delta encoding using 4-bit codes?</span></summary><div class="ans"><p>Raw 120 × 2 = <b>240 B</b>. Delta: 2 + 119 × 0.5 = 61.5 → <b>62 B</b>.</p></div></details>
+<details class="q"><summary><b>D53</b><span>Send-on-delta records 10 changes in an hour, 3 bytes each. Bytes, and saving versus 120 B raw?</span></summary><div class="ans"><p><b>30 B</b>, 4× smaller.</p></div></details>
+<details class="q"><summary><b>D54</b><span>Vibration at 500 Hz × 12 bit. Raw bits per minute and energy per hop per minute at 435 nJ/bit?</span></summary><div class="ans"><p>6 kbit/s → <b>360,000 bits/min</b> × 435 nJ ≈ <b>0.16 J</b> per hop per minute.</p></div></details>
+<details class="q"><summary><b>D55</b><span>An object list of 50 objects × 40 B at 10 Hz. Rate, and reduction from 3 Gbit/s?</span></summary><div class="ans"><p>20 kB/s = <b>0.16 Mbit/s</b>; 3,000 / 0.16 ≈ <b>18,750×</b>.</p></div></details>
+<details class="q"><summary><b>D56</b><span>Lab 10: packets per node in a 30-minute run for RAW and for BATCH?</span></summary><div class="ans"><p>RAW 6/min → <b>180</b>; BATCH 1/min → <b>30</b>.</p></div></details>
+<details class="q"><summary><b>D57</b><span>27 kJ battery, listening 49 J/day, 1 mJ per forwarded packet. Lifetime of a sink child relaying 30 descendants raw (plus its own)?</span></summary><div class="ans"><p>31 packets/min × 1,440 × 1 mJ = 44.6 J/day; total 93.6 J/day → ≈ <b>288 days</b> (a leaf: ≈ 536).</p></div></details>
+<details class="q"><summary><b>D58</b><span>CUSUM with μ₀ = 20, κ = 0.5, h = 3. Readings stay at 21. When is the alarm raised? And with readings at 20.4?</span></summary><div class="ans"><p>Each step adds 21 − 20 − 0.5 = 0.5: S = 0.5, 1.0 … 3.5 → alarm at the <b>7th</b> sample. At 20.4 the step is −0.1, so S stays 0: <b>never</b>.</p></div></details>
+<details class="q"><summary><b>D59</b><span>How far does a car at 50 km/h travel in 100 ms?</span></summary><div class="ans"><p>13.9 m/s × 0.1 s ≈ <b>1.4 m</b>.</p></div></details>
+<h4>Scenario <small>· 7</small></h4>
+<details class="q"><summary><b>D60</b><span>A building manager wants the median temperature per floor every 30 s from 200 sensors. What does TAG do, and what would you offer?</span></summary><div class="ans"><p>MEDIAN is holistic, so TAG cannot merge it: cost returns to raw collection. Offer AVG (algebraic, full saving) or an approximate median from mergeable histograms or quantile digests with bounded error.</p></div></details>
+<details class="q"><summary><b>D61</b><span>A frost alarm wakes the grower at 3 a.m. several times a week for nothing. Redesign the detector.</span></summary><div class="ans"><p>Hysteresis (alarm below 1.0 °C, clear above 1.5 °C), persistence (2 consecutive samples), 2-of-3 confirmation at the zone head, adaptive sampling (1 min below 3 °C). Routine data stays as hourly aggregates.</p></div></details>
+<details class="q"><summary><b>D62</b><span>A team wants CNN-based pump fault classification on existing Sky motes. Feasible?</span></summary><div class="ans"><p>Not with TFLM: it needs 32-bit; the Sky has 10 KB RAM. On Sky use fixed-point thresholds, CUSUM or a small decision tree on FFT band energies; for a CNN upgrade to a Cortex-M4F-class node.</p></div></details>
+<details class="q"><summary><b>D63</b><span>A node sends one 2-byte reading per minute. A colleague proposes compressing the reading. Better idea?</span></summary><div class="ans"><p>Compression of 2 bytes saves almost nothing; the per-packet rendezvous dominates. Batch readings (e.g. hourly) or send summaries or events, accepting latency, with a separate path for alarms.</p></div></details>
+<details class="q"><summary><b>D64</b><span>One aggregator in a TAG tree is compromised and reports inflated averages. What can the sink do?</span></summary><div class="ans"><p>Use secure aggregation (SIA): commitments to the inputs plus random sampling of readings let the sink detect falsified subtree results.</p></div></details>
+<details class="q"><summary><b>D65</b><span>In raw collection the sink's five neighbours die after a year while leaves have half their energy left. Propose three fixes.</span></summary><div class="ans"><p>In-network aggregation or batching; mains or solar power for sink neighbours; more sinks or roots to split the funnel; phase lock to reduce per-packet cost.</p></div></details>
+<details class="q"><summary><b>D66</b><span>A fleet of autonomous cars must improve its perception models. What should leave the car?</span></summary><div class="ans"><p>Event-triggered clips (hard brakes, disengagements, rare situations), map updates and small V2X messages; models return via OTA updates. Continuous raw sensor data stays on board.</p></div></details>
+</div></section>
+<section class="sec qs" id="qx" style="--c:var(--k);--on:var(--bg)"><div class="wrap">
+<h2>Questions · Mixed, across weeks</h2>
+<h4>Scenario <small>· 12</small></h4>
+<details class="q"><summary><b>X1</b><span>A coverage scheduler sleeps a node that is a preferred RPL parent. Trace the consequences through the routing layer.</span></summary><div class="ans"><p>Children see missing ACKs, raise ETX or mark it unreachable, switch to a backup parent (or detach and send DIS); Ranks change, Trickle resets, new DAOs and No-Path DAOs follow; queued packets may be lost. Schedulers should check routing roles before sleeping a node.</p></div></details>
+<details class="q"><summary><b>X2</b><span>Lowering TX power raises link ETX and MRHOF chooses paths with more hops. Why might total energy rise?</span></summary><div class="ans"><p>Each extra hop pays the RX cost (226 nJ/bit) and the transmit cost barely fell; higher ETX means more retries. On CC2420-class radios more short hops cost more than fewer long ones (720 vs 435 nJ/bit for 60 m).</p></div></details>
+<details class="q"><summary><b>X3</b><span>Design the vineyard frost-alarm message path from sensor to grower: which application protocol, reliability and routing considerations?</span></summary><div class="ans"><p>Detector with hysteresis, persistence and 2-of-3 at the zone head; one high-priority packet sent reliably (CoAP CON or MQTT-SN QoS 1, with duplicate handling), upward over RPL toward the gateway; routine data as NON/QoS 0 hourly aggregates; relays near the gateway on solar.</p></div></details>
+<details class="q"><summary><b>X4</b><span>6LoWPAN ND registrations and RPL DAOs are both soft state. Compare them.</span></summary><div class="ans"><p>Both carry lifetimes, must be refreshed, and expire to clean up failed or moved nodes. Registration binds an address to a node at a 6LR/6LBR (duplicates, address resolution); a DAO advertises downward reachability to parents or the root. Both trade refresh traffic against staleness.</p></div></details>
+<details class="q"><summary><b>X5</b><span>Randomisation appears in CoAP T₀, MQTT-SN SEARCHGW, CoAP multicast responses, Trickle's t and the LEACH election. What common problem does it solve?</span></summary><div class="ans"><p>Breaking synchronisation: nodes that react to the same event would otherwise transmit together and collide (or all become heads together). Random delays spread transmissions and roles.</p></div></details>
+<details class="q"><summary><b>X6</b><span>Funnelling appears in RPL collection and in Week 10. Name two remedies from each week.</span></summary><div class="ans"><p>Week 7: more roots/border routers, mains-powered near-root nodes, more capacity (TSCH cells). Week 10: aggregation (TAG), batching or summaries, event-driven reporting.</p></div></details>
+<details class="q"><summary><b>X7</b><span>List three places where one inner node holds the trust or fate of many others, and a countermeasure for each.</span></summary><div class="ans"><p>6LR/6LBR neighbour tables (bound, expire, authenticate registrations); TAG aggregators (secure aggregation, SIA); DTLS-terminating proxies (OSCORE end-to-end); cluster heads (rotation, LEACH).</p></div></details>
+<details class="q"><summary><b>X8</b><span>How should Lab 9's result feed into Lab 10's set-up?</span></summary><div class="ans"><p>Lab 10 uses the lowest PA_LEVEL that kept the network fully connected in Lab 9 plus one level of margin, with the same layout and seed, so only the reporting mode changes.</p></div></details>
+<details class="q"><summary><b>X9</b><span>A building dashboard needs the average temperature per floor every minute. Compare CoAP Observe on every sensor with TAG aggregation.</span></summary><div class="ans"><p>Observe: one registration per sensor, every change delivered individually through the funnel, cost grows with sensors × changes. TAG: one record per node per epoch and one answer per floor at the sink. TAG is far cheaper for an aggregate; Observe suits per-device values.</p></div></details>
+<details class="q"><summary><b>X10</b><span>A sensor message: 30-byte payload, CoAP 10 B, compressed headers 6 B, OSCORE 13 B, 80-byte frame budget. Then the RPL root adds a 30-byte Source Routing Header for downward delivery. Does the downward message fit?</span></summary><div class="ans"><p>Upward: 30 + 10 + 6 + 13 = 59 B fits. Downward: 59 + 30 = 89 B > 80 → <b>fragmented</b>. Shorter payload, storing mode or shallower depth avoid it.</p></div></details>
+<details class="q"><summary><b>X11</b><span>Why do both MRHOF parent selection and frost-alarm detection use hysteresis?</span></summary><div class="ans"><p>Both turn a noisy measurement into a decision. Hysteresis requires a clear margin before changing state, preventing oscillation (parent churn, repeated alarms) at the cost of slower reaction.</p></div></details>
+<details class="q"><summary><b>X12</b><span>A dense field is over-deployed 6× and runs ContikiMAC. Explain how the two sleep layers multiply lifetime.</span></summary><div class="ans"><p>Coverage scheduling keeps about 1/6 of nodes awake per round (up to ≈ 6× lifetime); each awake node still duty-cycles its radio (≈ 1 % listening), so average current falls by both factors.</p></div></details>
+</div></section>
+
+<footer class="wrap" style="padding:36px max(16px,4vw) 48px;color:var(--mut);font-size:14.5px">
+<p>CSE 427 Wireless Sensor Networks · study guide for Week 6 (from Neighbor Discovery) to Week 10. Built from the Week 6 self-study deck, the Week 7 lecture and self-study decks, the Week 8 lecture deck and notes, and the Weeks 9–10 self-study deck.</p>
+</footer>
+<script>
+{const open=()=>document.querySelectorAll('details.q').forEach(d=>{d.dataset.was=d.open?1:0;d.open=true});
+const back=()=>document.querySelectorAll('details.q').forEach(d=>{d.open=d.dataset.was==='1'});
+addEventListener('beforeprint',open);addEventListener('afterprint',back);}
+{const toc=document.getElementById('toc'),btn=document.getElementById('tbtn'),scrim=document.getElementById('scrim'),tcur=document.getElementById('tcur');
+const links=[...toc.querySelectorAll('a')];
+const targets=[...new Set(links.map(a=>a.getAttribute('href').slice(1)))].map(id=>document.getElementById(id)).filter(Boolean);
+const setOpen=o=>{toc.classList.toggle('open',o);scrim.classList.toggle('open',o);btn.setAttribute('aria-expanded',o)};
+btn.addEventListener('click',()=>setOpen(!toc.classList.contains('open')));
+scrim.addEventListener('click',()=>setOpen(false));
+addEventListener('keydown',e=>{if(e.key==='Escape')setOpen(false)});
+links.forEach(a=>a.addEventListener('click',()=>setOpen(false)));
+let cur=null;
+const mark=()=>{let best=null;for(const t of targets){if(t.getBoundingClientRect().top<=120)best=t;}
+ if(best===cur)return;cur=best;links.forEach(a=>a.classList.remove('on'));tcur.textContent='';if(!best)return;
+ const hit=links.filter(a=>a.getAttribute('href')==='#'+best.id);
+ hit.forEach(a=>{a.classList.add('on');a.closest('.grp').querySelector('.g').classList.add('on')});
+ const sub=hit.find(a=>!a.classList.contains('g'))||hit[0];if(sub)tcur.textContent=sub.textContent;
+ if(sub){const r=sub.getBoundingClientRect(),tr=toc.getBoundingClientRect();if(r.top<tr.top+40||r.bottom>tr.bottom-40)toc.scrollTop+=r.top-tr.top-tr.height/2;}};
+addEventListener('scroll',mark,{passive:true});mark();}
+</script>
+</body>
+</html>

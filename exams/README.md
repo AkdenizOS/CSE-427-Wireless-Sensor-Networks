@@ -3,7 +3,7 @@
 | Exam | Weight | Date | Scope |
 |------|--------|------|-------|
 | Midterm | 40% | 4 Nov 2026 09:00 | W1–W6, W6 up to slide 31 (instructor's study guide) |
-| Final | 40% | TBD | TBD |
+| Final | 40% | 28 Dec 2026 | W6 from Neighbor Discovery on, W7 routing and RPL, coverage and topology control, W10 in-network processing (instructor's final guide) |
 
 No past papers yet. Add any you find here as `<year>-<type>.pdf`
 (`2026-midterm.pdf`); for somebody's answered paper put their surname in the name
@@ -22,4 +22,15 @@ No past papers yet. Add any you find here as `<year>-<type>.pdf`
 ## Final
 
 ### Preparation
+- [ ] **[Instructor's final exam guide](https://manolya.github.io/CSE427_Final_Exam_Guide/index.html)** (Dr. Manolya Atalay, 13 Dec 2026) — the main source: one explanation per idea, a formula sheet and 309 questions with answers. Snapshot: [WSN-Final-Exam-Guide.html](../resources/2026-2027-fall/WSN-Final-Exam-Guide.html).
+
+  | Part | Topics | Read with |
+  |------|--------|-----------|
+  | A — Week 6, part 2 | Neighbor Discovery, CoAP, MQTT-SN, choosing a protocol, byte budget | [weeks/06](../weeks/06-naming-addressing-and-6lowpan.md) |
+  | B — Week 7 | ETX, DODAG and Rank, OF0/MRHOF, DIO/DIS/DAO, Trickle, storing vs non-storing, churn | [weeks/07](../weeks/07-routing-i-collection-and-rpl.md) |
+  | C — Coverage and topology control | Rs vs Rc, k-coverage, density, sleep scheduling, TX power, LEACH, Lab 9 | [weeks/08](../weeks/08-routing-ii-robustness-and-mobility.md) |
+  | D — In-network processing | TAG, compression, event detection, TinyML, Lab 10 | [weeks/13](../weeks/13-data-processing-and-edge-intelligence.md) |
+
+- [ ] The instructor exempted the class from the final topic whose recording was not shared; the announcement does not name the topic.
+- [ ] The instructor also asks you to go over the existing lecture notes, so use the [recitation sheet with answers](../resources/2026-2027-fall/27G%20427%20WSN%20Recitation.pdf) to refresh weeks 1–6.
 - [ ] Week slides and the "Key concepts" of each week file

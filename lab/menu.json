@@ -248,6 +248,18 @@
      "file": "resources/2026-2027-fall/Week_5_WSN_MAC_II_Self_Study.pptx"
     },
     {
+     "title": "W6 · Naming, addressing and 6LoWPAN",
+     "file": "resources/2026-2027-fall/Week_6_WSN_Naming_Addressing_6LoWPAN_Self_Study.pptx"
+    },
+    {
+     "title": "W7 · Routing and RPL",
+     "file": "resources/2026-2027-fall/Week_7_WSN_Routing_I_Collection_RPL_Self_Study.pptx"
+    },
+    {
+     "title": "W9–10 · Coverage and in-network processing",
+     "file": "resources/2026-2027-fall/WSN_Weeks9-10_Coverage_InNetwork_Processing_Self_Study.pptx"
+    },
+    {
      "title": "How to Read the Powertrace",
      "file": "resources/2026-2027-fall/How to Read the Powertrace.pdf"
     }
@@ -257,6 +269,14 @@
    "title": "Sınav hazırlığı",
    "note": "Hocanın çalışma rehberi ve deneme vizesi",
    "items": [
+    {
+     "title": "Final Exam Guide",
+     "page": "https://manolya.github.io/CSE427_Final_Exam_Guide/index.html"
+    },
+    {
+     "title": "Recitation soruları ve cevapları",
+     "file": "resources/2026-2027-fall/27G 427 WSN Recitation.pdf"
+    },
     {
      "title": "Exam Study Guide",
      "page": "https://manolya.github.io/WSNMidtermStudyGuide/"
