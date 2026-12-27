@@ -3,7 +3,7 @@
 | Exam | Weight | Date | Scope |
 |------|--------|------|-------|
 | Midterm | 40% | 4 Nov 2026 09:00 | W1–W6, W6 up to slide 31 (instructor's study guide) |
-| Final | 40% | 28 Dec 2026 | W6 from Neighbor Discovery on, W7 routing and RPL, coverage and topology control, W10 in-network processing (instructor's final guide) |
+| Final | 40% | 28 Dec 2026 | W6 from Neighbor Discovery on, W7 routing and RPL, plus revision of W1–W6 (instructor's final guide) |
 
 No past papers yet. Add any you find here as `<year>-<type>.pdf`
 (`2026-midterm.pdf`); for somebody's answered paper put their surname in the name
@@ -22,14 +22,16 @@ No past papers yet. Add any you find here as `<year>-<type>.pdf`
 ## Final
 
 ### Preparation
-- [ ] **[Instructor's final exam guide](https://manolya.github.io/CSE427_Final_Exam_Guide/index.html)** (Dr. Manolya Atalay, 13 Dec 2026) — the main source: one explanation per idea, a formula sheet and 309 questions with answers. Snapshot: [WSN-Final-Exam-Guide.html](../resources/2026-2027-fall/WSN-Final-Exam-Guide.html).
+- [ ] **[Instructor's final exam guide](https://manolya.github.io/CSE427_Final_Exam_Guide/index.html)** (Dr. Manolya Atalay, updated 27 Dec 2026) — the main source: one explanation per idea, a formula sheet, 72 questions with answers and 213 revision questions on weeks 1–6. Snapshot: [WSN-Final-Exam-Guide.html](../resources/2026-2027-fall/WSN-Final-Exam-Guide.html).
 
   | Part | Topics | Read with |
   |------|--------|-----------|
   | A — Week 6, part 2 | Neighbor Discovery, CoAP, MQTT-SN, choosing a protocol, byte budget | [Neighbor Discovery, CoAP ve MQTT-SN](https://akdenizos.org/lab/cse-427/?konu=nd-coap-mqttsn) |
   | B — Week 7 | ETX, DODAG and Rank, OF0/MRHOF, DIO/DIS/DAO, Trickle, storing vs non-storing, churn | [Collection tree, ETX ve RPL](https://akdenizos.org/lab/cse-427/?konu=collection-rpl) |
-  | C — Coverage and topology control | Rs vs Rc, k-coverage, density, sleep scheduling, TX power, LEACH, Lab 9 | [Coverage ve topology control](https://akdenizos.org/lab/cse-427/?konu=coverage-topology) |
-  | D — In-network processing | TAG, compression, event detection, TinyML, Lab 10 | [In-network processing](https://akdenizos.org/lab/cse-427/?konu=in-network-processing) |
+  | Mixed | Three questions across weeks | [Final: 72 soru](https://akdenizos.org/lab/cse-427/?konu=final-map) |
+  | Earlier weeks | 213 revision questions, W1–W6 | [Week 1–6 tekrar soruları](https://akdenizos.org/lab/cse-427/?konu=weeks-1-6-questions) |
+
+  Coverage, topology control and in-network processing have no questions in the guide.
 
 - [ ] The instructor exempted the class from the final topic whose recording was not shared; the announcement does not name the topic.
 - [ ] The instructor also asks you to go over the existing lecture notes, so use the [recitation sheet with answers](../resources/2026-2027-fall/27G%20427%20WSN%20Recitation.pdf) to refresh weeks 1–6.

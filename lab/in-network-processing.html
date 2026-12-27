@@ -11,9 +11,10 @@
   .w-inp-legend { font-size: .85rem; color: var(--fg-subtle); }
 </style>
 <header class="lesson-head">
-  <div class="lesson-head__meta"><span class="chip">W10</span><span class="chip chip--final">Final · D bölümü</span><span class="src">~120 dk · 11 bölüm</span></div>
+  <div class="lesson-head__meta"><span class="chip">W10</span><span class="chip">Final rehberinde yok</span><span class="src">~120 dk · 11 bölüm</span></div>
   <h1>In-network processing</h1>
   <p class="lead">Bir binada 14 sensör var ve sen yalnızca ortalama sıcaklığı istiyorsun. 14 ölçümün hepsi sink'e kadar taşınmalı mı, yoksa cevap yolda mı hesaplanmalı?</p>
+  <p>Bu konu hocanın <a href="final-map.html">final rehberindeki sorular</a> arasında yok. Önce oradaki 72 soruyu bitir.</p>
   <p>Hocanın slaytları: <a href="https://github.com/AkdenizOS/CSE-427-Wireless-Sensor-Networks/blob/main/resources/2026-2027-fall/WSN_Weeks9-10_Coverage_InNetwork_Processing_Self_Study.pptx" target="_blank" rel="noopener">W9–10, slayt 32–50</a></p>
   <!-- Kaynak: WSN_Weeks9-10_Coverage_InNetwork_Processing_Self_Study.pptx slayt 32–50; Final Exam Guide "Week 10: in-network processing" D1–D66. Sayılar python ile yeniden hesaplandı. -->
 </header>
@@ -42,15 +43,15 @@
   <div class="quiz" id="q-inp-instr">
     <p class="quiz__q">20 byte'lık bir frame'i bir hop taşımak kaç MSP430 komutuna denk? (TX + RX = 435 nJ/bit, komut 1.4 nJ)</p>
     <button class="quiz__opt">≈ 6,200<span class="why">20 bit üzerinden hesaplanmış. 20 byte = 160 bit.</span></button>
-    <button class="quiz__opt" data-correct>≈ 50,000<span class="why">$160 \times 435 = 69.6$ µJ; $/1.4$ nJ ≈ 50,000. Final rehberi D45.</span></button>
+    <button class="quiz__opt" data-correct>≈ 50,000<span class="why">$160 \times 435 = 69.6$ µJ; $/1.4$ nJ ≈ 50,000.</span></button>
     <button class="quiz__opt">≈ 310<span class="why">Bu tek bir bitin karşılığı.</span></button>
   </div>
-  <h3>Hocanın soruları · 4</h3>
-  <p>Önce kendin cevapla, sonra aç. Metin hocanın rehberinden, özgün İngilizcesiyle.</p>
-  <details class="reveal"><summary>D1 · One bit over one hop on a Sky mote costs about the same as _____ MSP430 instructions.</summary><div><p><b>310</b> (435 nJ / 1.4 nJ).</p></div></details>
-  <details class="reveal"><summary>D2 · With a duty-cycled MAC, communication cost is per _____, not per byte.</summary><div><p><b>packet</b>.</p></div></details>
-  <details class="reveal"><summary>D28 · Why does per-packet cost dominate with ContikiMAC?</summary><div><p>Without the receiver's phase the sender repeats the frame for about half a 125 ms wake-up interval (≈ 3.3 mJ), versus ≈ 33 µJ for the frame bits alone. One packet with 10 readings costs nearly the same as one with 1.</p></div></details>
-  <details class="reveal"><summary>D45 · How many MSP430 instructions equal one 20-byte frame over one hop?</summary><div><p>160 bits × 435 nJ = 69.6 µJ; / 1.4 nJ ≈ <b>50,000 instructions</b>.</p></div></details>
+  <h3>Sorular · 4</h3>
+  <p>Önce kendin cevapla, sonra aç. Sorular İngilizce.</p>
+  <details class="reveal"><summary>One bit over one hop on a Sky mote costs about the same as _____ MSP430 instructions.</summary><div><p><b>310</b> (435 nJ / 1.4 nJ).</p></div></details>
+  <details class="reveal"><summary>With a duty-cycled MAC, communication cost is per _____, not per byte.</summary><div><p><b>packet</b>.</p></div></details>
+  <details class="reveal"><summary>Why does per-packet cost dominate with ContikiMAC?</summary><div><p>Without the receiver's phase the sender repeats the frame for about half a 125 ms wake-up interval (≈ 3.3 mJ), versus ≈ 33 µJ for the frame bits alone. One packet with 10 readings costs nearly the same as one with 1.</p></div></details>
+  <details class="reveal"><summary>How many MSP430 instructions equal one 20-byte frame over one hop?</summary><div><p>160 bits × 435 nJ = 69.6 µJ; / 1.4 nJ ≈ <b>50,000 instructions</b>.</p></div></details>
 </section>
 
 <section class="lsec" id="funnel" data-min="9">
@@ -73,16 +74,16 @@
   <p>Çareler: aggregation ya da batching, sink komşularını şebeke veya güneşle beslemek, birden çok sink, phase lock.</p>
   <div class="quiz" id="q-inp-funnel">
     <p class="quiz__q">27 kJ pil, listening 49 J/gün, iletilen paket başına 1 mJ. Dakikada bir paket üreten 30 alt node'u ham taşıyan (kendi paketi de var) sink çocuğunun ömrü?</p>
-    <button class="quiz__opt" data-correct>≈ 288 gün<span class="why">$31 \times 1440 \times 1$ mJ $= 44.6$ J/gün; toplam 93.6; $27000/93.6 \approx 288$. Final rehberi D57.</span></button>
+    <button class="quiz__opt" data-correct>≈ 288 gün<span class="why">$31 \times 1440 \times 1$ mJ $= 44.6$ J/gün; toplam 93.6; $27000/93.6 \approx 288$.</span></button>
     <button class="quiz__opt">≈ 605 gün<span class="why">Yalnızca paket yükü hesaplanmış ($27000/44.6$). Listening herkesin ödediği sabit bedel.</span></button>
     <button class="quiz__opt">≈ 536 gün<span class="why">Bu yaprağın ömrü: dakikada yalnızca 1 paket.</span></button>
   </div>
-  <h3>Hocanın soruları · 4</h3>
-  <p>Önce kendin cevapla, sonra aç. Metin hocanın rehberinden, özgün İngilizcesiyle.</p>
-  <details class="reveal"><summary>D24 · <em>True or false?</em> Raw reporting drains leaf nodes first.</summary><div><p><b>False.</b> The sink's neighbours forward everything and drain first.</p></div></details>
-  <details class="reveal"><summary>D29 · Give three reasons raw reporting hurts.</summary><div><p>Energy per packet (rendezvous, ≈ 17 bytes PHY/MAC overhead, ACKs, retries); funnelling through the sink's neighbours; channel capacity near the sink (250 kbit/s shared, contention grows).</p></div></details>
-  <details class="reveal"><summary>D57 · 27 kJ battery, listening 49 J/day, 1 mJ per forwarded packet. Lifetime of a sink child relaying 30 descendants raw (plus its own)?</summary><div><p>31 packets/min × 1,440 × 1 mJ = 44.6 J/day; total 93.6 J/day → ≈ <b>288 days</b> (a leaf: ≈ 536).</p></div></details>
-  <details class="reveal"><summary>D65 · In raw collection the sink's five neighbours die after a year while leaves have half their energy left. Propose three fixes.</summary><div><p>In-network aggregation or batching; mains or solar power for sink neighbours; more sinks or roots to split the funnel; phase lock to reduce per-packet cost.</p></div></details>
+  <h3>Sorular · 4</h3>
+  <p>Önce kendin cevapla, sonra aç. Sorular İngilizce.</p>
+  <details class="reveal"><summary><em>True or false?</em> Raw reporting drains leaf nodes first.</summary><div><p><b>False.</b> The sink's neighbours forward everything and drain first.</p></div></details>
+  <details class="reveal"><summary>Give three reasons raw reporting hurts.</summary><div><p>Energy per packet (rendezvous, ≈ 17 bytes PHY/MAC overhead, ACKs, retries); funnelling through the sink's neighbours; channel capacity near the sink (250 kbit/s shared, contention grows).</p></div></details>
+  <details class="reveal"><summary>27 kJ battery, listening 49 J/day, 1 mJ per forwarded packet. Lifetime of a sink child relaying 30 descendants raw (plus its own)?</summary><div><p>31 packets/min × 1,440 × 1 mJ = 44.6 J/day; total 93.6 J/day → ≈ <b>288 days</b> (a leaf: ≈ 536).</p></div></details>
+  <details class="reveal"><summary>In raw collection the sink's five neighbours die after a year while leaves have half their energy left. Propose three fixes.</summary><div><p>In-network aggregation or batching; mains or solar power for sink neighbours; more sinks or roots to split the funnel; phase lock to reduce per-packet cost.</p></div></details>
 </section>
 
 <section class="lsec" id="tag" data-min="13">
@@ -132,18 +133,18 @@ EPOCH DURATION 30 s</code></pre>
   <div class="quiz" id="q-inp-tree">
     <p class="quiz__q">Derinliği 4 olan tam ikili ağaç (sink kök, seviyelerde 2, 4, 8, 16 node). Ham ve TAG gönderim sayısı?</p>
     <button class="quiz__opt">Ham 30, TAG 4<span class="why">30 node sayısıdır, 4 ise derinlik. TAG'de her node bir kez gönderir.</span></button>
-    <button class="quiz__opt" data-correct>Ham 98, TAG 30<span class="why">$2 + 8 + 24 + 64 = 98$; node sayısı $2 + 4 + 8 + 16 = 30$. Final rehberi D46.</span></button>
+    <button class="quiz__opt" data-correct>Ham 98, TAG 30<span class="why">$2 + 8 + 24 + 64 = 98$; node sayısı $2 + 4 + 8 + 16 = 30$.</span></button>
     <button class="quiz__opt">Ham 120, TAG 30<span class="why">120, her node'u en derin seviyede saymak demek ($30 \times 4$). Her okuma kendi derinliği kadar hop yapar.</span></button>
   </div>
-  <h3>Hocanın soruları · 7</h3>
-  <p>Önce kendin cevapla, sonra aç. Metin hocanın rehberinden, özgün İngilizcesiyle.</p>
-  <details class="reveal"><summary>D3 · TAG stands for Tiny _____; it was implemented in _____.</summary><div><p><b>AGgregation</b>; <b>TinyDB</b>.</p></div></details>
-  <details class="reveal"><summary>D16 · In TAG's collection phase, the _____ nodes transmit first in each epoch.</summary><div><p><b>deepest</b>.</p></div></details>
-  <details class="reveal"><summary>D30 · Describe TAG's two phases and why loose time synchronisation is needed.</summary><div><p>Distribution: sink floods the query; nodes pick parents and learn depth. Collection: epoch split into slots by depth, deepest first; parents listen in children's slot, merge, send in their own. Nodes sleep outside their slots, so their clocks must roughly agree.</p></div></details>
-  <details class="reveal"><summary>D31 · State the cost of raw collection versus TAG aggregation in a tree.</summary><div><p>Raw: sum of node depths (each reading travels its depth). TAG: number of nodes (one record each per epoch).</p></div></details>
-  <details class="reveal"><summary>D46 · Complete binary tree of depth 4: raw versus TAG transmissions?</summary><div><p>Nodes 2 + 4 + 8 + 16 = 30. Raw 2×1 + 4×2 + 8×3 + 16×4 = <b>98</b>; TAG <b>30</b>.</p></div></details>
-  <details class="reveal"><summary>D50 · A chain of 5 nodes below the sink (depths 1–5). Raw versus TAG transmissions per epoch?</summary><div><p>Raw 1 + 2 + 3 + 4 + 5 = <b>15</b>; TAG <b>5</b>.</p></div></details>
-  <details class="reveal"><summary>D51 · Complete binary tree of depth 2: raw versus TAG?</summary><div><p>Nodes 6. Raw 2×1 + 4×2 = <b>10</b>; TAG <b>6</b>.</p></div></details>
+  <h3>Sorular · 7</h3>
+  <p>Önce kendin cevapla, sonra aç. Sorular İngilizce.</p>
+  <details class="reveal"><summary>TAG stands for Tiny _____; it was implemented in _____.</summary><div><p><b>AGgregation</b>; <b>TinyDB</b>.</p></div></details>
+  <details class="reveal"><summary>In TAG's collection phase, the _____ nodes transmit first in each epoch.</summary><div><p><b>deepest</b>.</p></div></details>
+  <details class="reveal"><summary>Describe TAG's two phases and why loose time synchronisation is needed.</summary><div><p>Distribution: sink floods the query; nodes pick parents and learn depth. Collection: epoch split into slots by depth, deepest first; parents listen in children's slot, merge, send in their own. Nodes sleep outside their slots, so their clocks must roughly agree.</p></div></details>
+  <details class="reveal"><summary>State the cost of raw collection versus TAG aggregation in a tree.</summary><div><p>Raw: sum of node depths (each reading travels its depth). TAG: number of nodes (one record each per epoch).</p></div></details>
+  <details class="reveal"><summary>Complete binary tree of depth 4: raw versus TAG transmissions?</summary><div><p>Nodes 2 + 4 + 8 + 16 = 30. Raw 2×1 + 4×2 + 8×3 + 16×4 = <b>98</b>; TAG <b>30</b>.</p></div></details>
+  <details class="reveal"><summary>A chain of 5 nodes below the sink (depths 1–5). Raw versus TAG transmissions per epoch?</summary><div><p>Raw 1 + 2 + 3 + 4 + 5 = <b>15</b>; TAG <b>5</b>.</p></div></details>
+  <details class="reveal"><summary>Complete binary tree of depth 2: raw versus TAG?</summary><div><p>Nodes 6. Raw 2×1 + 4×2 = <b>10</b>; TAG <b>6</b>.</p></div></details>
 </section>
 
 <section class="lsec" id="psr" data-min="10">
@@ -189,12 +190,12 @@ EPOCH DURATION 30 s</code></pre>
     <button class="quiz__opt" data-correct>⟨110, 5⟩<span class="why">Doğru. Alan alan toplanır; sink $110/5 = 22$ bulur. (Kendi okuması varsa onu da ekler.)</span></button>
     <button class="quiz__opt">⟨22, 5⟩<span class="why">$e$ yalnızca sink'te uygulanır. Yolda toplam taşınır, ortalama değil.</span></button>
   </div>
-  <h3>Hocanın soruları · 4</h3>
-  <p>Önce kendin cevapla, sonra aç. Metin hocanın rehberinden, özgün İngilizcesiyle.</p>
-  <details class="reveal"><summary>D4 · Each TAG aggregate is a PSR plus three functions: i, f and _____.</summary><div><p><b>e</b> (evaluate).</p></div></details>
-  <details class="reveal"><summary>D5 · The PSR of AVG is ⟨_____, _____⟩.</summary><div><p><b>sum, count</b>.</p></div></details>
-  <details class="reveal"><summary>D18 · <em>True or false?</em> AVG can be merged as an average of averages.</summary><div><p><b>False.</b> Subtrees of different size must be weighted, so the PSR carries ⟨sum, count⟩.</p></div></details>
-  <details class="reveal"><summary>D32 · Give the PSR and i, f, e for MIN and for AVG.</summary><div><p>MIN: ⟨m⟩, i(x) = ⟨x⟩, f = ⟨min(m₁, m₂)⟩, e = m. AVG: ⟨s, c⟩, i(x) = ⟨x, 1⟩, f = ⟨s₁ + s₂, c₁ + c₂⟩, e = s/c.</p></div></details>
+  <h3>Sorular · 4</h3>
+  <p>Önce kendin cevapla, sonra aç. Sorular İngilizce.</p>
+  <details class="reveal"><summary>Each TAG aggregate is a PSR plus three functions: i, f and _____.</summary><div><p><b>e</b> (evaluate).</p></div></details>
+  <details class="reveal"><summary>The PSR of AVG is ⟨_____, _____⟩.</summary><div><p><b>sum, count</b>.</p></div></details>
+  <details class="reveal"><summary><em>True or false?</em> AVG can be merged as an average of averages.</summary><div><p><b>False.</b> Subtrees of different size must be weighted, so the PSR carries ⟨sum, count⟩.</p></div></details>
+  <details class="reveal"><summary>Give the PSR and i, f, e for MIN and for AVG.</summary><div><p>MIN: ⟨m⟩, i(x) = ⟨x⟩, f = ⟨min(m₁, m₂)⟩, e = m. AVG: ⟨s, c⟩, i(x) = ⟨x, 1⟩, f = ⟨s₁ + s₂, c₁ + c₂⟩, e = s/c.</p></div></details>
 </section>
 
 <section class="lsec" id="classes" data-min="18">
@@ -233,31 +234,31 @@ EPOCH DURATION 30 s</code></pre>
   <div class="quiz" id="q-inp-class">
     <p class="quiz__q">Bina yöneticisi 200 sensörden 30 s'de bir kat başına <em>medyan</em> istiyor. En iyi öneri?</p>
     <button class="quiz__opt">TAG ile medyanların medyanını al<span class="why">Alt ağaçların medyanlarından bütünün medyanı çıkmaz.</span></button>
-    <button class="quiz__opt" data-correct>AVG ya da birleşebilen histogramla yaklaşık medyan<span class="why">Doğru. MEDIAN holistic olduğu için TAG'in kazancı sıfırlanır. Final rehberi D60.</span></button>
+    <button class="quiz__opt" data-correct>AVG ya da birleşebilen histogramla yaklaşık medyan<span class="why">Doğru. MEDIAN holistic olduğu için TAG'in kazancı sıfırlanır.</span></button>
     <button class="quiz__opt">Epoch'u 15 s'ye indir<span class="why">Paket sayısını iki katına çıkarır, birleşme sorununu çözmez.</span></button>
   </div>
   <div class="box box--rule">
-    <span class="box__label">Ek · hocanın rehberinden</span>
+    <span class="box__label">Ek ayrıntı</span>
     <ul>
       <li><code>GROUP BY</code>'da node her grup için ayrı PSR tutar. RAM dolarsa bir grubun kaydını erkenden yukarı yollar (<strong>early eviction</strong>); birleştirme bir üst node'da sürer.</li>
     </ul>
   </div>
-  <h3>Hocanın soruları · 14</h3>
-  <p>Önce kendin cevapla, sonra aç. Metin hocanın rehberinden, özgün İngilizcesiyle.</p>
-  <details class="reveal"><summary>D6 · MEDIAN is a _____ aggregate; COUNT DISTINCT is a _____ aggregate.</summary><div><p><b>holistic</b>; <b>unique</b>.</p></div></details>
-  <details class="reveal"><summary>D7 · Synopsis diffusion uses duplicate-insensitive _____ sketches.</summary><div><p><b>Flajolet–Martin (FM)</b>.</p></div></details>
-  <details class="reveal"><summary>D8 · The secure aggregation scheme based on commitments and random sampling is _____.</summary><div><p><b>SIA</b> (Przydatek, Song &amp; Perrig).</p></div></details>
-  <details class="reveal"><summary>D19 · <em>True or false?</em> MEDIAN can be computed exactly in-network with a constant-size PSR.</summary><div><p><b>False.</b> It is holistic: a subtree's median cannot be built from its parts' medians.</p></div></details>
-  <details class="reveal"><summary>D20 · <em>True or false?</em> MAX is duplicate-sensitive.</summary><div><p><b>False.</b> Counting a value twice does not change the maximum; COUNT and SUM are duplicate-sensitive.</p></div></details>
-  <details class="reveal"><summary>D21 · <em>True or false?</em> Losing one TAG PSR loses one reading.</summary><div><p><b>False.</b> It loses the whole subtree it summarises.</p></div></details>
-  <details class="reveal"><summary>D27 · <em>True or false?</em> Multi-path delivery of TAG SUM records can double-count readings.</summary><div><p><b>True.</b> That is why synopsis diffusion uses duplicate-insensitive sketches.</p></div></details>
-  <details class="reveal"><summary>D33 · Why is MEDIAN holistic, and what is an approximate fix?</summary><div><p>The median of a subtree cannot be computed from the medians of its parts; all values are needed. Approximate quantile summaries (fixed-bin histograms, quantile digests) merge with bounded size and error.</p></div></details>
-  <details class="reveal"><summary>D34 · Name the five aggregate classes with an example and the saving each allows.</summary><div><p>Distributive (COUNT, SUM, MIN, MAX): full. Algebraic (AVG, VARIANCE): full. Holistic (MEDIAN): none. Unique (COUNT DISTINCT): data dependent. Content-sensitive (histograms, approximate quantiles): partial.</p></div></details>
-  <details class="reveal"><summary>D35 · Give three ways TAG copes with lost records.</summary><div><p>Child caching (reuse a child's last PSR), multi-path delivery with duplicate-insensitive sketches (synopsis diffusion), link-layer ACKs near the sink.</p></div></details>
-  <details class="reveal"><summary>D36 · Explain snooping and hypothesis testing in TAG.</summary><div><p>Snooping: a node that overhears a higher MAX suppresses its own. Hypothesis testing: the sink broadcasts a guess and only nodes whose value would change it reply.</p></div></details>
-  <details class="reveal"><summary>D37 · What security risk does aggregation create, and what counters it?</summary><div><p>An aggregator can falsify its whole subtree's contribution. Secure aggregation (SIA) uses commitments and random sampling so the sink can verify.</p></div></details>
-  <details class="reveal"><summary>D60 · A building manager wants the median temperature per floor every 30 s from 200 sensors. What does TAG do, and what would you offer?</summary><div><p>MEDIAN is holistic, so TAG cannot merge it: cost returns to raw collection. Offer AVG (algebraic, full saving) or an approximate median from mergeable histograms or quantile digests with bounded error.</p></div></details>
-  <details class="reveal"><summary>D64 · One aggregator in a TAG tree is compromised and reports inflated averages. What can the sink do?</summary><div><p>Use secure aggregation (SIA): commitments to the inputs plus random sampling of readings let the sink detect falsified subtree results.</p></div></details>
+  <h3>Sorular · 14</h3>
+  <p>Önce kendin cevapla, sonra aç. Sorular İngilizce.</p>
+  <details class="reveal"><summary>MEDIAN is a _____ aggregate; COUNT DISTINCT is a _____ aggregate.</summary><div><p><b>holistic</b>; <b>unique</b>.</p></div></details>
+  <details class="reveal"><summary>Synopsis diffusion uses duplicate-insensitive _____ sketches.</summary><div><p><b>Flajolet–Martin (FM)</b>.</p></div></details>
+  <details class="reveal"><summary>The secure aggregation scheme based on commitments and random sampling is _____.</summary><div><p><b>SIA</b> (Przydatek, Song &amp; Perrig).</p></div></details>
+  <details class="reveal"><summary><em>True or false?</em> MEDIAN can be computed exactly in-network with a constant-size PSR.</summary><div><p><b>False.</b> It is holistic: a subtree's median cannot be built from its parts' medians.</p></div></details>
+  <details class="reveal"><summary><em>True or false?</em> MAX is duplicate-sensitive.</summary><div><p><b>False.</b> Counting a value twice does not change the maximum; COUNT and SUM are duplicate-sensitive.</p></div></details>
+  <details class="reveal"><summary><em>True or false?</em> Losing one TAG PSR loses one reading.</summary><div><p><b>False.</b> It loses the whole subtree it summarises.</p></div></details>
+  <details class="reveal"><summary><em>True or false?</em> Multi-path delivery of TAG SUM records can double-count readings.</summary><div><p><b>True.</b> That is why synopsis diffusion uses duplicate-insensitive sketches.</p></div></details>
+  <details class="reveal"><summary>Why is MEDIAN holistic, and what is an approximate fix?</summary><div><p>The median of a subtree cannot be computed from the medians of its parts; all values are needed. Approximate quantile summaries (fixed-bin histograms, quantile digests) merge with bounded size and error.</p></div></details>
+  <details class="reveal"><summary>Name the five aggregate classes with an example and the saving each allows.</summary><div><p>Distributive (COUNT, SUM, MIN, MAX): full. Algebraic (AVG, VARIANCE): full. Holistic (MEDIAN): none. Unique (COUNT DISTINCT): data dependent. Content-sensitive (histograms, approximate quantiles): partial.</p></div></details>
+  <details class="reveal"><summary>Give three ways TAG copes with lost records.</summary><div><p>Child caching (reuse a child's last PSR), multi-path delivery with duplicate-insensitive sketches (synopsis diffusion), link-layer ACKs near the sink.</p></div></details>
+  <details class="reveal"><summary>Explain snooping and hypothesis testing in TAG.</summary><div><p>Snooping: a node that overhears a higher MAX suppresses its own. Hypothesis testing: the sink broadcasts a guess and only nodes whose value would change it reply.</p></div></details>
+  <details class="reveal"><summary>What security risk does aggregation create, and what counters it?</summary><div><p>An aggregator can falsify its whole subtree's contribution. Secure aggregation (SIA) uses commitments and random sampling so the sink can verify.</p></div></details>
+  <details class="reveal"><summary>A building manager wants the median temperature per floor every 30 s from 200 sensors. What does TAG do, and what would you offer?</summary><div><p>MEDIAN is holistic, so TAG cannot merge it: cost returns to raw collection. Offer AVG (algebraic, full saving) or an approximate median from mergeable histograms or quantile digests with bounded error.</p></div></details>
+  <details class="reveal"><summary>One aggregator in a TAG tree is compromised and reports inflated averages. What can the sink do?</summary><div><p>Use secure aggregation (SIA): commitments to the inputs plus random sampling of readings let the sink detect falsified subtree results.</p></div></details>
 </section>
 
 <section class="lsec" id="compression" data-min="12">
@@ -295,22 +296,22 @@ EPOCH DURATION 30 s</code></pre>
   <div class="quiz" id="q-inp-comp">
     <p class="quiz__q">Bir node dakikada bir 2 byte'lık okuma gönderiyor. Arkadaşın okumayı 1 byte'a sıkıştırmayı öneriyor. En iyi cevap?</p>
     <button class="quiz__opt">Kabul: veri yarıya inerse enerji de yarıya iner<span class="why">Paket sayısı aynı kaldı. Enerjiyi rendezvous ve header belirler, 1 byte değil.</span></button>
-    <button class="quiz__opt" data-correct>Okumaları biriktirip tek pakette gönder, alarmlara ayrı bir yol bırak<span class="why">Doğru. Paketleri silmek asıl kazançtır. Final rehberi D63.</span></button>
+    <button class="quiz__opt" data-correct>Okumaları biriktirip tek pakette gönder, alarmlara ayrı bir yol bırak<span class="why">Doğru. Paketleri silmek asıl kazançtır.</span></button>
     <button class="quiz__opt">Wavelet kullan, daha çok sıkıştırır<span class="why">2 byte üzerinde sıkıştıracak bir şey yok; ayrıca 10 KB RAM'e ağır.</span></button>
   </div>
-  <details class="reveal"><summary>Dene: iki saat, dakikada bir 16 bit. Ham ve delta (4 bit kod) kaç byte? (D52)</summary><div>
+  <details class="reveal"><summary>Dene: iki saat, dakikada bir 16 bit. Ham ve delta (4 bit kod) kaç byte?</summary><div>
     <p>Ham $120 \times 2 = 240$ B. Delta $2 + 119 \times 0.5 = 61.5 \to 62$ B.</p>
   </div></details>
-  <h3>Hocanın soruları · 8</h3>
-  <p>Önce kendin cevapla, sonra aç. Metin hocanın rehberinden, özgün İngilizcesiyle.</p>
-  <details class="reveal"><summary>D9 · The lossy scheme that sends line-segment end points within ±ε is _____.</summary><div><p><b>LTC</b> (Lightweight Temporal Compression).</p></div></details>
-  <details class="reveal"><summary>D10 · Sending only when the value moves more than ε is called _____.</summary><div><p><b>send-on-delta</b> (dead band).</p></div></details>
-  <details class="reveal"><summary>D17 · <em>True or false?</em> Compression always saves energy.</summary><div><p><b>False.</b> It saves energy when it removes packets; trimming bytes inside one already-needed frame barely changes energy.</p></div></details>
-  <details class="reveal"><summary>D38 · Compare send-on-delta, LTC, dual prediction and transforms.</summary><div><p>Send-on-delta: send when change > ε. LTC: line segments within ±ε, send end points. Dual prediction: shared model at node and sink, send when error > ε. Transforms (DCT, wavelets): keep large coefficients; good for high-rate signals, heavy for 10 KB RAM.</p></div></details>
-  <details class="reveal"><summary>D39 · When does compression actually save energy?</summary><div><p>When it removes packets, e.g. batching an hour of readings into one packet instead of sixty. Trimming bytes inside a frame that would be sent anyway barely changes energy.</p></div></details>
-  <details class="reveal"><summary>D52 · Two hours of 1-per-minute 16-bit readings: raw bytes, and with delta encoding using 4-bit codes?</summary><div><p>Raw 120 × 2 = <b>240 B</b>. Delta: 2 + 119 × 0.5 = 61.5 → <b>62 B</b>.</p></div></details>
-  <details class="reveal"><summary>D53 · Send-on-delta records 10 changes in an hour, 3 bytes each. Bytes, and saving versus 120 B raw?</summary><div><p><b>30 B</b>, 4× smaller.</p></div></details>
-  <details class="reveal"><summary>D63 · A node sends one 2-byte reading per minute. A colleague proposes compressing the reading. Better idea?</summary><div><p>Compression of 2 bytes saves almost nothing; the per-packet rendezvous dominates. Batch readings (e.g. hourly) or send summaries or events, accepting latency, with a separate path for alarms.</p></div></details>
+  <h3>Sorular · 8</h3>
+  <p>Önce kendin cevapla, sonra aç. Sorular İngilizce.</p>
+  <details class="reveal"><summary>The lossy scheme that sends line-segment end points within ±ε is _____.</summary><div><p><b>LTC</b> (Lightweight Temporal Compression).</p></div></details>
+  <details class="reveal"><summary>Sending only when the value moves more than ε is called _____.</summary><div><p><b>send-on-delta</b> (dead band).</p></div></details>
+  <details class="reveal"><summary><em>True or false?</em> Compression always saves energy.</summary><div><p><b>False.</b> It saves energy when it removes packets; trimming bytes inside one already-needed frame barely changes energy.</p></div></details>
+  <details class="reveal"><summary>Compare send-on-delta, LTC, dual prediction and transforms.</summary><div><p>Send-on-delta: send when change > ε. LTC: line segments within ±ε, send end points. Dual prediction: shared model at node and sink, send when error > ε. Transforms (DCT, wavelets): keep large coefficients; good for high-rate signals, heavy for 10 KB RAM.</p></div></details>
+  <details class="reveal"><summary>When does compression actually save energy?</summary><div><p>When it removes packets, e.g. batching an hour of readings into one packet instead of sixty. Trimming bytes inside a frame that would be sent anyway barely changes energy.</p></div></details>
+  <details class="reveal"><summary>Two hours of 1-per-minute 16-bit readings: raw bytes, and with delta encoding using 4-bit codes?</summary><div><p>Raw 120 × 2 = <b>240 B</b>. Delta: 2 + 119 × 0.5 = 61.5 → <b>62 B</b>.</p></div></details>
+  <details class="reveal"><summary>Send-on-delta records 10 changes in an hour, 3 bytes each. Bytes, and saving versus 120 B raw?</summary><div><p><b>30 B</b>, 4× smaller.</p></div></details>
+  <details class="reveal"><summary>A node sends one 2-byte reading per minute. A colleague proposes compressing the reading. Better idea?</summary><div><p>Compression of 2 bytes saves almost nothing; the per-packet rendezvous dominates. Batch readings (e.g. hourly) or send summaries or events, accepting latency, with a separate path for alarms.</p></div></details>
 </section>
 
 <section class="lsec" id="events" data-min="16">
@@ -374,27 +375,27 @@ if(!alarm) {
   <p>Test ederken dedektörün verdiği kararları da logla. Yalnızca alarmı loglarsan neden <em>çalmadığını</em> sonradan anlayamazsın.</p>
   <div class="quiz" id="q-inp-vote">
     <p class="quiz__q">2-of-3 voting, node başına yanlış alarm olasılığı $p = 0.02$. $P_{FA}$?</p>
-    <button class="quiz__opt" data-correct>≈ 0.00118<span class="why">$3 \times 0.0004 \times 0.98 + 0.000008 \approx 0.00118$. Final rehberi D47.</span></button>
+    <button class="quiz__opt" data-correct>≈ 0.00118<span class="why">$3 \times 0.0004 \times 0.98 + 0.000008 \approx 0.00118$.</span></button>
     <button class="quiz__opt">0.0004<span class="why">Bu belirli iki node'un birlikte yanılması ($p^2$). Üç farklı ikili var.</span></button>
     <button class="quiz__opt">0.06<span class="why">Bu yaklaşık olarak <em>en az bir</em> node'un yanılması (1-of-3).</span></button>
   </div>
   <div class="box box--rule">
-    <span class="box__label">Ek · hocanın rehberinden</span>
+    <span class="box__label">Ek ayrıntı</span>
     <ul>
       <li><strong>Adaptive sampling:</strong> bağdaki node gündüz 15 dakikada bir, gece sıcaklık 3 °C'nin altına inince dakikada bir örnekler.</li>
     </ul>
   </div>
-  <h3>Hocanın soruları · 9</h3>
-  <p>Önce kendin cevapla, sonra aç. Metin hocanın rehberinden, özgün İngilizcesiyle.</p>
-  <details class="reveal"><summary>D11 · CUSUM raises an alarm when S_t exceeds _____.</summary><div><p><b>h</b>.</p></div></details>
-  <details class="reveal"><summary>D25 · <em>True or false?</em> k-of-n voting reduces false alarms but can miss events seen by only one node.</summary><div><p><b>True.</b></p></div></details>
-  <details class="reveal"><summary>D26 · <em>True or false?</em> Threshold-with-hysteresis detection uses a single threshold.</summary><div><p><b>False.</b> Two thresholds: enter below T_on, leave only above T_off.</p></div></details>
-  <details class="reveal"><summary>D40 · Name four event detectors and the trade-off they all make.</summary><div><p>Threshold with hysteresis, persistence (m consecutive samples), CUSUM, k-of-n voting. All trade detection delay against false alarms.</p></div></details>
-  <details class="reveal"><summary>D47 · P_FA of a 2-of-3 rule with p = 0.02?</summary><div><p>3 × 0.0004 × 0.98 + 0.000008 ≈ <b>0.00118</b>.</p></div></details>
-  <details class="reveal"><summary>D48 · P_FA of a 3-of-5 rule with p = 0.01?</summary><div><p>10p³(1 − p)² + 5p⁴(1 − p) + p⁵ ≈ <b>1 × 10⁻⁵</b>.</p></div></details>
-  <details class="reveal"><summary>D49 · 2-of-3 voting with p = 0.05: P_FA and improvement over one node?</summary><div><p>3 × 0.0025 × 0.95 + 0.000125 = <b>0.00725</b>, about <b>7×</b> fewer false alarms.</p></div></details>
-  <details class="reveal"><summary>D58 · CUSUM with μ₀ = 20, κ = 0.5, h = 3. Readings stay at 21. When is the alarm raised? And with readings at 20.4?</summary><div><p>Each step adds 21 − 20 − 0.5 = 0.5: S = 0.5, 1.0 … 3.5 → alarm at the <b>7th</b> sample. At 20.4 the step is −0.1, so S stays 0: <b>never</b>.</p></div></details>
-  <details class="reveal"><summary>D61 · A frost alarm wakes the grower at 3 a.m. several times a week for nothing. Redesign the detector.</summary><div><p>Hysteresis (alarm below 1.0 °C, clear above 1.5 °C), persistence (2 consecutive samples), 2-of-3 confirmation at the zone head, adaptive sampling (1 min below 3 °C). Routine data stays as hourly aggregates.</p></div></details>
+  <h3>Sorular · 9</h3>
+  <p>Önce kendin cevapla, sonra aç. Sorular İngilizce.</p>
+  <details class="reveal"><summary>CUSUM raises an alarm when S_t exceeds _____.</summary><div><p><b>h</b>.</p></div></details>
+  <details class="reveal"><summary><em>True or false?</em> k-of-n voting reduces false alarms but can miss events seen by only one node.</summary><div><p><b>True.</b></p></div></details>
+  <details class="reveal"><summary><em>True or false?</em> Threshold-with-hysteresis detection uses a single threshold.</summary><div><p><b>False.</b> Two thresholds: enter below T_on, leave only above T_off.</p></div></details>
+  <details class="reveal"><summary>Name four event detectors and the trade-off they all make.</summary><div><p>Threshold with hysteresis, persistence (m consecutive samples), CUSUM, k-of-n voting. All trade detection delay against false alarms.</p></div></details>
+  <details class="reveal"><summary>P_FA of a 2-of-3 rule with p = 0.02?</summary><div><p>3 × 0.0004 × 0.98 + 0.000008 ≈ <b>0.00118</b>.</p></div></details>
+  <details class="reveal"><summary>P_FA of a 3-of-5 rule with p = 0.01?</summary><div><p>10p³(1 − p)² + 5p⁴(1 − p) + p⁵ ≈ <b>1 × 10⁻⁵</b>.</p></div></details>
+  <details class="reveal"><summary>2-of-3 voting with p = 0.05: P_FA and improvement over one node?</summary><div><p>3 × 0.0025 × 0.95 + 0.000125 = <b>0.00725</b>, about <b>7×</b> fewer false alarms.</p></div></details>
+  <details class="reveal"><summary>CUSUM with μ₀ = 20, κ = 0.5, h = 3. Readings stay at 21. When is the alarm raised? And with readings at 20.4?</summary><div><p>Each step adds 21 − 20 − 0.5 = 0.5: S = 0.5, 1.0 … 3.5 → alarm at the <b>7th</b> sample. At 20.4 the step is −0.1, so S stays 0: <b>never</b>.</p></div></details>
+  <details class="reveal"><summary>A frost alarm wakes the grower at 3 a.m. several times a week for nothing. Redesign the detector.</summary><div><p>Hysteresis (alarm below 1.0 °C, clear above 1.5 °C), persistence (2 consecutive samples), 2-of-3 confirmation at the zone head, adaptive sampling (1 min below 3 °C). Routine data stays as hourly aggregates.</p></div></details>
 </section>
 
 <section class="lsec" id="tinyml" data-min="10">
@@ -432,24 +433,24 @@ if(!alarm) {
   <div class="quiz" id="q-inp-ml">
     <p class="quiz__q">Ekip, mevcut Sky mote'larda CNN ile pompa arızası sınıflandırmak istiyor. Ne dersin?</p>
     <button class="quiz__opt">Olur, int8 ile model 4 kat küçülür<span class="why">Quantisation boyutu küçültür, ama TFLM'in 32 bit şartını kaldırmaz.</span></button>
-    <button class="quiz__opt" data-correct>Sky'da FFT bant enerjileri üzerinde eşik, CUSUM ya da küçük bir decision tree; CNN için Cortex-M4F sınıfı node<span class="why">Doğru. Final rehberi D62.</span></button>
+    <button class="quiz__opt" data-correct>Sky'da FFT bant enerjileri üzerinde eşik, CUSUM ya da küçük bir decision tree; CNN için Cortex-M4F sınıfı node<span class="why">Doğru.</span></button>
     <button class="quiz__opt">Ham titreşimi buluta gönderin<span class="why">Hop başına dakikada ≈ 0.42 J ve 250 kbit/s kanalın 16'sı. Tam da kaçınmak istediğimiz şey.</span></button>
   </div>
   <div class="box box--rule">
-    <span class="box__label">Ek · hocanın rehberinden</span>
+    <span class="box__label">Ek ayrıntı</span>
     <ul>
       <li>Modeli küçültmenin üç yolu: int8 quantisation, <strong>pruning</strong> (etkisiz ağırlıkları atmak) ve <strong>distillation</strong> (küçük modele büyüğünü taklit ettirmek).</li>
       <li>Pompa örneğinde ham sinyal yerine dakikada bir FFT bant enerjisi (≈ 20 B) göndermek radyo trafiğini ≈ 6,000 kat azaltır.</li>
     </ul>
   </div>
-  <h3>Hocanın soruları · 6</h3>
-  <p>Önce kendin cevapla, sonra aç. Metin hocanın rehberinden, özgün İngilizcesiyle.</p>
-  <details class="reveal"><summary>D12 · TensorFlow Lite Micro requires a _____-bit platform; its core fits in about _____ KB.</summary><div><p><b>32</b>; <b>16</b>.</p></div></details>
-  <details class="reveal"><summary>D13 · Int8 quantisation makes a model about _____ times smaller.</summary><div><p><b>4</b>.</p></div></details>
-  <details class="reveal"><summary>D22 · <em>True or false?</em> The Sky mote can run TensorFlow Lite Micro.</summary><div><p><b>False.</b> TFLM needs a 32-bit platform; the MSP430 is 16-bit.</p></div></details>
-  <details class="reveal"><summary>D41 · Describe the TinyML workflow and three risks.</summary><div><p>Collect and label on the target sensor → train off-node → quantise to int8 → convert to LiteRT → run with TFLM → report events. Risks: drift (keep some raw uploads), costly OTA updates needing integrity, hard debugging without raw data, model extraction and adversarial inputs, activation RAM peaks.</p></div></details>
-  <details class="reveal"><summary>D54 · Vibration at 500 Hz × 12 bit. Raw bits per minute and energy per hop per minute at 435 nJ/bit?</summary><div><p>6 kbit/s → <b>360,000 bits/min</b> × 435 nJ ≈ <b>0.16 J</b> per hop per minute.</p></div></details>
-  <details class="reveal"><summary>D62 · A team wants CNN-based pump fault classification on existing Sky motes. Feasible?</summary><div><p>Not with TFLM: it needs 32-bit; the Sky has 10 KB RAM. On Sky use fixed-point thresholds, CUSUM or a small decision tree on FFT band energies; for a CNN upgrade to a Cortex-M4F-class node.</p></div></details>
+  <h3>Sorular · 6</h3>
+  <p>Önce kendin cevapla, sonra aç. Sorular İngilizce.</p>
+  <details class="reveal"><summary>TensorFlow Lite Micro requires a _____-bit platform; its core fits in about _____ KB.</summary><div><p><b>32</b>; <b>16</b>.</p></div></details>
+  <details class="reveal"><summary>Int8 quantisation makes a model about _____ times smaller.</summary><div><p><b>4</b>.</p></div></details>
+  <details class="reveal"><summary><em>True or false?</em> The Sky mote can run TensorFlow Lite Micro.</summary><div><p><b>False.</b> TFLM needs a 32-bit platform; the MSP430 is 16-bit.</p></div></details>
+  <details class="reveal"><summary>Describe the TinyML workflow and three risks.</summary><div><p>Collect and label on the target sensor → train off-node → quantise to int8 → convert to LiteRT → run with TFLM → report events. Risks: drift (keep some raw uploads), costly OTA updates needing integrity, hard debugging without raw data, model extraction and adversarial inputs, activation RAM peaks.</p></div></details>
+  <details class="reveal"><summary>Vibration at 500 Hz × 12 bit. Raw bits per minute and energy per hop per minute at 435 nJ/bit?</summary><div><p>6 kbit/s → <b>360,000 bits/min</b> × 435 nJ ≈ <b>0.16 J</b> per hop per minute.</p></div></details>
+  <details class="reveal"><summary>A team wants CNN-based pump fault classification on existing Sky motes. Feasible?</summary><div><p>Not with TFLM: it needs 32-bit; the Sky has 10 KB RAM. On Sky use fixed-point thresholds, CUSUM or a small decision tree on FFT band energies; for a CNN upgrade to a Cortex-M4F-class node.</p></div></details>
 </section>
 
 <section class="lsec" id="lab10" data-min="8">
@@ -494,16 +495,16 @@ if(nbuf == 6) {                           /* bir dakika doldu */
   </ul>
   <div class="quiz" id="q-inp-lab">
     <p class="quiz__q">30 dakikalık koşuda node başına RAW ve BATCH kaç paket üretir? (örnek 10 s'de bir, BATCH 6 örneği toplar)</p>
-    <button class="quiz__opt" data-correct>180 ve 30<span class="why">RAW 6/dk, BATCH 1/dk. Final rehberi D56.</span></button>
+    <button class="quiz__opt" data-correct>180 ve 30<span class="why">RAW 6/dk, BATCH 1/dk.</span></button>
     <button class="quiz__opt">180 ve 180, BATCH yalnızca payload'u büyütür<span class="why">BATCH altı örneği tek pakete koyar; paket sayısı altıda bire iner.</span></button>
     <button class="quiz__opt">30 ve 5<span class="why">RAW dakikada 1 değil 6 paket gönderir.</span></button>
   </div>
-  <h3>Hocanın soruları · 4</h3>
-  <p>Önce kendin cevapla, sonra aç. Metin hocanın rehberinden, özgün İngilizcesiyle.</p>
-  <details class="reveal"><summary>D15 · In Lab 10 the mode that sends mean, min, max and count is _____.</summary><div><p><b>AVG</b> (7-byte payload).</p></div></details>
-  <details class="reveal"><summary>D23 · <em>True or false?</em> In Lab 10, BATCH costs far more energy than AVG.</summary><div><p><b>False.</b> Both send one packet per minute; 12 vs 7 bytes is small next to headers, rendezvous and ACKs.</p></div></details>
-  <details class="reveal"><summary>D42 · Why are BATCH and AVG close in Lab 10?</summary><div><p>Both send one packet per minute; a 5-byte payload difference is small next to headers, rendezvous and ACKs.</p></div></details>
-  <details class="reveal"><summary>D56 · Lab 10: packets per node in a 30-minute run for RAW and for BATCH?</summary><div><p>RAW 6/min → <b>180</b>; BATCH 1/min → <b>30</b>.</p></div></details>
+  <h3>Sorular · 4</h3>
+  <p>Önce kendin cevapla, sonra aç. Sorular İngilizce.</p>
+  <details class="reveal"><summary>In Lab 10 the mode that sends mean, min, max and count is _____.</summary><div><p><b>AVG</b> (7-byte payload).</p></div></details>
+  <details class="reveal"><summary><em>True or false?</em> In Lab 10, BATCH costs far more energy than AVG.</summary><div><p><b>False.</b> Both send one packet per minute; 12 vs 7 bytes is small next to headers, rendezvous and ACKs.</p></div></details>
+  <details class="reveal"><summary>Why are BATCH and AVG close in Lab 10?</summary><div><p>Both send one packet per minute; a 5-byte payload difference is small next to headers, rendezvous and ACKs.</p></div></details>
+  <details class="reveal"><summary>Lab 10: packets per node in a 30-minute run for RAW and for BATCH?</summary><div><p>RAW 6/min → <b>180</b>; BATCH 1/min → <b>30</b>.</p></div></details>
 </section>
 
 <section class="lsec" id="vehicles" data-min="10">
@@ -536,23 +537,23 @@ if(nbuf == 6) {                           /* bir dakika doldu */
   <div class="quiz" id="q-inp-av">
     <p class="quiz__q">50 nesne × 40 B, 10 Hz. Veri hızı ve 3 Gbit/s'ye göre azalma?</p>
     <button class="quiz__opt">0.02 Mbit/s, 150,000 kat<span class="why">Byte bite çevrilmemiş: 20 kB/s = 160 kbit/s.</span></button>
-    <button class="quiz__opt" data-correct>0.16 Mbit/s, ≈ 18,750 kat<span class="why">$50 \times 40 \times 10 = 20$ kB/s $= 0.16$ Mbit/s; $3000/0.16 = 18{,}750$. Final rehberi D55.</span></button>
+    <button class="quiz__opt" data-correct>0.16 Mbit/s, ≈ 18,750 kat<span class="why">$50 \times 40 \times 10 = 20$ kB/s $= 0.16$ Mbit/s; $3000/0.16 = 18{,}750$.</span></button>
     <button class="quiz__opt">0.8 Mbit/s, 3,750 kat<span class="why">Bu 100 nesne × 50 B × 20 Hz'in cevabı.</span></button>
   </div>
   <div class="box box--rule">
-    <span class="box__label">Ek · hocanın rehberinden</span>
+    <span class="box__label">Ek ayrıntı</span>
     <ul>
       <li>Klip yüklemeyi tetikleyen bir olay da <strong>disengagement</strong>'tır: otonom sürüşün devre dışı kalıp kontrolün insana geçmesi.</li>
     </ul>
   </div>
-  <h3>Hocanın soruları · 6</h3>
-  <p>Önce kendin cevapla, sonra aç. Metin hocanın rehberinden, özgün İngilizcesiyle.</p>
-  <details class="reveal"><summary>D14 · At 100 km/h a car travels about _____ m in 100 ms.</summary><div><p><b>2.8</b>.</p></div></details>
-  <details class="reveal"><summary>D43 · Why upload event-triggered clips rather than continuous video from autonomous vehicles?</summary><div><p>Bandwidth and cost, and because rare unusual situations are what improve the models; continuous data is mostly redundant.</p></div></details>
-  <details class="reveal"><summary>D44 · Give four reasons an autonomous car must process sensor data on board.</summary><div><p>Latency (2.8 m per 100 ms at 100 km/h), bandwidth (cellular ≈ 100× smaller than 3 Gbit/s), availability (tunnels, rural roads), privacy and cost of continuous street video.</p></div></details>
-  <details class="reveal"><summary>D55 · An object list of 50 objects × 40 B at 10 Hz. Rate, and reduction from 3 Gbit/s?</summary><div><p>20 kB/s = <b>0.16 Mbit/s</b>; 3,000 / 0.16 ≈ <b>18,750×</b>.</p></div></details>
-  <details class="reveal"><summary>D59 · How far does a car at 50 km/h travel in 100 ms?</summary><div><p>13.9 m/s × 0.1 s ≈ <b>1.4 m</b>.</p></div></details>
-  <details class="reveal"><summary>D66 · A fleet of autonomous cars must improve its perception models. What should leave the car?</summary><div><p>Event-triggered clips (hard brakes, disengagements, rare situations), map updates and small V2X messages; models return via OTA updates. Continuous raw sensor data stays on board.</p></div></details>
+  <h3>Sorular · 6</h3>
+  <p>Önce kendin cevapla, sonra aç. Sorular İngilizce.</p>
+  <details class="reveal"><summary>At 100 km/h a car travels about _____ m in 100 ms.</summary><div><p><b>2.8</b>.</p></div></details>
+  <details class="reveal"><summary>Why upload event-triggered clips rather than continuous video from autonomous vehicles?</summary><div><p>Bandwidth and cost, and because rare unusual situations are what improve the models; continuous data is mostly redundant.</p></div></details>
+  <details class="reveal"><summary>Give four reasons an autonomous car must process sensor data on board.</summary><div><p>Latency (2.8 m per 100 ms at 100 km/h), bandwidth (cellular ≈ 100× smaller than 3 Gbit/s), availability (tunnels, rural roads), privacy and cost of continuous street video.</p></div></details>
+  <details class="reveal"><summary>An object list of 50 objects × 40 B at 10 Hz. Rate, and reduction from 3 Gbit/s?</summary><div><p>20 kB/s = <b>0.16 Mbit/s</b>; 3,000 / 0.16 ≈ <b>18,750×</b>.</p></div></details>
+  <details class="reveal"><summary>How far does a car at 50 km/h travel in 100 ms?</summary><div><p>13.9 m/s × 0.1 s ≈ <b>1.4 m</b>.</p></div></details>
+  <details class="reveal"><summary>A fleet of autonomous cars must improve its perception models. What should leave the car?</summary><div><p>Event-triggered clips (hard brakes, disengagements, rare situations), map updates and small V2X messages; models return via OTA updates. Continuous raw sensor data stays on board.</p></div></details>
 </section>
 
 <section class="lsec" id="son-kontrol" data-min="5">
@@ -560,7 +561,7 @@ if(nbuf == 6) {                           /* bir dakika doldu */
   <p>Önce kâğıtta çöz.</p>
   <div class="quiz" id="q-inp-f1">
     <p class="quiz__q">Sink'in altında 5 node'luk bir zincir var (derinlik 1–5). Epoch başına ham ve TAG gönderim?</p>
-    <button class="quiz__opt" data-correct>15 ve 5<span class="why">Ham $1 + 2 + 3 + 4 + 5$, TAG node sayısı. Final rehberi D50.</span></button>
+    <button class="quiz__opt" data-correct>15 ve 5<span class="why">Ham $1 + 2 + 3 + 4 + 5$, TAG node sayısı.</span></button>
     <button class="quiz__opt">25 ve 5<span class="why">25, herkesin 5 hop yaptığını varsayar.</span></button>
     <button class="quiz__opt">5 ve 1<span class="why">TAG'de her node bir kayıt gönderir, yalnızca sonuncusu değil.</span></button>
   </div>
@@ -573,7 +574,7 @@ if(nbuf == 6) {                           /* bir dakika doldu */
   <div class="quiz" id="q-inp-f3">
     <p class="quiz__q">Lab 10'da BATCH (12 B) ile AVG (7 B) neden neredeyse aynı enerjiyi harcar?</p>
     <button class="quiz__opt">Çünkü ikisi de aynı sayıda örnek alır<span class="why">RAW da aynı sayıda örnek alır, ama çok daha pahalıdır. Fark paket sayısında.</span></button>
-    <button class="quiz__opt" data-correct>İkisi de dakikada bir paket yollar; 5 byte, sabit paket bedelinin yanında küçüktür<span class="why">Doğru. Final rehberi D42.</span></button>
+    <button class="quiz__opt" data-correct>İkisi de dakikada bir paket yollar; 5 byte, sabit paket bedelinin yanında küçüktür<span class="why">Doğru.</span></button>
     <button class="quiz__opt">Çünkü AVG'de işlemci çok çalışır ve farkı kapatır<span class="why">10 okumanın ortalaması ≈ 0.14 µJ; mJ'lerle yarışamaz.</span></button>
   </div>
   <div class="quiz" id="q-inp-f4">
@@ -582,7 +583,7 @@ if(nbuf == 6) {                           /* bir dakika doldu */
     <button class="quiz__opt" data-correct>3-of-5 voting<span class="why">Doğru. Yanlış alarmı çok azaltır, ama yalnızca bir node'un gördüğü olayı bastırır.</span></button>
     <button class="quiz__opt">CUSUM<span class="why">Node kendi okumasıyla çalışır; kalıcı bir artışı yakalar.</span></button>
   </div>
-  <details class="reveal"><summary>Sözlü anlat: MIN için PSR, i, f, e nedir ve MIN hangi sınıfta? (D32)</summary><div>
+  <details class="reveal"><summary>Sözlü anlat: MIN için PSR, i, f, e nedir ve MIN hangi sınıfta?</summary><div>
     <p>PSR ⟨m⟩, $i(x)$ = ⟨x⟩, $f$ = ⟨min(m₁, m₂)⟩, $e = m$. Distributive: PSR sonuçla aynı boyda, kazanç tam. Ayrıca duplicate-insensitive'dir.</p>
   </div></details>
 </section>

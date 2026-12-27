@@ -1,180 +1,204 @@
 <header class="lesson-head">
-  <div class="lesson-head__meta"><span class="chip chip--final">Final · 2026–2027 güz</span><span class="src">~45 dk · 6 bölüm</span></div>
-  <h1>Final haritası</h1>
-  <p class="lead">Hocanın final rehberinde 309 soru var. Hepsini aynı ağırlıkta çalışmak yerine, önce hangi dersin hangi soruları karşıladığını gör, sonra kendini karma sorularla dene.</p>
-  <!-- Kaynak: https://manolya.github.io/CSE427_Final_Exam_Guide/index.html (resources/2026-2027-fall/WSN-Final-Exam-Guide.html). Soru numaraları rehberin numaraları. Sayılar python ile yeniden hesaplandı. -->
+  <div class="lesson-head__meta"><span class="chip chip--final">Final · 28 Aralık 2026</span><span class="src">~101 dk · 11 bölüm</span></div>
+  <h1>Final: 72 soru, tek sayfa</h1>
+  <p class="lead">Hocanın final rehberindeki 72 sorunun hepsi burada. Her satırda soru, kağıda yazacağın kısa İngilizce cevap ve aklında kalması için Türkçe ipucu var.</p>
+  <!-- Kaynak: https://manolya.github.io/CSE427_Final_Exam_Guide/ (27 Aralık 2026; resources/2026-2027-fall/WSN-Final-Exam-Guide.html). Soru numaraları rehberin numaraları. Kısa cevaplar rehberin cevaplarından. -->
 </header>
 
 <article class="lesson">
 
-<section class="lsec" id="scope" data-min="5">
-  <h2>Kapsam: dört bölüm, dört ders</h2>
+<section class="lsec" id="scope" data-min="3">
+  <h2>Nasıl çalışılır?</h2>
+  <ol>
+    <li>Bir bölümün hikâyesini oku, sonra cevapları kağıda yaz.</li>
+    <li>Kağıdı kapat, soruları baştan cevapla. Bilemediklerini işaretle.</li>
+    <li>Bölüm bitince yalnızca işaretlileri tekrar et.</li>
+  </ol>
   <div class="table-wrap"><table>
-    <tr><th>Rehber</th><th>Konu</th><th>Soru</th><th>Ders</th></tr>
-    <tr><td><strong>A</strong></td><td>Neighbor Discovery, CoAP, MQTT-SN</td><td>69</td><td><a href="nd-coap-mqttsn.html">Neighbor Discovery, CoAP ve MQTT-SN</a></td></tr>
-    <tr><td><strong>B</strong></td><td>ETX, RPL, Rank, Trickle, storing / non-storing</td><td>76</td><td><a href="collection-rpl.html">Collection tree, ETX ve RPL</a> (ilk 10 bölüm)</td></tr>
-    <tr><td><strong>C</strong></td><td>Coverage, sleep scheduling, TX power, LEACH, Lab 9</td><td>86</td><td><a href="coverage-topology.html">Coverage ve topology control</a></td></tr>
-    <tr><td><strong>D</strong></td><td>TAG, compression, event detection, TinyML, Lab 10</td><td>66</td><td><a href="in-network-processing.html">In-network processing</a></td></tr>
-    <tr><td><strong>X</strong></td><td>Haftaları birleştiren senaryolar</td><td>12</td><td><a href="#mixed">Aşağıda</a></td></tr>
+    <tr><th>Rehberdeki bölüm</th><th>Soru</th><th>Nerede</th></tr>
+    <tr><td>Week 6: Neighbor Discovery, CoAP, MQTT-SN</td><td>34</td><td>Bu sayfa · <a href="nd-coap-mqttsn.html">ders</a></td></tr>
+    <tr><td>Week 7: routing ve RPL</td><td>35</td><td>Bu sayfa · <a href="collection-rpl.html">ders</a></td></tr>
+    <tr><td>Karışık</td><td>3</td><td>Bu sayfa</td></tr>
+    <tr><td>Week 1–6 tekrar soruları</td><td>213</td><td><a href="weeks-1-6-questions.html">Week 1–6 tekrar soruları</a></td></tr>
   </table></div>
-  <h3>Vizeden ne lazım?</h3>
-  <p>Vize konuları ayrıca sorulmuyor, ama şu dördü final hesaplarının içinde geçiyor:</p>
-  <ul>
-    <li>6LoWPAN compression, fragmentation ve $p^N$ → <a href="naming-6lowpan.html#fragmentation">6LoWPAN</a></li>
-    <li>dBm, path loss ve link budget → <a href="radio-propagation.html#budget">Link budget</a></li>
-    <li>Ortalama akım, ömür ve powertrace → <a href="energy-accounting.html#duty">Duty cycle</a></li>
-    <li>ContikiMAC'in tekrar tekrar göndermesi → <a href="lpl-mac-protocols.html#contikimac">ContikiMAC</a></li>
-  </ul>
-  <div class="box box--rule">
-    <span class="box__label">Çalışma sırası</span>
-    <ol>
-      <li>Bir dersi aç, her bölümün sorusunu cevabı görmeden çöz.</li>
-      <li>Bölümün sonundaki <strong>hocanın soruları</strong>nı çöz. Rehberin 309 sorusunun hepsi derslerin içinde; başka siteye gitmen gerekmez.</li>
-      <li>Dört ders bitince aşağıdaki karma sorulara geç. Yanlışların tekrar kuyruğuna düşer.</li>
-    </ol>
-  </div>
 </section>
 
-<section class="lsec" id="formulas" data-min="7">
+<section class="lsec" id="nd" data-min="12">
+  <h2>Adres alma (Neighbor Discovery) · 10 soru</h2>
+  <p>Hikâye: yeni sensör bir adres seçer, yakındaki router'a (6LR) kaydolur, router merkeze (6LBR) sorar.</p>
+  <div class="table-wrap"><table>
+    <tr><th>Soru</th><th>Kağıda yaz</th><th>Aklında tut</th></tr>
+    <tr><td><strong>A1</strong> · Classic IPv6 checks that nobody else uses an address with _____.</td><td><b>Duplicate Address Detection (DAD)</b></td><td>"Bu adres dolu mu?" kontrolü</td></tr>
+    <tr><td><strong>A2</strong> · In 6LoWPAN ND, a node registers its address by sending an NS with an _____ option.</td><td><b>EARO</b></td><td>Adres <b>r</b>egistration → A<b>R</b>O</td></tr>
+    <tr><td><strong>A3</strong> · To check for duplicates, the 6LR sends a _____ to the 6LBR and gets back a _____.</td><td><b>DAR</b>; <b>DAC</b></td><td>R = Request (soru), C = Confirmation (cevap)</td></tr>
+    <tr><td><strong>A4</strong> · The router that connects the low-power network to other IPv6 networks is the _____.</td><td><b>6LBR</b></td><td>BR = Border Router, sınırdaki kapı</td></tr>
+    <tr><td><strong>A10</strong> · <em>True or false?</em> 6LoWPAN ND still uses multicast DAD.</td><td><b>False.</b> It uses unicast registration with the 6LR, checked at the 6LBR.</td><td>Bağırmak yok, kaydolmak var</td></tr>
+    <tr><td><strong>A16</strong> · Give two reasons classic ND is expensive in a sensor network.</td><td>Sleeping nodes miss multicasts. One multicast wakes many nodes.</td><td>Uyuyan duymaz, duyan boşuna uyanır</td></tr>
+    <tr><td><strong>A17</strong> · Why does 6LoWPAN ND use registration instead of multicast DAD?</td><td>Multicast is costly and unreliable when nodes sleep. Unicast registration is cheaper and reliable.</td><td>Multicast görünce: "pahalı, uyuyan duymaz"</td></tr>
+    <tr><td><strong>A18</strong> · List the four messages of an address registration, in order.</td><td>NS with EARO (node → 6LR), DAR (6LR → 6LBR), DAC (6LBR → 6LR), NA (6LR → node)</td><td>Git, git, dön, dön: NS → DAR → DAC → NA</td></tr>
+    <tr><td><strong>A19</strong> · Why does a registration have a lifetime?</td><td>Entries of dead or moved nodes disappear by themselves. Short lifetime: faster cleanup, more traffic.</td><td>Üyelik gibi: yenilemezsen silinir</td></tr>
+    <tr><td><strong>A34</strong> · A 6LR's neighbour table fills with registrations for fake addresses, so real sensors cannot join. What is this, and give two defences.</td><td><b>Neighbour-table exhaustion.</b> Limit table size, short lifetimes, authenticate registrations.</td><td>Tablo sahte kayıtla doldu</td></tr>
+  </table></div>
+  <p class="src">Anlatımı: <a href="nd-coap-mqttsn.html#nd-cost">ilgili ders</a></p>
+</section>
+
+<section class="lsec" id="coap" data-min="19">
+  <h2>CoAP · 16 soru</h2>
+  <p>Hikâye: biri sensöre "sıcaklık kaç?" diye sorar, sensör cevaplar. Paket kaybolursa tekrar sorulur.</p>
+  <div class="table-wrap"><table>
+    <tr><th>Soru</th><th>Kağıda yaz</th><th>Aklında tut</th></tr>
+    <tr><td><strong>A5</strong> · CoAP uses UDP port _____ (5684 with DTLS).</td><td><b>5683</b></td><td>DTLS'li olan bir fazlası: 5684</td></tr>
+    <tr><td><strong>A6</strong> · A CoAP response carried inside the ACK is a _____ response.</td><td><b>piggybacked</b></td><td>Cevap ACK'in sırtına binmiş</td></tr>
+    <tr><td><strong>A7</strong> · To get updates without polling, a CoAP client uses the _____ option.</td><td><b>Observe</b></td><td>Abone ol, değişince haber gelsin</td></tr>
+    <tr><td><strong>A11</strong> · <em>True or false?</em> A Non-confirmable (NON) CoAP request cannot get a response.</td><td><b>False.</b> NON only means no ACK is needed; the server can still answer.</td><td>ACK başka, cevap başka</td></tr>
+    <tr><td><strong>A12</strong> · <em>True or false?</em> A retransmitted CON keeps the same Message ID.</td><td><b>True.</b> The server spots the duplicate and does not run the request twice.</td><td>Aynı mektup, aynı numara</td></tr>
+    <tr><td><strong>A13</strong> · <em>True or false?</em> POST is safe to repeat after a retransmission.</td><td><b>False.</b> Two POSTs can create two records. GET, PUT and DELETE are safe to repeat.</td><td>Tek tehlikeli olan POST</td></tr>
+    <tr><td><strong>A15</strong> · <em>True or false?</em> DTLS protection survives a proxy.</td><td><b>False.</b> DTLS ends at the proxy. OSCORE protects the message itself, so it survives.</td><td>Proxy görünce: DTLS biter, OSCORE geçer</td></tr>
+    <tr><td><strong>A20</strong> · What is the difference between the CoAP Message ID and the Token?</td><td>Message ID matches a message to its ACK and detects duplicates. Token matches a response to its request.</td><td>Message ID ↔ ACK, Token ↔ cevap</td></tr>
+    <tr><td><strong>A21</strong> · When does a CoAP server send a separate response, and why does it send an empty ACK first?</td><td>When it cannot answer before the ACK timeout. The empty ACK stops the client from retransmitting.</td><td>"Aldım, bekle" demek</td></tr>
+    <tr><td><strong>A22</strong> · Why is Observe cheaper than polling?</td><td>The client registers once; the server sends only when the value changes.</td><td>Değişmediyse mesaj yok</td></tr>
+    <tr><td><strong>A23</strong> · Why is Block-Wise Transfer better than one large fragmented packet?</td><td>A lost block is resent alone. With fragmentation, one lost fragment loses the whole packet.</td><td>Biri kaybolunca: blokta biri, fragment'ta hepsi gider</td></tr>
+    <tr><td><strong>A26</strong> · What is the main difference between DTLS and OSCORE?</td><td>DTLS protects the connection and ends at a proxy. OSCORE protects each message, so it works through proxies.</td><td>DTLS = kanal, OSCORE = mesaj</td></tr>
+    <tr><td><strong>A27</strong> · What is the code byte of 2.05 Content?</td><td>2 × 32 + 5 = <b>69</b></td><td>sol × 32 + sağ</td></tr>
+    <tr><td><strong>A29</strong> · A client polls every 30 s for one hour; the value changes 5 times. How many messages with polling and with Observe?</td><td>Polling: 120 + 120 = <b>240</b>. Observe: 1 + 1 + 5 = <b>7</b></td><td>Polling: sorgu × 2. Observe: değişim + 2</td></tr>
+    <tr><td><strong>A30</strong> · A CON is sent with T₀ = 2.5 s and never acknowledged. When are the 4 retries sent?</td><td><b>2.5, 7.5, 17.5, 37.5 s</b></td><td>T₀ × 1, 3, 7, 15</td></tr>
+    <tr><td><strong>A33</strong> · A gateway reboots and 100 sensors retry their CON messages at the same moment. Why does CoAP not make them collide again and again?</td><td>The first timeout is random (2–3 s) and then doubles, so the retries spread out.</td><td>Hepsi aynı anda → çare: rastgelelik</td></tr>
+  </table></div>
+  <p class="src">Anlatımı: <a href="nd-coap-mqttsn.html#coap-model">ilgili ders</a></p>
+</section>
+
+<section class="lsec" id="mqttsn" data-min="10">
+  <h2>MQTT-SN ve protokol seçimi · 8 soru</h2>
+  <p>Hikâye: sensör ölçümü bir konuya (topic) yazar, isteyen abone olur. Aradaki gateway uyuyan sensörün mesajlarını saklar.</p>
+  <div class="table-wrap"><table>
+    <tr><th>Soru</th><th>Kağıda yaz</th><th>Aklında tut</th></tr>
+    <tr><td><strong>A8</strong> · MQTT-SN replaces long topic names with a 2-byte _____.</td><td><b>Topic ID</b></td><td>Uzun ad yerine 2 byte'lık numara</td></tr>
+    <tr><td><strong>A9</strong> · A sleeping MQTT-SN client wakes up and collects its buffered messages by sending _____.</td><td><b>PINGREQ</b></td><td>"Uyandım, bana bir şey var mı?"</td></tr>
+    <tr><td><strong>A14</strong> · <em>True or false?</em> MQTT-SN Topic ID 0x0025 means the same topic at every gateway.</td><td><b>False.</b> A Topic ID only has meaning inside its own gateway session.</td><td>Otel oda numarası gibi, her otelde farklı</td></tr>
+    <tr><td><strong>A24</strong> · Name the three MQTT-SN topic representations.</td><td>Normal topic name, predefined Topic ID, short topic name (two characters)</td><td>Uzun ad, hazır numara, iki harf</td></tr>
+    <tr><td><strong>A25</strong> · How does an MQTT-SN client sleep and still receive its messages?</td><td>It sends DISCONNECT with a sleep time. The gateway keeps its messages. On waking it sends PINGREQ, gets the messages, then PINGRESP.</td><td>DISCONNECT → uyku → PINGREQ → mesajlar → PINGRESP</td></tr>
+    <tr><td><strong>A28</strong> · A sensor publishes once a minute. How many messages per day at QoS 0 and at QoS 1?</td><td>QoS 0: <b>1,440</b>. QoS 1: <b>2,880</b></td><td>24 × 60 = 1,440; QoS 1'de PUBACK var, × 2</td></tr>
+    <tr><td><strong>A31</strong> · A utility reads 300 smart meters one by one and sometimes pushes firmware. CoAP or MQTT-SN?</td><td><b>CoAP</b>: direct requests to each meter, Block1 for the firmware upload.</td><td>"Tek tek okuyor" → CoAP</td></tr>
+    <tr><td><strong>A32</strong> · Door sensors sleep for hours and several dashboards use their data. CoAP or MQTT-SN?</td><td><b>MQTT-SN</b>: the broker sends to every dashboard, the gateway holds messages for sleeping sensors.</td><td>"Uyuyor" ya da "birçok alıcı" → MQTT-SN</td></tr>
+  </table></div>
+  <p class="src">Anlatımı: <a href="nd-coap-mqttsn.html#mqttsn">ilgili ders</a></p>
+</section>
+
+<section class="lsec" id="etx" data-min="12">
+  <h2>Collection ve ETX · 10 soru</h2>
+  <p>Hikâye: bütün ölçümler tek bir root'a akar. ETX, bir paketi ulaştırmak için ortalama kaç gönderim gerektiğidir.</p>
+  <div class="table-wrap"><table>
+    <tr><th>Soru</th><th>Kağıda yaz</th><th>Aklında tut</th></tr>
+    <tr><td><strong>B1</strong> · RPL is optimised for _____ traffic: many sensors sending to one root.</td><td><b>MP2P</b> (multipoint-to-point)</td><td>Çoktan tek noktaya</td></tr>
+    <tr><td><strong>B2</strong> · ETX = 1 / (_____ × _____).</td><td><b>d_f × d_r</b></td><td>Paketin gidişi × ACK'in dönüşü</td></tr>
+    <tr><td><strong>B11</strong> · <em>True or false?</em> ETX measures signal strength.</td><td><b>False.</b> It measures how many transmissions a delivery takes.</td><td>Güç değil, deneme sayısı</td></tr>
+    <tr><td><strong>B15</strong> · <em>True or false?</em> Path ETX is the product of the link ETX values.</td><td><b>False.</b> It is the sum.</td><td>Yol = topla</td></tr>
+    <tr><td><strong>B17</strong> · Why do nodes near the root wear out first? Give one fix.</td><td>They forward traffic for everyone behind them. Fix: mains power, more roots, or aggregation.</td><td>Herkesin yükü kapıdakinden geçer</td></tr>
+    <tr><td><strong>B18</strong> · Why must ETX count the ACK direction too?</td><td>A delivery only counts when the ACK comes back. A lost ACK means another transmission.</td><td>ACK yoksa tekrar yollarsın</td></tr>
+    <tr><td><strong>B19</strong> · Why can hop count pick a worse path than ETX?</td><td>It treats a bad link like a good one. Two weak hops can cost more than three good ones.</td><td>Kısa ama bozuk yol, uzun ama düzgün yoldan pahalı</td></tr>
+    <tr><td><strong>B27</strong> · A link delivers 95 % of data frames and 80 % of ACKs. What is its ETX?</td><td>1 / (0.95 × 0.8) = <b>1.32</b></td><td>Çarp, sonra 1'i ona böl</td></tr>
+    <tr><td><strong>B28</strong> · Path A has links 1.9 and 2.3. Path B has links 1.2, 1.1 and 1.3. Which does ETX prefer?</td><td>A = 4.2, B = 3.6 → <b>B</b>, even with one more hop</td><td>Topla, küçüğü seç</td></tr>
+    <tr><td><strong>B32</strong> · A node chose parent P because P's DIOs arrive strongly, but its data to P often needs retries. Why, and what fixes it?</td><td>The link works well only from P to the node. Use ETX, which counts data and ACKs.</td><td>Sen onu duyuyorsun, o seni duymuyor</td></tr>
+  </table></div>
+  <p class="src">Anlatımı: <a href="collection-rpl.html#etx">ilgili ders</a></p>
+</section>
+
+<section class="lsec" id="rank" data-min="16">
+  <h2>Rank ve parent seçimi · 13 soru</h2>
+  <p>Hikâye: her node root'a daha yakın bir parent seçer. Rank bu yakınlığın sırasıdır; root'ta en küçüktür.</p>
+  <div class="table-wrap"><table>
+    <tr><th>Soru</th><th>Kağıda yaz</th><th>Aklında tut</th></tr>
+    <tr><td><strong>B3</strong> · The default MinHopRankIncrease is _____.</td><td><b>256</b></td><td>Ezber</td></tr>
+    <tr><td><strong>B4</strong> · The root starts a global repair by incrementing the DODAG _____.</td><td><b>Version</b></td><td>Root "yeni sürüm" der, herkes baştan kurar</td></tr>
+    <tr><td><strong>B9</strong> · Switching parent again and again over tiny metric differences is called _____.</td><td><b>parent churn</b></td><td>Sürekli parent değiştirmek</td></tr>
+    <tr><td><strong>B10</strong> · <em>True or false?</em> Rank is the hop count to the root.</td><td><b>False.</b> Rank is computed by the Objective Function; with ETX it also reflects link quality.</td><td>Rank hop sayısı değil</td></tr>
+    <tr><td><strong>B12</strong> · <em>True or false?</em> A node may choose a parent with the same Rank as its own.</td><td><b>False.</b> The parent must have a strictly lower Rank, or loops can form.</td><td>Eşit de olmaz</td></tr>
+    <tr><td><strong>B16</strong> · <em>True or false?</em> MRHOF switches parent as soon as a slightly better one appears.</td><td><b>False.</b> It switches only if the new path is better by more than the threshold.</td><td>Azıcık iyiyse değmez</td></tr>
+    <tr><td><strong>B20</strong> · How does Rank stop routing loops?</td><td>A node may only pick a parent with lower Rank, so going up always lowers Rank and never comes back.</td><td>Hep aşağı inen merdiven başa dönmez</td></tr>
+    <tr><td><strong>B21</strong> · What is the difference between local and global repair?</td><td>Local: one node switches parent. Global: the root increments the Version and every node rebuilds.</td><td>Local = bir node, global = herkes</td></tr>
+    <tr><td><strong>B22</strong> · Why keep a parent set and not only one parent?</td><td>If the preferred parent fails, the node switches to a backup at once.</td><td>Yedek lastik</td></tr>
+    <tr><td><strong>B23</strong> · What is hysteresis in MRHOF, and what happens if it is too small or too large?</td><td>A margin a new parent must beat. Too small: parent churn. Too large: stays on a bad parent too long.</td><td>Küçük → sürekli değişir, büyük → kötüde takılır</td></tr>
+    <tr><td><strong>B29</strong> · Your Rank is 768. Neighbours have Rank 512, 768 and 1024. Which can be your parent?</td><td><b>Only 512</b></td><td>768'den küçük olan</td></tr>
+    <tr><td><strong>B31</strong> · MRHOF threshold 0.5. Your current path costs 3.6; another parent offers 3.2. Do you switch? What if it offered 2.8?</td><td>3.2: gap 0.4 ≤ 0.5 → <b>stay</b>. 2.8: gap 0.8 → <b>switch</b></td><td>Farkı bul, eşikle karşılaştır</td></tr>
+    <tr><td><strong>B34</strong> · Logs show DAOs every few seconds and constant DIO resets; the candidate parents' ETX values differ by about 3 %. What is happening, and how do you fix it?</td><td><b>Parent churn.</b> Increase the switch threshold and smooth the ETX values.</td><td>"%3 fark" + "sürekli DAO" → churn</td></tr>
+  </table></div>
+  <p class="src">Anlatımı: <a href="collection-rpl.html#rank-loops">ilgili ders</a></p>
+</section>
+
+<section class="lsec" id="trickle" data-min="8">
+  <h2>RPL mesajları ve Trickle · 7 soru</h2>
+  <p>Hikâye: DIO "buradayım" der. Ağ sakinse Trickle giderek daha seyrek söyletir, bir şey değişince başa döner.</p>
+  <div class="table-wrap"><table>
+    <tr><th>Soru</th><th>Kağıda yaz</th><th>Aklında tut</th></tr>
+    <tr><td><strong>B5</strong> · RPL builds upward routes with _____ messages and downward routes with _____ messages.</td><td><b>DIO</b>; <b>DAO</b></td><td>DIO yukarı yolu, DAO aşağı yolu kurar</td></tr>
+    <tr><td><strong>B7</strong> · In Trickle, a node sends at time t only if it heard fewer than _____ consistent messages.</td><td><b>k</b></td><td>k kişi söylediyse sus</td></tr>
+    <tr><td><strong>B14</strong> · <em>True or false?</em> Trickle sends DIOs at a fixed period.</td><td><b>False.</b> The interval doubles while stable and resets when something changes.</td><td>Sakinken seyrek, değişince sık</td></tr>
+    <tr><td><strong>B24</strong> · What are Trickle's three rules?</td><td>Double the interval while stable. Stay quiet if you heard k messages. Reset when something changes.</td><td>İkiye katla, sus, sıfırla</td></tr>
+    <tr><td><strong>B26</strong> · What does a DIS message do?</td><td>It asks neighbours to send a DIO now.</td><td>DIS = "DIO isterim"</td></tr>
+    <tr><td><strong>B30</strong> · Trickle with k = 1: a node hears two consistent DIOs before t. Does it send? What happens to the interval?</td><td>It does not send (2 ≥ k). The interval still <b>doubles</b>.</td><td>Sussa da aralık katlanır</td></tr>
+    <tr><td><strong>B33</strong> · After a battery change, a node takes minutes to rejoin a stable network. Why, and what should it do?</td><td>In a stable network Trickle intervals are long, so the next DIO is far away. The node should send a DIS.</td><td>"Dakikalarca bekliyor" → DIS yolla</td></tr>
+  </table></div>
+  <p class="src">Anlatımı: <a href="collection-rpl.html#trickle">ilgili ders</a></p>
+</section>
+
+<section class="lsec" id="down" data-min="6">
+  <h2>Aşağı yön: storing ve non-storing · 5 soru</h2>
+  <p>Hikâye: root'tan sensöre komut gidecek. Yolu ya router'lar bilir (storing) ya da yalnızca root (non-storing).</p>
+  <div class="table-wrap"><table>
+    <tr><th>Soru</th><th>Kağıda yaz</th><th>Aklında tut</th></tr>
+    <tr><td><strong>B6</strong> · A DAO with lifetime 0, which removes a route, is a _____ DAO.</td><td><b>No-Path</b></td><td>Ömrü 0 → yol yok</td></tr>
+    <tr><td><strong>B8</strong> · In non-storing mode the root writes the downward path into a _____.</td><td><b>Source Routing Header</b></td><td>Yol tarifi paketin üstünde yazılı</td></tr>
+    <tr><td><strong>B13</strong> · <em>True or false?</em> Non-storing mode has no downward routing.</td><td><b>False.</b> The root still routes downward, using source routes.</td><td>Var, ama yolu root yazar</td></tr>
+    <tr><td><strong>B25</strong> · Where are downward routes kept in storing and in non-storing mode?</td><td>Storing: every router keeps routes to the nodes below it. Non-storing: only the root keeps them.</td><td>Storing = herkes saklar</td></tr>
+    <tr><td><strong>B35</strong> · Routers have only 10 KB of RAM, the border router is powerful, and traffic is mostly upward. Storing or non-storing mode?</td><td><b>Non-storing</b>: routers keep no downward tables; the root handles the few downward packets.</td><td>"RAM az" → non-storing</td></tr>
+  </table></div>
+  <p class="src">Anlatımı: <a href="collection-rpl.html#downward">ilgili ders</a></p>
+</section>
+
+<section class="lsec" id="mixed" data-min="4">
+  <h2>Karışık · 3 soru</h2>
+  <p>Bunlar iki haftayı birleştirir; yukarıdakileri biliyorsan kolaydır.</p>
+  <div class="table-wrap"><table>
+    <tr><th>Soru</th><th>Kağıda yaz</th><th>Aklında tut</th></tr>
+    <tr><td><strong>X1</strong> · ND registrations and RPL DAOs both expire unless refreshed. What do they have in common, and how do they differ?</td><td>Both are soft state with lifetimes. A registration records which address belongs to which node; a DAO records how to reach a node from above.</td><td>İkisi de yenilenmezse silinir. Kayıt = kimin adresi, DAO = nasıl gidilir</td></tr>
+    <tr><td><strong>X2</strong> · CoAP's first timeout, MQTT-SN's SEARCHGW delay and Trickle's send time t are all random. Why?</td><td>So that nodes reacting to the same event do not transmit at the same moment and collide.</td><td>"Neden rastgele?" → çarpışmasınlar</td></tr>
+    <tr><td><strong>X3</strong> · An upward CoAP message is 59 bytes and fits an 80-byte frame. Going down, the root adds a 30-byte Source Routing Header. Does it still fit?</td><td>59 + 30 = <b>89 > 80 → no</b>, it must be fragmented.</td><td>Topla, 80 ile karşılaştır</td></tr>
+  </table></div>
+</section>
+
+<section class="lsec" id="formulas" data-min="6">
   <h2>Formül sayfası</h2>
-  <p>Sağdaki sayı, formülü doğru hatırladığını sınamak için.</p>
   <div class="table-wrap"><table>
-    <tr><th></th><th>Formül</th><th>Kontrol</th></tr>
-    <tr><td>A</td><td>CoAP code byte $= 32 \times \text{class} + \text{detail}$</td><td>2.05 → 69</td></tr>
-    <tr><td>A</td><td>CON retry: $T_0, 3T_0, 7T_0, 15T_0$; vazgeçme $31T_0$</td><td>2.5 s → 77.5 s</td></tr>
-    <tr><td>A</td><td>Blok boyu $= 2^{SZX+4}$</td><td>SZX 3 → 128 B</td></tr>
-    <tr><td>A</td><td>Datagram $= p^N$</td><td>$0.9^{18} \approx 0.15$</td></tr>
-    <tr><td>B</td><td>$ETX = 1/(d_f d_r)$; path ETX = toplam</td><td>0.9, 0.8 → 1.39</td></tr>
-    <tr><td>B</td><td>MRHOF: ilan edilen cost + link ETX; kazanç > eşik ise geç</td><td>eşik 1.5 ETX</td></tr>
-    <tr><td>B</td><td>DAGRank $= \lfloor \text{Rank}/256 \rfloor$</td><td>700 → 2</td></tr>
-    <tr><td>B</td><td>Trickle: $t \in [I/2, I)$, $c &lt; k$ ise gönder; $I_{max} = I_{min} 2^{d}$</td><td>8 ms, 20 → 2.3 h</td></tr>
-    <tr><td>C</td><td>$\mu = \lambda \pi R_s^2$; 1-coverage $= 1 - e^{-\mu}$</td><td>%99 → 4.61</td></tr>
-    <tr><td>C</td><td>Lattice aralığı $\sqrt{3}R_s$; menzil çarpanı $10^{\Delta P/(10n)}$</td><td>−15 dB, n 3 → 0.32</td></tr>
-    <tr><td>C</td><td>$P_t \ge S_{rx} + M + PL(d_0) + 10n\log_{10}(d/d_0)$</td><td>15 m → −4.7 dBm</td></tr>
-    <tr><td>C</td><td>nJ/bit $= I \cdot 3\text{ V}/250\text{k}$; RX 226</td><td>0 dBm → 209</td></tr>
-    <tr><td>C</td><td>$T(n) = p/(1 - p(r \bmod 1/p))$</td><td>0.05, r 10 → 0.10</td></tr>
-    <tr><td>C</td><td>$E_{TX} = kE_{elec} + k\varepsilon_{fs}d^2$ ya da $k\varepsilon_{mp}d^4$ ($d \ge d_0$)</td><td>$d_0 \approx 87.7$ m</td></tr>
-    <tr><td>D</td><td>Ham = derinliklerin toplamı; TAG = node sayısı</td><td>derinlik 3 → 34, 14</td></tr>
-    <tr><td>D</td><td>2-of-3: $3p^2(1-p) + p^3$</td><td>0.01 → 0.000298</td></tr>
-    <tr><td>D</td><td>CUSUM: $S_t = \max(0, S_{t-1} + x_t - \mu_0 - \kappa)$, $S > h$</td><td></td></tr>
-    <tr><td>C, D</td><td>Ömür = kapasite / ortalama akım</td><td>2500/0.26 → 9,600 h</td></tr>
+    <tr><th>Bunu görünce</th><th>Bunu yap</th><th>Örnek</th></tr>
+    <tr><td>code byte</td><td>sol × 32 + sağ</td><td>2.05 → 69; 4.04 → 132</td></tr>
+    <tr><td>CON, never acknowledged, retries</td><td>$T_0$'ı 1, 3, 7, 15 ile çarp; vazgeçme × 31</td><td>2 s → 2, 6, 14, 30 s; 62 s</td></tr>
+    <tr><td>SZX, block size</td><td>$2^{SZX+4}$ byte</td><td>SZX 2 → 64 B; 2,000 B → 32 blok</td></tr>
+    <tr><td>polling / Observe</td><td>polling: sorgu × 2; Observe: değişim + 2</td><td>120 sorgu, 5 değişim → 240 ve 7</td></tr>
+    <tr><td>QoS 0, 1, 2</td><td>yayın × 1, × 2, × 4</td><td>1,440 → 1,440; 2,880; 5,760</td></tr>
+    <tr><td>Topic ID saving</td><td>topic uzunluğu − 2</td><td>29 byte → 27 B</td></tr>
+    <tr><td>frame budget, does it fit?</td><td>hepsini topla, bütçeyle karşılaştır</td><td>50 + 10 + 4 + 2 = 66 ≤ 80</td></tr>
+    <tr><td>ETX</td><td>$1/(d_f \times d_r)$; yol için topla</td><td>0.9, 0.8 → 1.39</td></tr>
+    <tr><td>MRHOF, threshold</td><td>eski − yeni > eşik ise geç</td><td>3.6 − 2.8 = 0.8 > 0.5 → geç</td></tr>
+    <tr><td>which can be your parent?</td><td>Rank'ı benimkinden <em>küçük</em> olan</td><td>768 → yalnızca 512</td></tr>
+    <tr><td>DAGRank</td><td>Rank / 256, küsuratı at</td><td>600 → 2</td></tr>
+    <tr><td>Trickle, k</td><td>duyduğu &lt; k ise gönder; aralık her durumda ikiye katlanır</td><td>k = 1, 2 duydu → susar</td></tr>
+    <tr><td>path stretch</td><td>kullanılan hop / en iyi hop</td><td>4 / 1 = 4</td></tr>
   </table></div>
 </section>
 
-<section class="lsec" id="pairs" data-min="6">
-  <h2>En çok karışan çiftler</h2>
-  <p>Rehberin doğru/yanlış soruları çoğunlukla bu ayrımlardan geliyor. Sağ sütunu kapat ve farkı kendin söyle.</p>
-  <div class="table-wrap"><table>
-    <tr><th>Çift</th><th>Fark</th></tr>
-    <tr><td>Message ID / Token</td><td>Mesajı ACK'iyle eşler / cevabı istekle eşler</td></tr>
-    <tr><td>Block1 / Block2</td><td>Büyük istek / büyük cevap</td></tr>
-    <tr><td>DTLS / OSCORE</td><td>Kanalı korur, proxy'de biter / mesajı korur, proxy'den geçer</td></tr>
-    <tr><td>DIO / DAO</td><td>Dışa yayılır, upward route kurar / yukarı gider, downward route kurar</td></tr>
-    <tr><td>Rank / ETX / Objective Function</td><td>Konum sırası / ölçü / seçen kural</td></tr>
-    <tr><td>Local / global repair</td><td>Node parent değiştirir / root Version artırır</td></tr>
-    <tr><td>Storing / non-storing</td><td>State router'larda / state root'ta, yol header'da</td></tr>
-    <tr><td>Rs / Rc</td><td>Coverage / connectivity</td></tr>
-    <tr><td>k-coverage / k-connectivity</td><td>Algılama yedeği / yol yedeği</td></tr>
-    <tr><td>MAC duty cycling / coverage scheduling</td><td>Radyo, milisaniye / bütün node, dakika–saat</td></tr>
-    <tr><td>Algebraic / holistic</td><td>AVG birleşir / MEDIAN birleşmez</td></tr>
-    <tr><td>BATCH / AVG</td><td>Aynı paket sayısı, neredeyse aynı enerji</td></tr>
-  </table></div>
-  <div class="quiz" id="q-map-pairs">
-    <p class="quiz__q">"RPL'de DIO mesajları root'un node'lara komut gönderebilmesi için aşağı yönlü route'ları kurar." Hangi düzeltme doğru?</p>
-    <button class="quiz__opt">DIO yerine DIS yazılmalı<span class="why">DIS yalnızca komşulardan DIO ister, route kurmaz.</span></button>
-    <button class="quiz__opt" data-correct>DIO yerine DAO yazılmalı<span class="why">Doğru. DIO upward DODAG'ı kurar, DAO aşağı yönde erişilebilirliği bildirir. Final rehberi B21.</span></button>
-    <button class="quiz__opt">Cümle zaten doğru<span class="why">DIO dışa doğru yayılır ama kurduğu yol yukarı yönlüdür; iki yön bu yüzden karışır.</span></button>
-  </div>
-</section>
-
-<section class="lsec" id="mixed" data-min="17">
-  <h2>Haftaları birleştiren sorular</h2>
-  <div class="quiz" id="q-map-x1">
-    <p class="quiz__q">Coverage scheduler, birçok node'un preferred RPL parent'ı olan bir node'u uyuttu. Routing katmanında ilk ne görülür?</p>
-    <button class="quiz__opt">Root Version'ı artırır<span class="why">Global repair'ı root seçerek başlatır; tek bir parent kaybı için ilk tepki değildir.</span></button>
-    <button class="quiz__opt" data-correct>Çocuklar ACK alamaz, ETX yükselir ve yedek parent'a geçerler<span class="why">Doğru. Ardından Rank değişir, Trickle sıfırlanır, yeni DAO'lar gider. Yedeği olmayan detach olur ve DIS yollar. Final rehberi X1.</span></button>
-    <button class="quiz__opt">Hiçbir şey, coverage korunuyorsa routing de korunur<span class="why">Coverage algılama yedeğidir; node'un routing'deki rolünü görmez.</span></button>
-  </div>
-  <div class="quiz" id="q-map-x2">
-    <p class="quiz__q">TX power düşürüldü, MRHOF daha çok hop'lu yollar seçti. CC2420'de toplam enerji neden <em>artabilir</em>?</p>
-    <button class="quiz__opt">MRHOF hop sayısını en büyütmeye çalışır<span class="why">MRHOF path cost'u en küçültür. Hop artışı link'lerin kısalmasının sonucu.</span></button>
-    <button class="quiz__opt">Düşük güçte TX akımı artar<span class="why">Azalır, ama en fazla yarıya iner.</span></button>
-    <button class="quiz__opt" data-correct>Her ek hop 226 nJ/bit RX bedeli öder, TX ise az ucuzlar<span class="why">Doğru: 60 m için iki hop 720, tek hop 435 nJ/bit. Final rehberi X2.</span></button>
-  </div>
-  <div class="quiz" id="q-map-x10">
-    <p class="quiz__q">30 B payload, 10 B CoAP, 6 B sıkıştırılmış header, 13 B OSCORE; bütçe 80 B. Root aşağı yönde 30 B Source Routing Header ekliyor. Aşağı giden aynı boydaki mesaj sığar mı?</p>
-    <button class="quiz__opt">Evet, 59 B<span class="why">Bu yukarı yön. Aşağıda SRH eklenir.</span></button>
-    <button class="quiz__opt" data-correct>Hayır, 89 B: parçalanır<span class="why">$59 + 30 = 89 > 80$. Kısa payload, storing mode ya da daha sığ bir ağ çözer. Final rehberi X10.</span></button>
-    <button class="quiz__opt">Evet, SRH MAC header'ındadır<span class="why">SRH bir IPv6 Routing Header'dır (RFC 6554), bütçeden yer.</span></button>
-  </div>
-  <div class="quiz" id="q-map-x9">
-    <p class="quiz__q">Bir pano her dakika <em>kat ortalamasını</em> istiyor. Her sensöre CoAP Observe mı, TAG mı?</p>
-    <button class="quiz__opt">Observe: yalnızca değişince gönderir, hep daha ucuzdur<span class="why">Her sensörün değişimi huniden tek tek geçer. Cihaz başına değer gerekiyorsa uygundur.</span></button>
-    <button class="quiz__opt" data-correct>TAG: node başına epoch'ta bir kayıt, yolda birleşir<span class="why">Doğru. İstenen bir aggregate ve AVG algebraic. Final rehberi X9.</span></button>
-    <button class="quiz__opt">Fark etmez, ikisi de UDP kullanır<span class="why">Maliyeti taşıma protokolü değil, huniden geçen paket sayısı belirler.</span></button>
-  </div>
-  <h3>Sözlü cevapla, sonra aç</h3>
-  <details class="reveal"><summary>X5 · CoAP $T_0$, SEARCHGW, multicast cevapları, Trickle'ın $t$'si ve LEACH seçimi neden rastgele?</summary><div><p>Senkronu kırmak için. Aynı olaya tepki veren node'lar yoksa aynı anda gönderip çarpışır ya da hepsi birden cluster head olur.</p></div></details>
-  <details class="reveal"><summary>X4 · 6LoWPAN ND kaydı ile RPL DAO'nun ortak yanı ve farkı?</summary><div><p>İkisi de soft state'tir: lifetime taşır, yenilenir, süresi dolunca silinir. Kayıt bir adresi 6LR/6LBR'de bir node'a bağlar. DAO ise aşağı yönde erişilebilirliği parent'a ya da root'a bildirir.</p></div></details>
-  <details class="reveal"><summary>X11 · MRHOF ve don alarmı neden ikisi de hysteresis kullanır?</summary><div><p>İkisi de gürültülü bir ölçümü karara çevirir. Belirgin bir fark istemek gidip gelmeyi (parent churn, tekrar eden alarm) önler. Bedeli daha yavaş tepkidir.</p></div></details>
-  <details class="reveal"><summary>X12 · 6 kat fazla node bırakılmış, ContikiMAC çalışan bir alan: iki uyku katmanı ömrü nasıl çarpar?</summary><div><p>Coverage scheduler her round'da node'ların ≈ 1/6'sını uyanık tutar (≈ 6 kata kadar ömür). Uyanık olanlar da radyoyu yalnızca ≈ %1 dinletir. Ortalama akım iki çarpanla birden düşer.</p></div></details>
-  <details class="reveal"><summary>X6 · Funnelling için iki haftadan ikişer çare söyle.</summary><div><p>W7: daha çok root / border router, root komşularını şebekeden beslemek ya da onlara daha çok TSCH cell'i. W10: aggregation (TAG), batching ya da olay tabanlı rapor.</p></div></details>
-  <details class="reveal"><summary>X3 · Bağın don alarmı sensörden çiftçiye nasıl ulaşmalı?</summary><div><p>Hysteresis, persistence ve zone head'de 2-of-3. Tek öncelikli paket, güvenilir gönderim (CoAP CON ya da MQTT-SN QoS 1, duplicate kontrolüyle), RPL ile yukarı. Rutin veri NON / QoS 0 saatlik özet. Gateway yakınındaki relay'lere güneş paneli.</p></div></details>
-  <h3>Hocanın soruları · 12</h3>
-  <p>Önce kendin cevapla, sonra aç. Metin hocanın rehberinden, özgün İngilizcesiyle.</p>
-  <details class="reveal"><summary>X1 · A coverage scheduler sleeps a node that is a preferred RPL parent. Trace the consequences through the routing layer.</summary><div><p>Children see missing ACKs, raise ETX or mark it unreachable, switch to a backup parent (or detach and send DIS); Ranks change, Trickle resets, new DAOs and No-Path DAOs follow; queued packets may be lost. Schedulers should check routing roles before sleeping a node.</p></div></details>
-  <details class="reveal"><summary>X2 · Lowering TX power raises link ETX and MRHOF chooses paths with more hops. Why might total energy rise?</summary><div><p>Each extra hop pays the RX cost (226 nJ/bit) and the transmit cost barely fell; higher ETX means more retries. On CC2420-class radios more short hops cost more than fewer long ones (720 vs 435 nJ/bit for 60 m).</p></div></details>
-  <details class="reveal"><summary>X3 · Design the vineyard frost-alarm message path from sensor to grower: which application protocol, reliability and routing considerations?</summary><div><p>Detector with hysteresis, persistence and 2-of-3 at the zone head; one high-priority packet sent reliably (CoAP CON or MQTT-SN QoS 1, with duplicate handling), upward over RPL toward the gateway; routine data as NON/QoS 0 hourly aggregates; relays near the gateway on solar.</p></div></details>
-  <details class="reveal"><summary>X4 · 6LoWPAN ND registrations and RPL DAOs are both soft state. Compare them.</summary><div><p>Both carry lifetimes, must be refreshed, and expire to clean up failed or moved nodes. Registration binds an address to a node at a 6LR/6LBR (duplicates, address resolution); a DAO advertises downward reachability to parents or the root. Both trade refresh traffic against staleness.</p></div></details>
-  <details class="reveal"><summary>X5 · Randomisation appears in CoAP T₀, MQTT-SN SEARCHGW, CoAP multicast responses, Trickle's t and the LEACH election. What common problem does it solve?</summary><div><p>Breaking synchronisation: nodes that react to the same event would otherwise transmit together and collide (or all become heads together). Random delays spread transmissions and roles.</p></div></details>
-  <details class="reveal"><summary>X6 · Funnelling appears in RPL collection and in Week 10. Name two remedies from each week.</summary><div><p>Week 7: more roots/border routers, mains-powered near-root nodes, more capacity (TSCH cells). Week 10: aggregation (TAG), batching or summaries, event-driven reporting.</p></div></details>
-  <details class="reveal"><summary>X7 · List three places where one inner node holds the trust or fate of many others, and a countermeasure for each.</summary><div><p>6LR/6LBR neighbour tables (bound, expire, authenticate registrations); TAG aggregators (secure aggregation, SIA); DTLS-terminating proxies (OSCORE end-to-end); cluster heads (rotation, LEACH).</p></div></details>
-  <details class="reveal"><summary>X8 · How should Lab 9's result feed into Lab 10's set-up?</summary><div><p>Lab 10 uses the lowest PA_LEVEL that kept the network fully connected in Lab 9 plus one level of margin, with the same layout and seed, so only the reporting mode changes.</p></div></details>
-  <details class="reveal"><summary>X9 · A building dashboard needs the average temperature per floor every minute. Compare CoAP Observe on every sensor with TAG aggregation.</summary><div><p>Observe: one registration per sensor, every change delivered individually through the funnel, cost grows with sensors × changes. TAG: one record per node per epoch and one answer per floor at the sink. TAG is far cheaper for an aggregate; Observe suits per-device values.</p></div></details>
-  <details class="reveal"><summary>X10 · A sensor message: 30-byte payload, CoAP 10 B, compressed headers 6 B, OSCORE 13 B, 80-byte frame budget. Then the RPL root adds a 30-byte Source Routing Header for downward delivery. Does the downward message fit?</summary><div><p>Upward: 30 + 10 + 6 + 13 = 59 B fits. Downward: 59 + 30 = 89 B > 80 → <b>fragmented</b>. Shorter payload, storing mode or shallower depth avoid it.</p></div></details>
-  <details class="reveal"><summary>X11 · Why do both MRHOF parent selection and frost-alarm detection use hysteresis?</summary><div><p>Both turn a noisy measurement into a decision. Hysteresis requires a clear margin before changing state, preventing oscillation (parent churn, repeated alarms) at the cost of slower reaction.</p></div></details>
-  <details class="reveal"><summary>X12 · A dense field is over-deployed 6× and runs ContikiMAC. Explain how the two sleep layers multiply lifetime.</summary><div><p>Coverage scheduling keeps about 1/6 of nodes awake per round (up to ≈ 6× lifetime); each awake node still duty-cycles its radio (≈ 1 % listening), so average current falls by both factors.</p></div></details>
-</section>
-
-<section class="lsec" id="drill" data-min="7">
-  <h2>Hesap provası</h2>
-  <p>Hesap makinesiyle, her biri iki dakikada. Bu sorular Lab için yazıldı; sayılar rehberdekilerden farklı.</p>
+<section class="lsec" id="drill" data-min="5">
+  <h2>Sayıları değişmiş dört soru</h2>
+  <p>Bu sorular Lab için yazıldı. Formülü ezberlediysen dördünü de çözersin.</p>
   <ol>
-    <li><strong>(A)</strong> 1,000 byte'lık yapılandırma dosyası SZX = 2 ile yükleniyor. Option, blok boyu, blok sayısı ve son blok?
-      <details class="reveal"><summary>Çözüm</summary><div><p>İstek gövdesi: Block1. $2^6 = 64$ B. $\lceil 1000/64 \rceil = 16$ blok; son $1000 - 15 \times 64 = 40$ B.</p></div></details></li>
-    <li><strong>(A)</strong> $T_0 = 2.2$ s, hiç ACK yok. Son retry ve vazgeçme anı?
-      <details class="reveal"><summary>Çözüm</summary><div><p>Son retry $15 \times 2.2 = 33$ s. Vazgeçme $31 \times 2.2 = 68.2$ s.</p></div></details></li>
-    <li><strong>(B)</strong> Yol 1: iki link, ikisi de $d_f = 0.7$, $d_r = 0.8$. Yol 2: üç link, hepsi $d_f = 0.95$, $d_r = 0.95$. ETX hangisini seçer?
+    <li>What is the code byte of 4.01 Unauthorized?
+      <details class="reveal"><summary>Çözüm</summary><div><p>$4 \times 32 + 1 = 129$.</p></div></details></li>
+    <li>A CON is sent with $T_0 = 2.2$ s and never acknowledged. When are the 4 retries sent?
+      <details class="reveal"><summary>Çözüm</summary><div><p>2.2, 6.6, 15.4 ve 33 s.</p></div></details></li>
+    <li>Yol 1: iki link, ikisi de $d_f = 0.7$, $d_r = 0.8$. Yol 2: üç link, hepsi $d_f = 0.95$, $d_r = 0.95$. ETX hangisini seçer?
       <details class="reveal"><summary>Çözüm</summary><div><p>Yol 1: $2/0.56 = 3.57$. Yol 2: $3/0.9025 = 3.32$. Yol 2, bir hop fazla olmasına rağmen.</p></div></details></li>
-    <li><strong>(B)</strong> Trickle: $I_{min} = 2$ s, 5 doubling, $k = 1$. İlk dört interval'de $t$'den önce duyulan tutarlı DIO sayısı 0, 1, 0, 2. Ne yapar, sonraki interval kaç, en uzun interval kaç?
-      <details class="reveal"><summary>Çözüm</summary><div><p>2 s: gönder. 4 s: sus. 8 s: gönder. 16 s: sus. Sonraki 32 s. En uzun $2 \times 2^5 = 64$ s. $I$, node sussa da ikiye katlanır.</p></div></details></li>
-    <li><strong>(C)</strong> 150 m × 100 m, $R_s = 12$ m, %95 1-coverage ($\ln 20 = 3.0$). Kaç node?
-      <details class="reveal"><summary>Çözüm</summary><div><p>$\lambda = 3.0/(\pi \times 144) = 0.00663$; $\times 15{,}000 \approx 99$ node.</p></div></details></li>
-    <li><strong>(C)</strong> Komşu 12 m, $n = 3$, $PL(1\text{ m}) = 40$, margin 15, sensitivity −95. $\log_{10}12 = 1.079$. PA_LEVEL?
-      <details class="reveal"><summary>Çözüm</summary><div><p>$PL = 72.4$; $P_t \ge -7.6$ dBm. −10 yetmez, bir üstü −7 dBm: PA_LEVEL 15.</p></div></details></li>
-    <li><strong>(C)</strong> LEACH, $p = 0.2$. $r \bmod 5 = 0 \ldots 4$ için $T(n)$?
-      <details class="reveal"><summary>Çözüm</summary><div><p>0.2, 0.25, 0.333, 0.5, 1.0.</p></div></details></li>
-    <li><strong>(D)</strong> Sink'in 3 çocuğu, her birinin 4 yaprağı var. Ham ve TAG gönderim?
-      <details class="reveal"><summary>Çözüm</summary><div><p>Ham $3 \times 1 + 12 \times 2 = 27$. TAG 15.</p></div></details></li>
-    <li><strong>(D)</strong> CUSUM: $\mu_0 = 10$, $\kappa = 1$, $h = 4$. Okumalar: 10, 12, 13, 11, 13, 13. Alarm kaçıncı örnekte?
-      <details class="reveal"><summary>Çözüm</summary><div><p>Adımlar −1, +1, +2, 0, +2, +2 → $S$: 0, 1, 3, 3, <strong>5</strong>. $5 > 4$: 5. örnekte.</p></div></details></li>
+    <li>MRHOF eşiği 0.5, şimdiki yol 4.1. Yeni parent 3.7 sunuyor. Geçer misin? Ya 3.4 sunsa?
+      <details class="reveal"><summary>Çözüm</summary><div><p>3.7: fark 0.4, kal. 3.4: fark 0.7, geç.</p></div></details></li>
   </ol>
-</section>
-
-<section class="lsec" id="last" data-min="3">
-  <h2>Sınavdan önce son bakış</h2>
-  <p>Şu sekiz soruya notlara bakmadan birer cümleyle cevap verebiliyorsan hazırsın:</p>
-  <ol>
-    <li>6LoWPAN ND kopya adresi nasıl yakalar?</li>
-    <li>Separate response'ta hangi kimlik aynı kalır?</li>
-    <li>Rank loop'u nasıl önler?</li>
-    <li>Trickle neyi, ne zaman bastırır?</li>
-    <li>$R_c \ge 2R_s$ neden önemli?</li>
-    <li>CC2420'de gücü kısmak neden az kazandırır?</li>
-    <li>LEACH'te rol neden döner?</li>
-    <li>AVG neden ⟨toplam, sayı⟩ taşır?</li>
-  </ol>
-  <p>Takıldığın soru sana hangi derse döneceğini söyler. <a href="https://manolya.github.io/CSE427_Final_Exam_Guide/index.html" target="_blank" rel="noopener">Final Exam Guide ↗</a></p>
 </section>
 
 </article>

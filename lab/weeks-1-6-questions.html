@@ -1,0 +1,281 @@
+<header class="lesson-head">
+  <div class="lesson-head__meta"><span class="chip chip--final">Final · tekrar</span><span class="src">~128 dk · 6 bölüm</span></div>
+  <h1>Week 1–6 tekrar soruları</h1>
+  <p class="lead">Hocanın final rehberine tekrar için koyduğu 213 vize dönemi sorusu. Önce <a href="final-map.html">72 final sorusunu</a> bitir, sonra buraya geç.</p>
+  <p>Kendin cevapla, sonra aç. Metin hocanın rehberinden, özgün İngilizcesiyle. Boşluk doldurmalar en hızlı puandır; vaktin azsa onlardan başla.</p>
+  <!-- Kaynak: https://manolya.github.io/CSE427_Final_Exam_Guide/ "Earlier weeks" (resources/2026-2027-fall/WSN-Final-Exam-Guide.html). Soru numaraları rehberin numaraları. -->
+</header>
+
+<article class="lesson">
+
+<section class="lsec" id="week-1" data-min="15">
+  <h2>Week 1: introduction and hardware · 25 soru</h2>
+  <p class="src">Anlatımı: <a href="intro-hardware.html">ilgili ders</a></p>
+  <h3>Boşluk doldurma</h3>
+  <details class="reveal"><summary>1.1 · A small embedded node with sensing, computation and a radio is called a _____.</summary><div><p><b>mote</b> (sensor node).</p></div></details>
+  <details class="reveal"><summary>1.2 · The node that collects data and connects the WSN to other networks is the _____.</summary><div><p><b>sink</b> (gateway, border router).</p></div></details>
+  <details class="reveal"><summary>1.3 · The fraction of time a component is active is its _____.</summary><div><p><b>duty cycle</b>.</p></div></details>
+  <details class="reveal"><summary>1.4 · A _____ system uses computation to monitor or control a physical process.</summary><div><p><b>cyber-physical</b> (CPS).</p></div></details>
+  <details class="reveal"><summary>1.5 · In IoT and CPS architectures the WSN is often the _____ layer, where measurements are born.</summary><div><p><b>field</b>.</p></div></details>
+  <details class="reveal"><summary>1.6 · “Distance is a _____, not a routing metric.”</summary><div><p><b>clue</b>.</p></div></details>
+  <details class="reveal"><summary>1.7 · Scalability means limiting who must know, hear, _____ and forward what.</summary><div><p><b>store</b>.</p></div></details>
+  <details class="reveal"><summary>1.8 · Reporting only when something happens (smoke, a vibration spike) is _____ reporting.</summary><div><p><b>event-driven</b>.</p></div></details>
+  <details class="reveal"><summary>1.9 · Reporting only when the application asks is _____ reporting.</summary><div><p><b>query-driven</b>.</p></div></details>
+  <details class="reveal"><summary>1.10 · Once a WSN drives valves or motors, it moves from monitoring to _____.</summary><div><p><b>control</b> (actuation).</p></div></details>
+  <details class="reveal"><summary>1.11 · Analog sensors need _____ conversion before the MCU can use the value.</summary><div><p><b>analog-to-digital</b> (ADC).</p></div></details>
+  <details class="reveal"><summary>1.12 · Flash holds the firmware; _____ holds stacks, packet buffers, queues and routing state.</summary><div><p><b>RAM</b>.</p></div></details>
+  <details class="reveal"><summary>1.13 · In a mote, the radio and the _____ subsystem dominate lifetime.</summary><div><p><b>power</b>.</p></div></details>
+  <details class="reveal"><summary>1.14 · The Sky/TelosB mote combines an MSP430 microcontroller with a _____ radio.</summary><div><p><b>CC2420</b> (IEEE 802.15.4).</p></div></details>
+  <h3>Doğru / yanlış (gerekçesiyle)</h3>
+  <details class="reveal"><summary>1.15 · <em>True or false?</em> Distance is a good routing metric.</summary><div><p><b>False.</b> Obstacles, orientation and interference matter, and links can be asymmetric. Measured link quality is the metric.</p></div></details>
+  <h3>Kısa cevap</h3>
+  <details class="reveal"><summary>1.16 · Define a wireless sensor network in one sentence and name its two node roles.</summary><div><p>Spread-out embedded nodes that sense, process and communicate wirelessly. Roles: sensor nodes (motes) and a sink/gateway.</p></div></details>
+  <details class="reveal"><summary>1.17 · How does a WSN differ from IoT and from a cyber-physical system?</summary><div><p>WSN: sensing plus wireless embedded networking. IoT: connecting devices to Internet services. CPS: computation that monitors or controls a physical process. A WSN can be part of either.</p></div></details>
+  <details class="reveal"><summary>1.18 · “A mote that never wakes has excellent lifetime and zero usefulness.” Give two costs of sleeping.</summary><div><p>Any two: higher latency; a sleeping receiver cannot hear a sender, so rendezvous is harder; urgent events can be missed.</p></div></details>
+  <details class="reveal"><summary>1.19 · Which two subsystems of a mote dominate its lifetime?</summary><div><p>The radio and the power subsystem.</p></div></details>
+  <details class="reveal"><summary>1.20 · List the five steps in the path of one measurement.</summary><div><p>Sensor samples → MCU processes → radio sends → other motes forward → sink exports it to a database or controller.</p></div></details>
+  <details class="reveal"><summary>1.21 · Name the six constraints of WSN design.</summary><div><p>Energy; memory and CPU; lossy links; changing topology; scale and density; reliability, timing and security.</p></div></details>
+  <details class="reveal"><summary>1.22 · Classify: soil moisture every 10 min; a smoke alarm; “current temperature of room 301”.</summary><div><p>Periodic; event-driven; query-driven.</p></div></details>
+  <details class="reveal"><summary>1.23 · Why is a valve command more demanding than a temperature report?</summary><div><p>It changes the physical world, so a wrong or forged command can cause damage. It needs reliable delivery and authentication.</p></div></details>
+  <details class="reveal"><summary>1.24 · Give two reasons RAM is a design parameter on a mote.</summary><div><p>Any two: it holds packet buffers, queues, stacks and routing tables; fragmentation and security add state; one large buffer can use it all up.</p></div></details>
+  <h3>Senaryo</h3>
+  <details class="reveal"><summary>1.25 · A greenhouse sends temperature every minute, overheating alarms, answers operator queries and drives vents and irrigation. Which messages need reliability, low latency or authentication?</summary><div><p>Periodic readings: tolerant of loss and delay. Alarms: low latency and reliability. Queries: moderate reliability. Actuator commands: authentication, integrity and reliable delivery.</p></div></details>
+</section>
+
+<section class="lsec" id="week-2" data-min="23">
+  <h2>Week 2: radio and PHY · 38 soru</h2>
+  <p class="src">Anlatımı: <a href="radio-propagation.html">ilgili ders</a></p>
+  <h3>Boşluk doldurma</h3>
+  <details class="reveal"><summary>2.1 · 0 dBm corresponds to _____ mW.</summary><div><p><b>1</b>.</p></div></details>
+  <details class="reveal"><summary>2.2 · dB expresses a _____; dBm expresses absolute power relative to 1 mW.</summary><div><p><b>ratio</b> (gain or loss).</p></div></details>
+  <details class="reveal"><summary>2.3 · +3 dB is about ×_____ in power; +10 dB is ×10.</summary><div><p><b>2</b>.</p></div></details>
+  <details class="reveal"><summary>2.4 · SNR in dB = signal power in dBm − _____ power in dBm.</summary><div><p><b>noise</b>.</p></div></details>
+  <details class="reveal"><summary>2.5 · Receiver sensitivity is not a _____: delivery falls gradually as the signal weakens.</summary><div><p><b>cliff</b>.</p></div></details>
+  <details class="reveal"><summary>2.6 · In free space the path-loss exponent n equals _____.</summary><div><p><b>2</b>.</p></div></details>
+  <details class="reveal"><summary>2.7 · Slow variation of received power caused by obstacles is called _____.</summary><div><p><b>shadowing</b>.</p></div></details>
+  <details class="reveal"><summary>2.8 · Short-term variation caused by multipath is called _____.</summary><div><p><b>fading</b>.</p></div></details>
+  <details class="reveal"><summary>2.9 · Multipath copies arriving in opposite phase cause _____ interference.</summary><div><p><b>destructive</b>.</p></div></details>
+  <details class="reveal"><summary>2.10 · At 2.4 GHz the wavelength is about _____ cm, so moving a mote a few centimetres can matter.</summary><div><p><b>12.5</b>.</p></div></details>
+  <details class="reveal"><summary>2.11 · _____ is the fraction of transmitted packets that actually arrive.</summary><div><p><b>PRR</b> (packet reception ratio).</p></div></details>
+  <details class="reveal"><summary>2.12 · RSSI is about power; LQI is about _____ quality.</summary><div><p><b>decoding</b>.</p></div></details>
+  <details class="reveal"><summary>2.13 · Besides RSSI and CRC, the CC2420 reports a 7-bit average _____ value.</summary><div><p><b>correlation</b>.</p></div></details>
+  <details class="reveal"><summary>2.14 · PRR can only be measured if every packet carries a _____ number.</summary><div><p><b>sequence</b>.</p></div></details>
+  <details class="reveal"><summary>2.15 · Between connected and disconnected lies the _____ region, with bursty, in-between PRR.</summary><div><p><b>transitional</b>.</p></div></details>
+  <details class="reveal"><summary>2.16 · Adding a neighbour above PRR 0.8 but dropping it only below 0.5 is called _____.</summary><div><p><b>hysteresis</b>.</p></div></details>
+  <details class="reveal"><summary>2.17 · A data + ACK exchange succeeds with probability PRR<sub>forward</sub> × _____.</summary><div><p><b>PRR<sub>reverse</sub></b>.</p></div></details>
+  <details class="reveal"><summary>2.18 · IEEE 802.15.4 defines the PHY and _____ layers; Zigbee adds layers on top.</summary><div><p><b>MAC</b>.</p></div></details>
+  <details class="reveal"><summary>2.19 · The 802.15.4 2.4 GHz band has 16 channels, numbered 11 to _____.</summary><div><p><b>26</b>.</p></div></details>
+  <details class="reveal"><summary>2.20 · Adjacent 802.15.4 channels at 2.4 GHz are _____ MHz apart.</summary><div><p><b>5</b>.</p></div></details>
+  <details class="reveal"><summary>2.21 · The 802.15.4 2.4 GHz bit rate is _____ kb/s.</summary><div><p><b>250</b>.</p></div></details>
+  <details class="reveal"><summary>2.22 · The 2.4 GHz PHY uses _____ modulation.</summary><div><p><b>O-QPSK</b>.</p></div></details>
+  <details class="reveal"><summary>2.23 · Before transmitting, a node checks whether the channel is busy with _____.</summary><div><p><b>CCA</b> (Clear-Channel Assessment).</p></div></details>
+  <h3>Doğru / yanlış (gerekçesiyle)</h3>
+  <details class="reveal"><summary>2.24 · <em>True or false?</em> IEEE 802.15.4 and Zigbee are the same thing.</summary><div><p><b>False.</b> 802.15.4 defines PHY and MAC; Zigbee adds network and application layers above it.</p></div></details>
+  <details class="reveal"><summary>2.25 · <em>True or false?</em> Receiver sensitivity is a cliff: above it everything arrives, below it nothing.</summary><div><p><b>False.</b> Delivery probability falls gradually as the signal weakens.</p></div></details>
+  <h3>Kısa cevap</h3>
+  <details class="reveal"><summary>2.26 · What is the difference between dB and dBm?</summary><div><p>dBm is absolute power relative to 1 mW. dB is a ratio. dBm ± dB = dBm.</p></div></details>
+  <details class="reveal"><summary>2.27 · RSSI, LQI, PRR: what does each measure?</summary><div><p>RSSI: received power of a heard frame. LQI: decoding quality of a received frame. PRR: fraction of sent packets that arrive.</p></div></details>
+  <details class="reveal"><summary>2.28 · What does RSSI not tell you?</summary><div><p>Whether packets are delivered, decoding quality, anything about frames never received, and how much of the energy is noise.</p></div></details>
+  <details class="reveal"><summary>2.29 · What is the path-loss exponent in free space, and what happens to it indoors?</summary><div><p>n = 2 in free space; it is larger indoors or around obstacles.</p></div></details>
+  <details class="reveal"><summary>2.30 · What is the transitional region, and why does it cost more energy than a clearly bad link?</summary><div><p>PRR there is in-between, bursty and often asymmetric. The link keeps appearing and disappearing, ACKs fail, and retransmissions waste energy.</p></div></details>
+  <details class="reveal"><summary>2.31 · What is CCA, and why can it not prevent all collisions?</summary><div><p>It checks whether the channel is busy before sending. It listens at the sender, not the receiver, so a sender it cannot hear can still collide at the receiver.</p></div></details>
+  <details class="reveal"><summary>2.32 · Name the three propagation effects.</summary><div><p>Path loss (average trend with distance), shadowing (slow, caused by obstacles), fading (fast, caused by multipath).</p></div></details>
+  <details class="reveal"><summary>2.33 · High RSSI but low PRR: what is the likely cause?</summary><div><p>Collisions or interference. RSSI also counts energy that cannot be decoded.</p></div></details>
+  <details class="reveal"><summary>2.34 · Why does a larger shadowing σ make the transitional region wider?</summary><div><p>Success depends steeply on SNR. A larger σ spreads the SNR at each distance, so more distances can fall on either side of that steep part.</p></div></details>
+  <h3>Hesap</h3>
+  <details class="reveal"><summary>2.35 · Packets 1, 2, 3, 5, 6, 9 and 10 of 10 arrive. What is the PRR?</summary><div><p>7 / 10 = <b>0.70</b> (4, 7 and 8 are missing).</p></div></details>
+  <h3>Senaryo</h3>
+  <details class="reveal"><summary>2.36 · A factory sensor has strong RSSI, but only 55 % of its packets arrive. Will more transmission power fix it? What would you check first?</summary><div><p>Not necessarily. Strong RSSI means power is fine, so the losses point to interference, collisions or noise. Check the noise floor, collisions and PRR in both directions first.</p></div></details>
+  <details class="reveal"><summary>2.37 · A sender sent 100 numbered frames; the receiver logged 73. What can you calculate, and what can you not conclude?</summary><div><p>PRR = 73 %. The count alone does not tell you why packets were lost.</p></div></details>
+  <details class="reveal"><summary>2.38 · P1's advertisements arrive with strong RSSI, but data to P1 is often not acknowledged. P2 is weaker but works in both directions. Which parent should the node choose?</summary><div><p><b>P2.</b> The P1 link is asymmetric; lost ACKs cause retransmissions.</p></div></details>
+</section>
+
+<section class="lsec" id="week-3" data-min="16">
+  <h2>Week 3: energy · 27 soru</h2>
+  <p class="src">Anlatımı: <a href="energy-accounting.html">ilgili ders</a></p>
+  <h3>Boşluk doldurma</h3>
+  <details class="reveal"><summary>3.1 · 1 mAh equals _____ coulombs.</summary><div><p><b>3.6</b>.</p></div></details>
+  <details class="reveal"><summary>3.2 · Power equals voltage multiplied by _____.</summary><div><p><b>current</b> (P = V·I).</p></div></details>
+  <details class="reveal"><summary>3.3 · Power is a rate; _____ is power accumulated over time.</summary><div><p><b>energy</b>.</p></div></details>
+  <details class="reveal"><summary>3.4 · A 2000 mAh battery at 3 V stores about _____ Wh.</summary><div><p><b>6</b>.</p></div></details>
+  <details class="reveal"><summary>3.5 · A radio that is on but receives nothing useful wastes energy through _____.</summary><div><p><b>idle listening</b>.</p></div></details>
+  <details class="reveal"><summary>3.6 · A sender transmitting while its receiver sleeps is _____.</summary><div><p><b>over-emitting</b>.</p></div></details>
+  <details class="reveal"><summary>3.7 · A radio active 60 ms every 1 s has a duty cycle of _____ %.</summary><div><p><b>6</b>.</p></div></details>
+  <details class="reveal"><summary>3.8 · In _____ duty cycling nodes coordinate their wake/sleep schedules; in asynchronous duty cycling they wake independently.</summary><div><p><b>synchronous</b>.</p></div></details>
+  <details class="reveal"><summary>3.9 · CPU and radio percentages describe different components, so add _____, not percentages.</summary><div><p><b>energies</b>.</p></div></details>
+  <details class="reveal"><summary>3.10 · Lifetime in hours ≈ battery capacity (mAh) ÷ _____ (mA).</summary><div><p><b>average current</b>.</p></div></details>
+  <details class="reveal"><summary>3.11 · With 80 % usable capacity, a 2400 mAh battery provides _____ mAh.</summary><div><p><b>1920</b>.</p></div></details>
+  <details class="reveal"><summary>3.12 · A node can fail with energy left because the voltage drops below the _____ voltage.</summary><div><p><b>cut-off</b>.</p></div></details>
+  <details class="reveal"><summary>3.13 · High load currents reduce usable capacity: the _____ effect.</summary><div><p><b>rate-capacity</b>.</p></div></details>
+  <details class="reveal"><summary>3.14 · Nodes near the sink drain first because they _____ traffic for many others.</summary><div><p><b>forward</b>.</p></div></details>
+  <details class="reveal"><summary>3.15 · Energy causality: E<sub>c</sub>(0,t) ≤ E<sub>0</sub> + _____.</summary><div><p><b>E<sub>h</sub>(0,t)</b> (harvested energy).</p></div></details>
+  <details class="reveal"><summary>3.16 · The storage option with high cycle life and high power is the _____.</summary><div><p><b>supercapacitor</b>.</p></div></details>
+  <details class="reveal"><summary>3.17 · A node that never uses more than it harvests achieves _____ operation.</summary><div><p><b>energy-neutral</b>.</p></div></details>
+  <h3>Doğru / yanlış (gerekçesiyle)</h3>
+  <details class="reveal"><summary>3.18 · <em>True or false?</em> CPU active 5 % plus radio listening 20 % means the node is 25 % active.</summary><div><p><b>False.</b> They are separate components that overlap in time. Add energies, not percentages.</p></div></details>
+  <h3>Kısa cevap</h3>
+  <details class="reveal"><summary>3.19 · What is energy-neutral operation, and what does it not mean?</summary><div><p>Using no more than the harvested energy over the intended time span. It does not mean zero use, no battery or constant performance.</p></div></details>
+  <details class="reveal"><summary>3.20 · A solar node harvests more per day than it uses, yet it browns out at night. Why?</summary><div><p>Energy causality must hold at every moment, not just on average. At night there is no income; if storage is too small, it runs empty.</p></div></details>
+  <details class="reveal"><summary>3.21 · Distinguish power, energy and charge, with units.</summary><div><p>Power: rate (W). Energy: power over time (J, Wh). Charge: current over time (C, mAh).</p></div></details>
+  <details class="reveal"><summary>3.22 · Define idle listening and name three other sources of wasted radio energy.</summary><div><p>Radio on with nothing useful to receive. Others: overhearing, collisions, retransmissions, over-emitting, control overhead.</p></div></details>
+  <details class="reveal"><summary>3.23 · Compare synchronous and asynchronous duty cycling.</summary><div><p>Synchronous: shared schedules, predictable, but needs synchronisation. Asynchronous: independent wake-ups, flexible, but the sender must repeat or wait longer.</p></div></details>
+  <details class="reveal"><summary>3.24 · Why do nodes near the sink drain first, and why does that matter for network lifetime?</summary><div><p>They forward for many others. If lifetime means “until the sink becomes unreachable”, their death ends the network early.</p></div></details>
+  <h3>Hesap</h3>
+  <details class="reveal"><summary>3.25 · A component at 3 V draws 10 mA for 10 s. Power and energy?</summary><div><p>P = 3 × 0.01 = <b>30 mW</b>; E = 30 mW × 10 s = <b>300 mJ</b>.</p></div></details>
+  <details class="reveal"><summary>3.26 · A 2000 mAh battery powers a radio that listens all the time at 19 mA. Lifetime? Why is the real value shorter?</summary><div><p>2000 / 19 ≈ <b>105 h</b> (≈ 4.4 days). Other parts also draw current, and cut-off voltage, temperature and ageing reduce usable capacity.</p></div></details>
+  <details class="reveal"><summary>3.27 · A radio listens at 19 mA. Its listening duty cycle drops from 5 % to 1 %. Listening current before and after?</summary><div><p>0.95 mA → <b>0.19 mA</b>. Lifetime is set by how long the receiver stays awake.</p></div></details>
+</section>
+
+<section class="lsec" id="week-4" data-min="25">
+  <h2>Week 4: contention MAC · 42 soru</h2>
+  <p class="src">Anlatımı: <a href="mac-contention-hidden-exposed.html">ilgili ders</a></p>
+  <h3>Boşluk doldurma</h3>
+  <details class="reveal"><summary>4.1 · Receiving a frame meant for another node is called _____.</summary><div><p><b>overhearing</b>.</p></div></details>
+  <details class="reveal"><summary>4.2 · If one attempt succeeds with probability p, the expected number of attempts is _____.</summary><div><p><b>1/p</b>.</p></div></details>
+  <details class="reveal"><summary>4.3 · Two senders that cannot hear each other but collide at a common receiver are _____ terminals.</summary><div><p><b>hidden</b>.</p></div></details>
+  <details class="reveal"><summary>4.4 · A sender that waits unnecessarily because it hears a nearby transmission is an _____ terminal.</summary><div><p><b>exposed</b>.</p></div></details>
+  <details class="reveal"><summary>4.5 · Hidden terminals are common partly because interference range can _____ communication range.</summary><div><p><b>exceed</b>.</p></div></details>
+  <details class="reveal"><summary>4.6 · The reservation handshake is RTS, _____, DATA, ACK.</summary><div><p><b>CTS</b>.</p></div></details>
+  <details class="reveal"><summary>4.7 · A receiver that samples the channel briefly and periodically uses _____.</summary><div><p><b>Low-Power Listening</b> (LPL).</p></div></details>
+  <details class="reveal"><summary>4.8 · Idle receiver duty cycle D ≈ T<sub>check</sub> / _____.</summary><div><p><b>T<sub>w</sub></b> (wake-up interval).</p></div></details>
+  <details class="reveal"><summary>4.9 · B-MAC sends a long, unaddressed _____ before the data frame.</summary><div><p><b>preamble</b>.</p></div></details>
+  <details class="reveal"><summary>4.10 · X-MAC stops its strobes when the destination returns an _____.</summary><div><p><b>early ACK</b>.</p></div></details>
+  <details class="reveal"><summary>4.11 · ContikiMAC repeats the full _____ frame until it is acknowledged.</summary><div><p><b>data</b>.</p></div></details>
+  <details class="reveal"><summary>4.12 · ContikiMAC's _____ puts the receiver back to sleep quickly when the activity is just noise.</summary><div><p><b>fast sleep</b>.</p></div></details>
+  <details class="reveal"><summary>4.13 · Learning when a neighbour wakes and sending just before then is _____.</summary><div><p><b>phase lock</b>.</p></div></details>
+  <details class="reveal"><summary>4.14 · B-MAC, X-MAC and ContikiMAC are all _____-initiated protocols.</summary><div><p><b>sender</b>.</p></div></details>
+  <details class="reveal"><summary>4.15 · In RI-MAC, the _____ starts the rendezvous by sending a beacon.</summary><div><p><b>receiver</b>.</p></div></details>
+  <details class="reveal"><summary>4.16 · A-MAC receivers announce rendezvous opportunities with _____.</summary><div><p><b>probes</b>.</p></div></details>
+  <details class="reveal"><summary>4.17 · Without phase information, the expected rendezvous wait is about _____ of the wake-up interval.</summary><div><p><b>half</b> (T<sub>w</sub> / 2).</p></div></details>
+  <details class="reveal"><summary>4.18 · Across H hops, the expected rendezvous delay is about H × _____.</summary><div><p><b>T<sub>w</sub> / 2</b>.</p></div></details>
+  <details class="reveal"><summary>4.19 · Broadcast is expensive under asynchronous duty cycling because no single _____ can end it.</summary><div><p><b>ACK</b>.</p></div></details>
+  <details class="reveal"><summary>4.20 · IEEE 802.15.4 defines no _____ handshake.</summary><div><p><b>RTS/CTS</b>.</p></div></details>
+  <h3>Doğru / yanlış (gerekçesiyle)</h3>
+  <details class="reveal"><summary>4.21 · <em>True or false?</em> Carrier sensing prevents all collisions.</summary><div><p><b>False.</b> Hidden terminals still collide at the receiver.</p></div></details>
+  <details class="reveal"><summary>4.22 · <em>True or false?</em> A lower receiver duty cycle always saves network energy.</summary><div><p><b>False.</b> The cost moves to the sender and to delay.</p></div></details>
+  <details class="reveal"><summary>4.23 · <em>True or false?</em> Receiver-initiated MACs eliminate contention.</summary><div><p><b>False.</b> Several senders can answer the same beacon and collide.</p></div></details>
+  <h3>Kısa cevap</h3>
+  <details class="reveal"><summary>4.24 · Define an exposed terminal and its cost.</summary><div><p>A sender waits because it hears a nearby transmission, although sending would have been safe. Cost: lost throughput and extra delay.</p></div></details>
+  <details class="reveal"><summary>4.25 · What does B-MAC send while waiting for the receiver?</summary><div><p>A long, unaddressed preamble covering the wake-up interval; the data follows.</p></div></details>
+  <details class="reveal"><summary>4.26 · What replaces the long preamble in X-MAC, and what stops it early?</summary><div><p>Short addressed strobes with gaps; an early ACK from the destination stops them.</p></div></details>
+  <details class="reveal"><summary>4.27 · How does ContikiMAC differ from X-MAC?</summary><div><p>It repeats the actual data frame instead of strobes, so the ACK confirms delivery. It adds fast sleep and phase lock.</p></div></details>
+  <details class="reveal"><summary>4.28 · A sender gets no ACK. What may have happened?</summary><div><p>Data lost, ACK lost, a collision, the receiver asleep, fading or interference. The sender cannot tell which.</p></div></details>
+  <details class="reveal"><summary>4.29 · Why can two hidden senders both decide the channel is idle? Where does the collision happen?</summary><div><p>They are out of each other's range, so each one's CCA says idle. Their frames overlap at the receiver they share.</p></div></details>
+  <details class="reveal"><summary>4.30 · Why does random backoff help, but not fully solve, hidden terminals?</summary><div><p>It makes simultaneous starts less likely, but hidden senders still cannot hear each other, so their frames can still overlap.</p></div></details>
+  <details class="reveal"><summary>4.31 · Compare hidden and exposed terminals.</summary><div><p>Hidden: sender senses idle, but the receiver is disturbed; cost is collisions. Exposed: sender senses busy, but sending would be safe; cost is lost throughput.</p></div></details>
+  <details class="reveal"><summary>4.32 · Why is broadcast expensive under asynchronous duty cycling?</summary><div><p>No single ACK ends it and neighbours wake at different times, so the sender repeats for a whole wake-up interval.</p></div></details>
+  <details class="reveal"><summary>4.33 · What two decisions does a WSN MAC make?</summary><div><p>When to access the channel (send, wait, back off) and when the radio is awake (listen, send, sleep).</p></div></details>
+  <details class="reveal"><summary>4.34 · Give two reasons RTS/CTS is rare in WSNs.</summary><div><p>Any two: not in 802.15.4; too much overhead for small frames; broadcast has no CTS; sleeping nodes miss it.</p></div></details>
+  <h3>Hesap</h3>
+  <details class="reveal"><summary>4.35 · A receiver checks the channel for 5 ms every 500 ms. Idle duty cycle, and expected wait per hop?</summary><div><p>5 / 500 = <b>1 %</b>; about T<sub>w</sub>/2 = <b>250 ms</b> per hop.</p></div></details>
+  <details class="reveal"><summary>4.36 · A link succeeds with p = 0.4. Expected number of attempts?</summary><div><p>1 / 0.4 = <b>2.5</b>. Under LPL each failure may need a new rendezvous, so energy grows quickly.</p></div></details>
+  <h3>Senaryo</h3>
+  <details class="reveal"><summary>4.37 · A smoke detector's wake-up interval goes from 100 ms to 1,000 ms to save energy. What changes for an alarm that crosses three hops?</summary><div><p>Idle energy falls, but each hop waits about T<sub>w</sub>/2: 3 × 50 = 150 ms becomes 3 × 500 = <b>1,500 ms</b>.</p></div></details>
+  <details class="reveal"><summary>4.38 · One mote is on a person's chest, one on the back, and a hub at the hip. What happens to collisions as the person turns, and how do you remove them?</summary><div><p>The body blocks chest ↔ back while both still reach the hub, so they become hidden terminals. Give each sensor its own scheduled slot.</p></div></details>
+  <details class="reveal"><summary>4.39 · A utility reads 10,000 meters at :00, :15, :30 and :45. What cheap change cuts collisions, and what does it cost?</summary><div><p>Add random jitter to each meter's sending time. Readings arrive spread out, so each must carry a timestamp.</p></div></details>
+  <details class="reveal"><summary>4.40 · Two drones serve two fields from 30 m up. Should they carrier-sense each other?</summary><div><p>Usually not: they always hear each other but their ground clusters barely interfere, so waiting is an exposed-terminal loss. Use separate channels or schedules.</p></div></details>
+  <details class="reveal"><summary>4.41 · 200 battery-powered farm sensors report every 10 minutes, but irrigation alarms must arrive fast. Which MAC approach, and what would you measure?</summary><div><p>A duty-cycled MAC whose wake-up interval is set by the alarm deadline (or TSCH with extra cells for alarms). Measure PRR both ways, duty cycle and lifetime, alarm latency and delivery ratio.</p></div></details>
+  <details class="reveal"><summary>4.42 · Ground sensors spaced at sowing lose their mesh links by harvest, yet all still reach a drone overhead. Explain.</summary><div><p>The growing crop raised the ground-level path-loss exponent, so ground range shrank, while the path to the drone stayed clear. Plan spacing for harvest conditions or let the drone poll each node.</p></div></details>
+</section>
+
+<section class="lsec" id="week-5" data-min="26">
+  <h2>Week 5: scheduled MAC and TSCH · 43 soru</h2>
+  <p class="src">Anlatımı: <a href="tdma-scheduling.html">ilgili ders</a></p>
+  <h3>Boşluk doldurma</h3>
+  <details class="reveal"><summary>5.1 · A _____ MAC combines scheduled resources with contention.</summary><div><p><b>hybrid</b>.</p></div></details>
+  <details class="reveal"><summary>5.2 · TDMA stands for Time-Division _____ Access.</summary><div><p><b>Multiple</b>.</p></div></details>
+  <details class="reveal"><summary>5.3 · A repeating set of timeslots is called a _____.</summary><div><p><b>slotframe</b>.</p></div></details>
+  <details class="reveal"><summary>5.4 · A _____ cell is reserved for one transmitter–receiver pair.</summary><div><p><b>dedicated</b>.</p></div></details>
+  <details class="reveal"><summary>5.5 · In a _____ cell several nodes may contend.</summary><div><p><b>shared</b>.</p></div></details>
+  <details class="reveal"><summary>5.6 · Letting non-interfering links use the same timeslot is called _____.</summary><div><p><b>spatial reuse</b>.</p></div></details>
+  <details class="reveal"><summary>5.7 · The window a receiver listens around the expected arrival, to tolerate clock error, is the _____.</summary><div><p><b>guard time</b>.</p></div></details>
+  <details class="reveal"><summary>5.8 · With one cell per frame, a packet waits on average about _____ a frame.</summary><div><p><b>half</b>.</p></div></details>
+  <details class="reveal"><summary>5.9 · In a _____ graph, vertices are transmissions and edges join transmissions that cannot share a slot.</summary><div><p><b>conflict</b>.</p></div></details>
+  <details class="reveal"><summary>5.10 · Giving neighbouring conflict-graph vertices different slots is graph _____.</summary><div><p><b>colouring</b>.</p></div></details>
+  <details class="reveal"><summary>5.11 · A TSCH cell is identified by its slot offset and its _____ offset.</summary><div><p><b>channel</b>.</p></div></details>
+  <details class="reveal"><summary>5.12 · ASN stands for _____.</summary><div><p><b>Absolute Slot Number</b>.</p></div></details>
+  <details class="reveal"><summary>5.13 · TSCH channel = F[(ASN + channelOffset) mod _____].</summary><div><p><b>N<sub>c</sub></b> (number of channels).</p></div></details>
+  <details class="reveal"><summary>5.14 · A new TSCH node joins by listening for _____ Beacons.</summary><div><p><b>Enhanced</b>.</p></div></details>
+  <details class="reveal"><summary>5.15 · TSCH executes a schedule; it does not define the scheduling _____.</summary><div><p><b>algorithm</b> (policy).</p></div></details>
+  <details class="reveal"><summary>5.16 · Orchestra computes cells without negotiation, so it is an _____ scheduler.</summary><div><p><b>autonomous</b>.</p></div></details>
+  <details class="reveal"><summary>5.17 · Hash-based cell assignment cannot promise uniqueness because of hash _____.</summary><div><p><b>collisions</b>.</p></div></details>
+  <details class="reveal"><summary>5.18 · In 6TiSCH, the _____ decides why and when cells change.</summary><div><p><b>Scheduling Function</b> (SF).</p></div></details>
+  <details class="reveal"><summary>5.19 · In 6TiSCH, neighbours add, delete or move cells with the _____ protocol.</summary><div><p><b>6P</b> (6top Protocol).</p></div></details>
+  <details class="reveal"><summary>5.20 · 6TiSCH _____ reserve an end-to-end sequence of cells across hops.</summary><div><p><b>Tracks</b>.</p></div></details>
+  <details class="reveal"><summary>5.21 · WirelessHART is standardised as IEC _____.</summary><div><p><b>62591</b>.</p></div></details>
+  <details class="reveal"><summary>5.22 · ISA100.11a is standardised as IEC _____.</summary><div><p><b>62734</b>.</p></div></details>
+  <details class="reveal"><summary>5.23 · WirelessHART is managed by a _____ manager.</summary><div><p><b>network</b>.</p></div></details>
+  <details class="reveal"><summary>5.24 · If packets arrive faster than the scheduled service rate, _____ grow.</summary><div><p><b>queues</b>.</p></div></details>
+  <h3>Doğru / yanlış (gerekçesiyle)</h3>
+  <details class="reveal"><summary>5.25 · <em>True or false?</em> WirelessHART and ISA100.11a work together because both use 802.15.4.</summary><div><p><b>False.</b> They are different complete protocol suites.</p></div></details>
+  <details class="reveal"><summary>5.26 · <em>True or false?</em> TDMA means only one transmitter in the whole network at a time.</summary><div><p><b>False.</b> Spatial reuse lets distant links share a slot.</p></div></details>
+  <details class="reveal"><summary>5.27 · <em>True or false?</em> TSCH is the scheduler.</summary><div><p><b>False.</b> TSCH executes a schedule; a separate scheduler decides it.</p></div></details>
+  <details class="reveal"><summary>5.28 · <em>True or false?</em> Shared cells are safe from collisions.</summary><div><p><b>False.</b> Nodes still contend in shared cells.</p></div></details>
+  <h3>Kısa cevap</h3>
+  <details class="reveal"><summary>5.29 · What is guard time?</summary><div><p>The time a receiver listens around the expected arrival to tolerate clock error. Longer guard: more reliable, more listening energy.</p></div></details>
+  <details class="reveal"><summary>5.30 · What does ASN stand for and what is it used for?</summary><div><p>Absolute Slot Number: slots since the network started. Used to identify time, compute the channel, build security nonces and find the slotframe position.</p></div></details>
+  <details class="reveal"><summary>5.31 · In 6TiSCH, what does the Scheduling Function do and what does 6P do?</summary><div><p>The SF decides when and why cells change. 6P carries out the change with the neighbour (add, delete, relocate).</p></div></details>
+  <details class="reveal"><summary>5.32 · Define timeslot, slotframe and slot offset.</summary><div><p>Timeslot: one transmission opportunity. Slotframe: a repeating group of timeslots. Slot offset: a cell's position in the slotframe.</p></div></details>
+  <details class="reveal"><summary>5.33 · Dedicated vs shared cell: one benefit and one cost of each.</summary><div><p>Dedicated: predictable, no contention; wasted when idle. Shared: flexible for joining and bursts; collisions return.</p></div></details>
+  <details class="reveal"><summary>5.34 · Communication graph vs conflict graph: what are the vertices of each?</summary><div><p>Communication graph: nodes. Conflict graph: transmissions.</p></div></details>
+  <details class="reveal"><summary>5.35 · Short vs long slotframes: which gives lower delay and which more sleep?</summary><div><p>Short: lower delay, more activity. Long: more sleep, longer waits.</p></div></details>
+  <details class="reveal"><summary>5.36 · Why does scheduled MAC “turn time error into energy cost”?</summary><div><p>Clocks drift, so receivers listen for a guard time. The longer since the last sync, the longer the guard and the more energy.</p></div></details>
+  <details class="reveal"><summary>5.37 · Compare Orchestra's receiver-based and sender-based rules.</summary><div><p>Receiver-based: little state, but children contend in the receiver's cell. Sender-based: less contention, but the receiver listens in many cells.</p></div></details>
+  <details class="reveal"><summary>5.38 · Where do TSCH, Orchestra, 6TiSCH and WirelessHART sit?</summary><div><p>TSCH: the MAC mode that runs schedules. Orchestra: an autonomous scheduler. 6TiSCH: the IETF architecture for IPv6 over TSCH. WirelessHART: a complete industrial system.</p></div></details>
+  <details class="reveal"><summary>5.39 · With 16 channels, why is a 16-slot slotframe a poor choice while 17 or 101 is fine?</summary><div><p>With 16 slots each cell always lands on the same channel, so it never hops. 17 and 101 share no factor with 16, so cells visit all 16 channels.</p></div></details>
+  <details class="reveal"><summary>5.40 · Links e1, e2, e3: e1 conflicts with e2, and e2 with e3. How many slots are needed?</summary><div><p>Two: e1 and e3 together in one slot, e2 in the other.</p></div></details>
+  <details class="reveal"><summary>5.41 · Why can a predictable schedule be an attack surface?</summary><div><p>An attacker can jam critical cells or beacons at known times, or disturb synchronisation.</p></div></details>
+  <h3>Senaryo</h3>
+  <details class="reveal"><summary>5.42 · A TSCH network uses 16 channels and a 16-slot slotframe. One link next to a Wi-Fi access point loses 60 % of its frames. Explain and fix.</summary><div><p>Each cell always uses the same channel, so it never hops away from the Wi-Fi overlap. Use a slotframe length like 17 or 101, or blacklist the overlapping channels.</p></div></details>
+  <details class="reveal"><summary>5.43 · A relay forwards for 5 children, each producing a packet per slotframe with probability 0.6. It has 3 uplink cells, each succeeding with probability 0.9. Is the schedule feasible?</summary><div><p>Arrivals 5 × 0.6 = 3.0; service 3 × 0.9 = 2.7. Arrivals exceed service, so the queue grows. A fourth cell fixes it (3.6).</p></div></details>
+</section>
+
+<section class="lsec" id="week-6" data-min="23">
+  <h2>Week 6: naming and 6LoWPAN · 38 soru</h2>
+  <p class="src">Anlatımı: <a href="naming-6lowpan.html">ilgili ders</a></p>
+  <h3>Boşluk doldurma</h3>
+  <details class="reveal"><summary>6.1 · A name says what, an address says where, and a _____ says how packets get there.</summary><div><p><b>route</b>.</p></div></details>
+  <details class="reveal"><summary>6.2 · An IPv6 address is _____ bits long.</summary><div><p><b>128</b>.</p></div></details>
+  <details class="reveal"><summary>6.3 · The last 64 bits of an IPv6 address are the _____.</summary><div><p><b>interface identifier</b> (IID).</p></div></details>
+  <details class="reveal"><summary>6.4 · Addresses in fe80::/64 are _____, valid only on one link.</summary><div><p><b>link-local</b>.</p></div></details>
+  <details class="reveal"><summary>6.5 · Communication organised around what the data means (type, place, topic) is _____-centric.</summary><div><p><b>data</b>.</p></div></details>
+  <details class="reveal"><summary>6.6 · 6LoWPAN stands for IPv6 over Low-Power Wireless _____ Area Networks.</summary><div><p><b>Personal</b>.</p></div></details>
+  <details class="reveal"><summary>6.7 · IPv6 requires every link to carry packets of at least _____ bytes.</summary><div><p><b>1280</b>.</p></div></details>
+  <details class="reveal"><summary>6.8 · The maximum IEEE 802.15.4 frame is _____ bytes.</summary><div><p><b>127</b>.</p></div></details>
+  <details class="reveal"><summary>6.9 · Uncompressed IPv6 plus UDP headers take _____ bytes.</summary><div><p><b>48</b> (40 + 8).</p></div></details>
+  <details class="reveal"><summary>6.10 · The first bits of a 6LoWPAN payload, which say what format follows, are the _____.</summary><div><p><b>dispatch</b>.</p></div></details>
+  <details class="reveal"><summary>6.11 · Not sending a field the receiver can rebuild is called _____.</summary><div><p><b>elision</b>.</p></div></details>
+  <details class="reveal"><summary>6.12 · LOWPAN_IPHC is defined in RFC _____.</summary><div><p><b>6282</b>.</p></div></details>
+  <details class="reveal"><summary>6.13 · Stateful address compression sends a _____ ID instead of the full prefix.</summary><div><p><b>context</b>.</p></div></details>
+  <details class="reveal"><summary>6.14 · UDP ports in 0xF0B0–0xF0BF can each be sent in _____ bits.</summary><div><p><b>4</b>.</p></div></details>
+  <details class="reveal"><summary>6.15 · NHC leaves out the UDP _____ field because the packet already gives it.</summary><div><p><b>Length</b>.</p></div></details>
+  <details class="reveal"><summary>6.16 · The first-fragment header is _____ bytes; later fragment headers are 5 bytes.</summary><div><p><b>4</b>.</p></div></details>
+  <details class="reveal"><summary>6.17 · The fragment offset is counted in units of _____ bytes.</summary><div><p><b>8</b>.</p></div></details>
+  <details class="reveal"><summary>6.18 · All fragments of one datagram carry the same datagram _____.</summary><div><p><b>tag</b>.</p></div></details>
+  <details class="reveal"><summary>6.19 · If each of N fragments arrives with probability p, the whole datagram arrives with probability _____.</summary><div><p><b>p<sup>N</sup></b>.</p></div></details>
+  <details class="reveal"><summary>6.20 · CoAP _____ carries a large response body in separate blocks.</summary><div><p><b>Block2</b> (Block1 for a request body).</p></div></details>
+  <details class="reveal"><summary>6.21 · In _____ forwarding, every radio hop is also an IP hop.</summary><div><p><b>route-over</b>.</p></div></details>
+  <details class="reveal"><summary>6.22 · In _____ forwarding, several radio hops look like one link to IPv6.</summary><div><p><b>mesh-under</b>.</p></div></details>
+  <h3>Doğru / yanlış (gerekçesiyle)</h3>
+  <details class="reveal"><summary>6.23 · <em>True or false?</em> Data-centric communication does not need addresses.</summary><div><p><b>False.</b> Packets still go to an IPv6 endpoint (often a gateway) through next-hop radio addresses.</p></div></details>
+  <h3>Kısa cevap</h3>
+  <details class="reveal"><summary>6.24 · A node switches to a new RPL parent. Which changes: its name, its IPv6 address or its route?</summary><div><p>The route. The name stays the same, and the IPv6 address normally does too.</p></div></details>
+  <details class="reveal"><summary>6.25 · Give one example each of a name, an address and a route.</summary><div><p>Name: /sensors/temperature. Address: 2001:db8:1::25. Route: A → parent → relay → border router.</p></div></details>
+  <details class="reveal"><summary>6.26 · List three things 6LoWPAN is not.</summary><div><p>Any three: not a replacement for IPv6, not a routing protocol, not an application protocol, not a promise that every packet fits one frame.</p></div></details>
+  <details class="reveal"><summary>6.27 · What does a dispatch header do?</summary><div><p>It tells the receiver which format follows (uncompressed IPv6, IPHC, first fragment, later fragment, mesh).</p></div></details>
+  <details class="reveal"><summary>6.28 · An address is sent with 0 inline bits. Is it missing?</summary><div><p>No. All 128 bits are rebuilt from the known prefix and the 802.15.4 address.</p></div></details>
+  <details class="reveal"><summary>6.29 · Compare stateless and stateful address compression.</summary><div><p>Stateless uses fe80::/64 and the radio address; nothing to share, but weak for global prefixes. Stateful uses shared numbered contexts; they must be kept consistent.</p></div></details>
+  <details class="reveal"><summary>6.30 · Why is CoAP Block-Wise Transfer better than 8 fragments?</summary><div><p>Each block is its own exchange, retried alone. With fragments, one loss throws away the whole datagram.</p></div></details>
+  <details class="reveal"><summary>6.31 · Route-over vs mesh-under: which forwards fragments without reassembly, and which shows every hop to IP?</summary><div><p>Mesh-under forwards below IP without reassembly. Route-over makes every hop an IP hop but usually reassembles at each one.</p></div></details>
+  <h3>Hesap</h3>
+  <details class="reveal"><summary>6.32 · A later-fragment header has offset 9. Where does its payload go?</summary><div><p>Byte <b>72</b> (8 × 9).</p></div></details>
+  <details class="reveal"><summary>6.33 · Each fragment arrives with p = 0.9. What is the chance a 4-fragment datagram arrives complete?</summary><div><p>0.9<sup>4</sup> ≈ <b>66 %</b>.</p></div></details>
+  <h3>Senaryo</h3>
+  <details class="reveal"><summary>6.34 · A packet goes A → R1 → R2 → S, route-over. For each frame, give the link-layer source and destination, the IPv6 source and destination, and the Hop Limit (starting at 64).</summary><div><p>Frame 1: A → R1, A → S, 64. Frame 2: R1 → R2, A → S, 63. Frame 3: R2 → S, A → S, 62. Link addresses change at every hop; IPv6 endpoints stay the same.</p></div></details>
+  <details class="reveal"><summary>6.35 · In the best case, IPHC compresses IPv6 to 2 bytes and NHC compresses UDP to 4 bytes. What is the saving, and give three conditions needed.</summary><div><p>48 → 6 bytes: 42 bytes saved (87.5 %). Conditions (any three): link-local or context prefixes with IIDs from the radio address; traffic class and flow label zero; Hop Limit 1, 64 or 255; UDP ports in 0xF0B0–0xF0BF.</p></div></details>
+  <details class="reveal"><summary>6.36 · The frame budget is 80 bytes. How much data fits with uncompressed (48 B) and best-case (6 B) headers? Does a 50-byte message fit in each case?</summary><div><p>80 − 48 = 32 bytes; 80 − 6 = 74 bytes. Uncompressed: 98 &gt; 80, fragmented. Compressed: 56 ≤ 80, one frame.</p></div></details>
+  <details class="reveal"><summary>6.37 · A 60-byte payload, frame budget 80 bytes. Headers are 48 bytes uncompressed or 6 bytes compressed. Which case fragments, and what is delivery if each fragment arrives with p = 0.8?</summary><div><p>Uncompressed: 108 bytes → 2 fragments → 0.8² = <b>64 %</b>. Compressed: 66 bytes → 1 frame → <b>80 %</b>.</p></div></details>
+  <details class="reveal"><summary>6.38 · The border router's prefix changes, but some nodes keep compressing with the old context ID. Their packets go to the wrong address. Why?</summary><div><p>Stateful compression sends a context ID instead of the prefix. With a stale context, the receiver rebuilds the wrong address. Contexts must be kept consistent.</p></div></details>
+</section>
+
+</article>
