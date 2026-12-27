@@ -174,7 +174,7 @@
      "slug": "nd-coap-mqttsn",
      "title": "Neighbor Discovery, CoAP ve MQTT-SN",
      "lecture": "W6",
-     "min": 130,
+     "min": 142,
      "desc": "Adres kaydı, CoAP mesajları, Observe ve Block-Wise, DTLS ve OSCORE, MQTT-SN topic'leri ve uyuyan client.",
      "tags": [
       "Final A"
@@ -208,7 +208,7 @@
      "slug": "coverage-topology",
      "title": "Coverage ve topology control",
      "lecture": "W9",
-     "min": 151,
+     "min": 159,
      "desc": "Rs ve Rc, k-coverage, node yoğunluğu, sleep scheduling, TX power, LEACH, Lab 9 ve bağ planı.",
      "tags": [
       "Final C"

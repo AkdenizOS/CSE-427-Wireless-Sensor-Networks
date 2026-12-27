@@ -16,7 +16,7 @@
   .w-cov-nodes .out { background: var(--stone-100); color: var(--fg-subtle); text-decoration: line-through; }
 </style>
 <header class="lesson-head">
-  <div class="lesson-head__meta"><span class="chip">W9</span><span class="chip chip--final">Final · C bölümü</span><span class="src">~151 dk · 12 bölüm</span></div>
+  <div class="lesson-head__meta"><span class="chip">W9</span><span class="chip chip--final">Final · C bölümü</span><span class="src">~159 dk · 13 bölüm</span></div>
   <h1>Coverage ve topology control</h1>
   <p class="lead">100 m × 100 m bir tarlaya sensör bırakıyorsun. Kaç tane gerekir, kaçı aynı anda uyuyabilir ve hangi güçte konuşmalılar ki tarla hem izlensin hem de veri sink'e ulaşsın?</p>
   <p>Hocanın slaytları: <a href="https://github.com/AkdenizOS/CSE-427-Wireless-Sensor-Networks/blob/main/resources/2026-2027-fall/WSN_Weeks9-10_Coverage_InNetwork_Processing_Self_Study.pptx" target="_blank" rel="noopener">W9–10, slayt 1–31</a></p>
@@ -24,6 +24,59 @@
 </header>
 
 <article class="lesson">
+
+<section class="lsec" id="basics" data-min="8">
+  <h2>Başlamadan: dBm, path loss ve pil hesabı</h2>
+  <p>Bu derste dört hesap tekrar tekrar çıkar. Hepsi aşağıdaki fikirlerle çözülür.</p>
+  <h3>dB ve dBm</h3>
+  <p>Radyo güçleri birbirinden milyonlarca kat farklı olur. Sıfır saymamak için logaritma kullanılır. <strong>dBm</strong> bir <em>güçtür</em>: 1 mW'a göre ne kadar? <strong>dB</strong> bir <em>farktır</em>: kaç kat?</p>
+  <div class="table-wrap"><table>
+    <tr><th>dBm</th><th>Güç</th><th>Akılda tut</th></tr>
+    <tr><td>0</td><td>1 mW</td><td>Başlangıç noktası (CC2420'nin en yüksek gücü)</td></tr>
+    <tr><td>−3</td><td>≈ 0.5 mW</td><td>3 dB azalma = yarısı</td></tr>
+    <tr><td>−10</td><td>0.1 mW</td><td>10 dB azalma = onda biri</td></tr>
+    <tr><td>−25</td><td>≈ 0.003 mW</td><td>≈ 300 kat az</td></tr>
+  </table></div>
+  <p>Eksi işareti "negatif güç" demek değildir, 1 mW'tan küçük demektir. −70 dBm, −95 dBm'den güçlüdür.</p>
+  <h3>Sinyal yolda ne kadar zayıflar?</h3>
+  <ul>
+    <li><strong>Path loss</strong> ($PL$): yolda kaybedilen dB. Mesafe arttıkça büyür.</li>
+    <li><strong>$n$</strong>: ortamın ne kadar sert olduğu. Boşlukta 2, zemine yakın ya da yaprak arasında 3–4.</li>
+    <li><strong>Sensitivity</strong>: alıcının anlayabildiği en zayıf sinyal. CC2420'de ≈ −95 dBm.</li>
+    <li><strong>Fade margin</strong>: kötü günler için bırakılan pay, 10–20 dB.</li>
+  </ul>
+  <div class="box box--example">
+    <span class="box__label">Örnek · 10 metre öteye ulaşır mı?</span>
+    <p>1 metrede kayıp 40 dB, $n = 3$. Mesafe 10 katına çıkınca kayıp $10n = 30$ dB artar: $40 + 30 = 70$ dB.</p>
+    <p>0 dBm ile gönderirsen alıcıya $0 - 70 = -70$ dBm ulaşır. Sınır −95 dBm. $95 - 70 = 25$ dB pay var, yani link rahat çalışır.</p>
+    <p>dB'nin güzelliği bu: çarpma ve bölme yerine toplama ve çıkarma yaparsın.</p>
+  </div>
+  <h3>Enerji ve pil ömrü</h3>
+  <ul>
+    <li><strong>Güç</strong> = gerilim × akım. Gönderirken $3\text{ V} \times 17.4\text{ mA} = 52.2$ mW.</li>
+    <li><strong>Bir bitin enerjisi</strong> = güç / bit hızı. $52.2\text{ mW} / 250{,}000 \approx 209$ nJ. Dinlerken akım 18.8 mA, sonuç 226 nJ: bu radyoda <em>dinlemek göndermekten pahalıdır</em>.</li>
+    <li><strong>mAh</strong> pilin kapasitesidir. 2,500 mAh, 1 mA'i 2,500 saat verir. Ömür = kapasite / ortalama akım: $2500 / 0.26 \approx 9{,}600$ saat, yaklaşık 13 ay.</li>
+  </ul>
+  <h3>Birkaç kelime daha</h3>
+  <div class="table-wrap"><table>
+    <tr><th>Kelime</th><th>Düz Türkçesi</th></tr>
+    <tr><td>PRR</td><td>Gönderilen paketlerin yüzde kaçı ulaştı?</td></tr>
+    <tr><td>Asymmetric link</td><td>A'yı B duyar ama B'yi A duyamaz (ya da kötü duyar).</td></tr>
+    <tr><td>Overhearing</td><td>Sana ait olmayan paketi boşuna dinlemek.</td></tr>
+    <tr><td>Spatial reuse</td><td>Birbirinden uzak iki çiftin aynı anda konuşabilmesi.</td></tr>
+    <tr><td>CSMA / TDMA</td><td>CSMA: önce dinle, boşsa konuş. TDMA: herkesin kendi zaman dilimi (slot) var.</td></tr>
+    <tr><td>Convex alan</td><td>İçindeki iki noktayı birleştiren doğru hep içeride kalır. Kare convex'tir, L şekli değildir.</td></tr>
+    <tr><td>Cooja, UDGM</td><td>Cooja simülatördür. UDGM onun en basit radyo modelidir: daire içindeysen duyarsın.</td></tr>
+    <tr><td>Powertrace</td><td>CPU, uyku, gönderme ve dinlemede geçen süreyi sayan Contiki aracı.</td></tr>
+  </table></div>
+  <div class="quiz" id="q-cov-basics">
+    <p class="quiz__q">Gönderim gücü 0 dBm, path loss 80 dB, sensitivity −95 dBm. Kaç dB pay kalır?</p>
+    <button class="quiz__opt" data-correct>15 dB<span class="why">Alınan güç $0 - 80 = -80$ dBm; −95'in 15 dB üstünde. Fade margin için aranan 10–20 dB aralığında.</span></button>
+    <button class="quiz__opt">80 dB<span class="why">Bu yolda kaybedilen miktar, kalan pay değil.</span></button>
+    <button class="quiz__opt">Link çalışmaz, çünkü −80 negatif<span class="why">Eksi, 1 mW'tan küçük demek. −80 dBm, −95 dBm'lik sınırdan güçlüdür.</span></button>
+  </div>
+  <p class="src">Daha uzunu: <a href="radio-propagation.html#dbm">dBm</a> · <a href="radio-propagation.html#budget">link budget</a> · <a href="energy-accounting.html#duty">duty cycle ve ömür</a></p>
+</section>
 
 <section class="lsec" id="ranges" data-min="11">
   <h2>İki menzil: Rs ve Rc</h2>

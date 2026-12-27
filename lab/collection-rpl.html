@@ -40,6 +40,18 @@
 <!-- 1 -->
 <section class="lsec" id="collection" data-min="8">
   <h2>Collection traffic: çok kaynak, tek sink</h2>
+  <div class="box box--rule">
+    <span class="box__label">Başlamadan · altı kelime</span>
+    <ul>
+      <li><strong>Sink / root:</strong> bütün ölçümlerin toplandığı, genelde prize takılı node.</li>
+      <li><strong>Link:</strong> birbirini duyan iki node arasındaki radyo bağlantısı. <strong>Hop:</strong> bir link'ten geçiş.</li>
+      <li><strong>ACK:</strong> "aldım" mesajı. Gelmezse gönderen paketi yeniden yollar.</li>
+      <li><strong>PRR:</strong> gönderilen paketlerin ulaşan oranı. 100 paketten 80'i geldiyse 0.8.</li>
+      <li><strong>Asymmetric link:</strong> bir yönde iyi, ters yönde kötü çalışan link.</li>
+      <li><strong>LLN</strong> (Low-Power and Lossy Network): pili az, kaybı çok olan ağ. Yani bizim ağımız.</li>
+    </ul>
+    <p>Zarflar, IPv6 adresi ve multicast'in neden pahalı olduğu: <a href="nd-coap-mqttsn.html#basics">ilk dersin girişi</a>.</p>
+  </div>
   <div class="quiz" id="q-coll-1">
     <p class="quiz__q">Bir serada 60 sensor her dakika sıcaklık ölçüp tek bir gateway'e gönderiyor. Trafiğin baskın yönü hangisi?</p>
     <button class="quiz__opt" data-correct>Multipoint-to-point: birçok node'dan tek bir sink'e<span class="why">Doğru. Buna collection ya da convergecast denir. RFC 6550 de bunu LLN'lerde baskın akış (MP2P) olarak adlandırıyor.</span></button>

@@ -17,15 +17,91 @@
   .w-nd-ctl output { font-family: 'JetBrains Mono', monospace; min-width: 4.5ch; }
 </style>
 <header class="lesson-head">
-  <div class="lesson-head__meta"><span class="chip">W6 · slayt 32–60</span><span class="chip chip--final">Final · A bölümü</span><span class="src">~130 dk · 11 bölüm</span></div>
+  <div class="lesson-head__meta"><span class="chip">W6 · slayt 32–60</span><span class="chip chip--final">Final · A bölümü</span><span class="src">~142 dk · 12 bölüm</span></div>
   <h1>Neighbor Discovery, CoAP ve MQTT-SN</h1>
   <p class="lead">Yeni açılan bir sıcaklık sensörü ağa katılıyor. Önce kimsenin kullanmadığı bir adres almalı, sonra ölçümünü bir uygulamaya ulaştırmalı. Bunu pilini bitirmeden nasıl yapar?</p>
   <p>Hocanın slaytları: <a href="https://github.com/AkdenizOS/CSE-427-Wireless-Sensor-Networks/blob/main/resources/2026-2027-fall/Week_6_WSN_Naming_Addressing_6LoWPAN_Self_Study.pptx" target="_blank" rel="noopener">W6, slayt 32–60</a></p>
-  <p class="src">Önce gerekenler: 6LoWPAN compression ve fragmentation → <a href="naming-6lowpan.html#iphc">Addressing ve 6LoWPAN</a></p>
+  <p class="src">Vize konularını hatırlaman gerekmez; gerekenler ilk bölümde. 6LoWPAN'ın ayrıntısı: <a href="naming-6lowpan.html#iphc">Addressing ve 6LoWPAN</a></p>
   <!-- Kaynak: Week_6_WSN_Naming_Addressing_6LoWPAN_Self_Study.pptx, ders slaytı 32–60; Final Exam Guide "Week 6: Neighbor Discovery, CoAP, MQTT-SN" A1–A69; RFC 4861, 6775, 8505, 7252, 7641, 7959, 8613; MQTT-SN v1.2. Sayılar python ile yeniden hesaplandı. -->
 </header>
 
 <article class="lesson">
+
+<section class="lsec" id="basics" data-min="12">
+  <h2>Başlamadan: sıfırdan gereken her şey</h2>
+  <p>Bu dersin geri kalanı buradaki kelimelerle konuşur. Hepsini ezberleme; bir kez oku, takılınca buraya dön.</p>
+  <h3>Ağda kim var?</h3>
+  <p>Bir binada pille çalışan küçük sıcaklık sensörleri var. Her birine <strong>node</strong> (ya da mote) denir. Radyoları kısa menzillidir, bu yüzden uzaktaki bir node'un paketini aradaki node'lar elden ele taşır. Her elden ele geçişe <strong>hop</strong> denir. Ağın ucunda, internete bağlı ve prize takılı bir kutu durur: <strong>border router</strong> ya da gateway.</p>
+  <p>Paketin hangi node'lardan geçeceğini seçmeye <strong>routing</strong> denir. Bu ağlardaki routing protokolü <strong>RPL</strong>'dir; bir sonraki dersin konusu. Şimdilik şunu bil: her node, border router'a doğru bir sonraki node'unu seçer, ona <strong>parent</strong> der.</p>
+  <h3>Neden herkes uyuyor?</h3>
+  <p>Radyo açıkken, hiçbir şey gelmese bile pil harcar. Bu yüzden node radyosunu zamanın %99'unda kapatır, arada kısa bir an açıp "bana bir şey var mı?" diye dinler. Buna <strong>duty cycling</strong> denir. Bunu yapan katman <strong>MAC</strong>'tir; ContikiMAC saniyede 8 kez, yani 125 ms'de bir uyanır.</p>
+  <p>Bedelini gönderen öder: alıcının ne zaman uyanacağını bilmediği için paketi, alıcı uyanana kadar tekrar tekrar yollar.</p>
+  <div class="box box--rule">
+    <span class="box__label">Kural · kaç kişiye?</span>
+    <ul>
+      <li><strong>Unicast:</strong> tek bir alıcıya. Alıcı duyunca <strong>ACK</strong> ("aldım") yollar, gönderen susar.</li>
+      <li><strong>Multicast:</strong> bir gruba. <strong>Broadcast:</strong> duyan herkese. Tek bir ACK yetmez, çünkü başkaları hâlâ uyuyor olabilir. Gönderen bütün uyanma aralığı boyunca tekrarlar, duyan herkes de boşuna uyanır.</li>
+    </ul>
+    <p>Bu derste "multicast pahalıdır" cümlesini sık göreceksin. Nedeni bu.</p>
+  </div>
+  <h3>Bir ölçüm nasıl paketlenir?</h3>
+  <p>Göndermek istediğin şey yalnızca 4 karakter: <code>22.7</code>. Buna <strong>payload</strong> denir. Yola çıkmadan önce iç içe zarflara girer. Her zarfın üstündeki yazıya <strong>header</strong> denir ve her biri tek bir soruya cevap verir:</p>
+  <div class="table-wrap"><table>
+    <tr><th>Zarf</th><th>Hangi soruya cevap verir?</th><th>Normal boyu</th><th>Sıkıştırılmış</th></tr>
+    <tr><td>Payload</td><td>Ölçüm kaç?</td><td>4 B</td><td>4 B</td></tr>
+    <tr><td><strong>CoAP</strong></td><td>Ne isteniyor, bu cevap hangi soruya ait?</td><td>≈ 10 B</td><td>≈ 10 B</td></tr>
+    <tr><td><strong>UDP</strong></td><td>O cihazdaki hangi program? (port numarası)</td><td>8 B</td><td>4 B</td></tr>
+    <tr><td><strong>IPv6</strong></td><td>Hangi cihaz? (dünya çapında adres)</td><td>40 B</td><td>2 B</td></tr>
+    <tr><td>Toplam</td><td></td><td>62 B</td><td>20 B</td></tr>
+  </table></div>
+  <p>En dışta radyonun kendi zarfı vardır: <strong>IEEE 802.15.4 frame</strong>. En fazla 127 byte olabilir ve bir kısmını kendisi kullanır. Hocanın örneklerinde yukarıdaki katmanlara <strong>80 byte</strong> kalır.</p>
+  <h3>6LoWPAN ne yapar?</h3>
+  <p>IPv6 büyük ağlar için tasarlandı; 40 byte'lık header'ı hocanın 80 byte'lık bütçesinin yarısını yer. <strong>6LoWPAN</strong>, IPv6 ile radyo arasında duran uyarlama katmanıdır. İki işi var:</p>
+  <ul>
+    <li><strong>Header compression:</strong> alıcının zaten bildiği ya da başka yerden çıkarabildiği alanları göndermez. İki tarafın önceden paylaştığı bilgiye (örneğin "ağın prefix'i şu") <strong>compression context</strong> denir.</li>
+    <li><strong>Fragmentation:</strong> paket yine de sığmıyorsa parçalara böler. Karşı taraf bütün parçalar gelince birleştirir. <strong>Bir parça bile kaybolursa paketin tamamı çöpe gider.</strong></li>
+  </ul>
+  <div class="box box--example">
+    <span class="box__label">Örnek · $p^N$ nereden geliyor?</span>
+    <p>108 byte'lık bir paket iki parçaya bölündü. Her parça %90 olasılıkla ulaşıyor. Paketin ulaşması için birincinin <em>ve</em> ikincinin ulaşması gerekir: $0.9 \times 0.9 = 0.81$. Üç parçada $0.9^3 \approx 0.73$. Genel hâli: parça başına olasılık $p$, parça sayısı $N$ ise $p^N$. Parça arttıkça şans hızla düşer.</p>
+  </div>
+  <h3>IPv6 adresi nasıl okunur?</h3>
+  <p><code>2001:db8:1::25</code> adresini ikiye böl:</p>
+  <ul>
+    <li><strong>Prefix</strong> (<code>2001:db8:1::/64</code>): ağın adı. Aynı ağdaki herkeste aynıdır; apartmanın adresi gibi. <code>/64</code>, ilk 64 bit demektir.</li>
+    <li><strong>Interface identifier</strong> (<code>::25</code>): cihazın o ağdaki numarası; daire numarası gibi.</li>
+  </ul>
+  <p>Ortadaki <code>::</code> "burada sıfırlar var" demenin kısa yoludur. Radyonun ayrıca kendi kısa adresi vardır, örneğin <code>0x0025</code>. Ona <strong>link-layer adresi</strong> denir ve yalnızca bir sonraki hop'a teslim için kullanılır.</p>
+  <h3>Karşına çıkacak diğer kelimeler</h3>
+  <div class="table-wrap"><table>
+    <tr><th>Kelime</th><th>Düz Türkçesi</th></tr>
+    <tr><td>TCP / UDP</td><td>TCP önce bağlantı kurar, kayıpları kendisi onarır ve daha ağırdır. UDP paketi yollar ve unutur. Sensörler UDP kullanır; onarım gerekiyorsa CoAP yapar.</td></tr>
+    <tr><td>Datagram</td><td>Tek başına yola çıkan, bağımsız paket.</td></tr>
+    <tr><td>Client / server</td><td>Client sorar, server cevaplar. CoAP'ta sensör çoğu zaman server'dır: ölçüm ondadır.</td></tr>
+    <tr><td>Publish / subscribe</td><td>Gazete aboneliği gibi: yazan yayınlar, abone olan alır, birbirlerini tanımazlar. Dağıtan aracıya <strong>broker</strong> denir.</td></tr>
+    <tr><td>Proxy</td><td>Client ile server arasında durup mesajı ikisi adına ileten aracı.</td></tr>
+    <tr><td>Handshake</td><td>Asıl veriden önce iki tarafın anlaşmak için yaptığı mesajlaşma.</td></tr>
+    <tr><td>Session / state</td><td>Bir cihazın karşı taraf hakkında hatırladığı bilgi. RAM'de yer kaplar.</td></tr>
+    <tr><td>Cache</td><td>Yakında yine gerekecek bilginin tutulduğu küçük tablo.</td></tr>
+    <tr><td>RFC 7252 gibi numaralar</td><td>İnternet standartlarının belge numarası. CoAP'ınki 7252.</td></tr>
+  </table></div>
+  <div class="box box--rule">
+    <span class="box__label">Kural · hex ve bit</span>
+    <p>1 byte = 8 bit, yani 0–255 arası bir sayı. <code>0x</code> ile başlayan sayılar 16 tabanındadır: soldaki basamağı 16 ile çarp, sağdakini ekle. <code>0x45</code> $= 4 \times 16 + 5 = 69$. A–F harfleri 10–15 demektir: <code>0xFF</code> $= 15 \times 16 + 15 = 255$.</p>
+  </div>
+  <div class="quiz" id="q-basics-multicast">
+    <p class="quiz__q">Duty-cycled bir ağda bir mesajı multicast yollamak neden unicast'ten pahalıdır?</p>
+    <button class="quiz__opt">Multicast paketin header'ı çok daha uzundur<span class="why">Boy farkı küçüktür. Fark, paketin kaç kez tekrarlandığında ve kaç node'un uyandığındadır.</span></button>
+    <button class="quiz__opt" data-correct>Bir ACK ile durulamaz: gönderen bütün aralık boyunca tekrarlar, duyan herkes uyanır<span class="why">Doğru. Unicast'te tek alıcı ACK yollayınca gönderen susar.</span></button>
+    <button class="quiz__opt">Multicast yalnızca border router'dan gönderilebilir<span class="why">Her node multicast gönderebilir.</span></button>
+  </div>
+  <div class="quiz" id="q-basics-frag">
+    <p class="quiz__q">Bir paket 3 fragment'a bölündü. İkisi ulaştı, biri kayboldu. Alıcı ne elde eder?</p>
+    <button class="quiz__opt">Paketin üçte ikisini<span class="why">6LoWPAN yarım paketi üst katmana vermez; birleştirme bütün parçaları ister.</span></button>
+    <button class="quiz__opt" data-correct>Hiçbir şey; paketin tamamı kaybolmuş sayılır<span class="why">Doğru. Bu yüzden ulaşma olasılığı $p^N$'dir ve mesajı tek frame'e sığdırmak bu kadar önemlidir.</span></button>
+    <button class="quiz__opt">Tamamını; eksik parça tahmin edilir<span class="why">Eksik parça hesaplanamaz.</span></button>
+  </div>
+</section>
 
 <section class="lsec" id="nd-cost" data-min="10">
   <h2>Neighbor Discovery ne yapar, WSN'de neden pahalı?</h2>
@@ -517,7 +593,6 @@ Client → PUBLISH   ID 0x0025, 22.8</code></pre>
     <span class="box__label">Ek · hocanın rehberinden</span>
     <ul>
       <li><strong>CONNECT</strong> client ID, keep-alive süresi ve clean-session bayrağı taşır; cevabı <strong>CONNACK</strong>'tir. PINGREQ/PINGRESP session'ı canlı tutar. Söylediği saatte uyanmayan client kayıp sayılır.</li>
-      <li>Protokolün gateway'e bıraktığı kararlar: client başına kaç mesaj saklanır, yer dolunca en eski mi en yeni mi atılır, session ne kadar tutulur, geç uyanan client'a ne yapılır.</li>
     </ul>
   </div>
   <h3>Hocanın soruları · 8</h3>
