@@ -27,7 +27,7 @@
     .w-collection-rpl-legend span { display: inline-block; margin-right: 10px; }
   </style>
 <header class="lesson-head">
-          <div class="lesson-head__meta"><span class="chip">W7</span><span class="chip chip--final">Final · B bölümü</span><span class="src">~75 dk · 13 bölüm</span></div>
+          <div class="lesson-head__meta"><span class="chip">W7</span><span class="chip chip--final">Final · B bölümü</span><span class="src">~135 dk · 13 bölüm</span></div>
           <h1>Collection tree, ETX ve RPL</h1>
           <p class="lead">Bir WSN'de veri çoğu zaman tek yöne akar: yüzlerce node'dan tek bir sink'e. Bu derste bu <em>collection</em> trafiği için bir tree'nin nasıl kurulduğunu, hangi metric'le kurulması gerektiğini (hop count mu, ETX mi), IETF'in bu iş için yazdığı RPL'in DODAG'ını, rank kuralını, Trickle timer'ı ve aşağı yönlü route'lar için storing ile non-storing mode'u göreceksin.</p>
           <p>Hocanın slaytları: <a href="https://github.com/AkdenizOS/CSE-427-Wireless-Sensor-Networks/blob/main/resources/2026-2027-fall/Week_7_WSN_Routing_I_Collection_RPL_Self_Study.pptx" target="_blank" rel="noopener">W7</a></p>
@@ -38,7 +38,7 @@
 <article class="lesson">
 
 <!-- 1 -->
-<section class="lsec" id="collection" data-min="5">
+<section class="lsec" id="collection" data-min="8">
   <h2>Collection traffic: çok kaynak, tek sink</h2>
   <div class="quiz" id="q-coll-1">
     <p class="quiz__q">Bir serada 60 sensor her dakika sıcaklık ölçüp tek bir gateway'e gönderiyor. Trafiğin baskın yönü hangisi?</p>
@@ -106,10 +106,15 @@
     <li><strong>P2P:</strong> kablosuz anahtar aynı kattaki lambaya konuşur.</li>
   </ul>
   <p><strong>Sink</strong> uygulamanın, <strong>DODAG root</strong> RPL'in, <strong>6LBR</strong> IPv6 kenarının, <strong>gateway</strong> sistemin terimidir. Çoğu zaman tek kutudurlar ama eş anlamlı değildirler.</p>
+  <h3>Hocanın soruları · 3</h3>
+  <p>Önce kendin cevapla, sonra aç. Metin hocanın rehberinden, özgün İngilizcesiyle.</p>
+  <details class="reveal"><summary>B2 · The traffic pattern RPL is optimised for is _____, many sensors to one root.</summary><div><p><b>MP2P</b> (multipoint-to-point, collection).</p></div></details>
+  <details class="reveal"><summary>B33 · Name the three traffic patterns RPL supports, with an example of each.</summary><div><p>MP2P: sensors report to the gateway. P2MP: root sends a new sampling period or actuator command. P2P: a wireless switch talks to a lamp.</p></div></details>
+  <details class="reveal"><summary>B35 · Distinguish the neighbour table from routing state, with an example of a neighbour that is not a valid parent.</summary><div><p>Neighbour table: who I can hear and link quality. Routing state: whom I use. A leaf with ETX 1.0 but no route to the root offers no progress, so it is not a parent.</p></div></details>
 </section>
 
 <!-- 2 -->
-<section class="lsec" id="sink-load" data-min="4">
+<section class="lsec" id="sink-load" data-min="6">
   <h2>Sink çevresindeki yük ve network lifetime</h2>
   <div class="quiz" id="q-load-1">
     <p class="quiz__q">24 sensor'lık bir grid'de sink köşede ve sadece 2 komşusu var. Her sensor saniyede bir packet üretiyor. Bu iki komşunun saniyede taşıdığı toplam packet en az kaçtır?</p>
@@ -152,10 +157,14 @@
     <button class="quiz__opt">Her node en fazla $2|S_1| - 1$ hop uzaklıkta olmalı<span class="why">Sınır hop sayısıyla değil, enerji verimliliği oranıyla ilgili.</span></button>
   </div>
   <!-- Kaynak: K&W §11.3.2 son paragraf (Alonso et al., spheres S_i, 2|S1|−1, 4 komşu → 7), §11.3.4 (multipath: SAR, disjoint vs braided, Shah–Rabaey), §12.1.4 (convergecast implosion) · W3 slayt 52–53 (hoca) · D&P Exercise 7.6. -->
+  <h3>Hocanın soruları · 2</h3>
+  <p>Önce kendin cevapla, sonra aç. Metin hocanın rehberinden, özgün İngilizcesiyle.</p>
+  <details class="reveal"><summary>B34 · Why do near-root nodes become bottlenecks? Give the consequence and two fixes.</summary><div><p>They forward their whole subtree, so they spend the most energy and fill queues first (energy hole). When one dies, nodes behind it lose their path. Fixes: mains-power them, add roots/border routers, aggregate in-network, give them more MAC capacity.</p></div></details>
+  <details class="reveal"><summary>B66 · A node has 9 descendants, each sending 1 packet/min. How many transmissions per minute does it make compared with a leaf?</summary><div><p>9 forwarded + 1 own = <b>10/min</b>, 10× a leaf (more with ETX > 1).</p></div></details>
 </section>
 
 <!-- 3 -->
-<section class="lsec" id="etx" data-min="7">
+<section class="lsec" id="etx" data-min="15">
   <h2>Hop count'un tuzağı ve ETX</h2>
   <div class="quiz" id="q-etx-1">
     <p class="quiz__q">A → B data PRR'ı 0.90, B → A ACK PRR'ı 0.50. A'nın bir packet'i başarıyla teslim edip ACK alması için ortalama kaç gönderim gerekir?</p>
@@ -251,10 +260,22 @@
     <button class="quiz__opt" data-correct>B<span class="why">Doğru. A ve C elenir, geriye B kalır. Final rehberi B67.</span></button>
     <button class="quiz__opt">A, ETX ve pil arasında en dengeli o<span class="why">Constraint bir denge değil, evet/hayır şartıdır; %15 bunu sağlamaz.</span></button>
   </div>
+  <h3>Hocanın soruları · 10</h3>
+  <p>Önce kendin cevapla, sonra aç. Metin hocanın rehberinden, özgün İngilizcesiyle.</p>
+  <details class="reveal"><summary>B3 · ETX = 1 / (_____ × _____).</summary><div><p><b>d_f × d_r</b>: forward and reverse delivery ratios.</p></div></details>
+  <details class="reveal"><summary>B20 · <em>True or false?</em> ETX measures signal strength.</summary><div><p><b>False.</b> It estimates transmission effort (reliability) from delivery and ACK statistics; a strong signal can still have high ETX.</p></div></details>
+  <details class="reveal"><summary>B32 · <em>True or false?</em> Path ETX is the product of link ETX values.</summary><div><p><b>False.</b> It is the sum (expected transmissions add per hop).</p></div></details>
+  <details class="reveal"><summary>B36 · Why must ETX include the reverse direction? Give a numeric example.</summary><div><p>A delivery counts only when the ACK returns; a lost ACK causes a retransmission. Broadcasts from B reach A 100 %, but A's data reaches B 90 % and ACKs come back 50 %: ETX = 1/(0.9 × 0.5) = 2.2, not 1.</p></div></details>
+  <details class="reveal"><summary>B37 · Why can hop count choose the wrong path?</summary><div><p>It treats a 50 %-loss link like a perfect one, and long links tend to be weak. 2 hops at 2.4 + 2.2 = 4.6 transmissions lose to 3 hops at 1.1 each = 3.3.</p></div></details>
+  <details class="reveal"><summary>B53 · A link delivers 95 % of data frames and 80 % of ACKs. ETX?</summary><div><p>1 / (0.95 × 0.8) = 1 / 0.76 ≈ <b>1.32</b>. Not 1/0.95 + 1/0.8.</p></div></details>
+  <details class="reveal"><summary>B54 · Path A: links 1.9 + 2.3. Path B: 1.2 + 1.1 + 1.3. Which does ETX routing prefer?</summary><div><p>A = 4.2, B = 3.6 → <b>B</b>, despite one extra hop. Hop-count routing would pick A.</p></div></details>
+  <details class="reveal"><summary>B57 · d_f = 0.6, d_r = 0.9. ETX? If each transmission costs 1 mJ and the node forwards 30 packets/min, what does this link cost per minute?</summary><div><p>ETX = 1/0.54 ≈ <b>1.85</b> → 1.85 mJ per packet × 30 ≈ <b>55.6 mJ/min</b>.</p></div></details>
+  <details class="reveal"><summary>B58 · A neighbour's broadcasts always arrive (d_f = 1.0 for its beacons), but your ACKed data succeeds with d_f = 1.0 and d_r = 0.5. ETX?</summary><div><p>1 / (1.0 × 0.5) = <b>2.0</b>: the link looks perfect from beacons but costs two transmissions per packet.</p></div></details>
+  <details class="reveal"><summary>B68 · A node picked parent P because P's DIOs arrive with strong RSSI, but many data frames to P need retries. What is wrong and what fixes it?</summary><div><p>The link is asymmetric: P's broadcasts reach the node, but ACKs (or data) fail. Use ETX from both directions (data and ACK statistics); MRHOF will then prefer a parent with a lower path ETX.</p></div></details>
 </section>
 
 <!-- 4 -->
-<section class="lsec" id="rpl-basics" data-min="6">
+<section class="lsec" id="rpl-basics" data-min="9">
   <h2>RPL: LLN, DODAG ve dört kimlik</h2>
   <div class="quiz" id="q-rpl-1">
     <p class="quiz__q">RPL'in kurduğu yapının adı neden "tree" değil de DODAG?</p>
@@ -315,10 +336,22 @@ Yukarısı  → DAO-ACK   "Kaydettim." (istenirse)</code></pre>
     <button class="quiz__opt">Kendi DIO'sunu, rank 0 ile<span class="why">Root değilse kendi DIO'sunu ancak bir DODAG'a katılıp rank hesapladıktan sonra yayar. Rank 0 da root'a ait değil (ROOT_RANK = MinHopRankIncrease).</span></button>
   </div>
   <!-- Kaynak: RFC 6550 §1, §3.1–3.2 (DODAG, RPLInstanceID, DODAGID, version, rank, grounded/floating), §3.5.1 (DAGRank), §4.1–4.3 (MP2P, P2MP, P2P), §6 (ICMPv6 type 155, code 0x00–0x03, 0x80–0x83, 0x8A), §6.3.1 (DIO alanları), §6.7.6 (DODAG Configuration option), §17 (ROOT_RANK) · W1 xml slayt 53 (Contiki ağ bileşenleri) · W5 lecture: Orchestra'da RPL control (DIO, DIS, DAO) shared cell'lerde. RFC'ler repoda değil; hoca materyali dışı. -->
+  <div class="box box--rule">
+    <span class="box__label">Ek · hocanın rehberinden</span>
+    <ul>
+      <li>OSPF ve RIP'ten farkı: RPL yukarı yön için yalnızca yerel bilgi tutar, mesaj sıklığını Trickle ile ayarlar ve optimizasyon kuralını (OF) kuruluma bırakır.</li>
+    </ul>
+  </div>
+  <h3>Hocanın soruları · 4</h3>
+  <p>Önce kendin cevapla, sonra aç. Metin hocanın rehberinden, özgün İngilizcesiyle.</p>
+  <details class="reveal"><summary>B1 · RPL control messages are ICMPv6 type _____.</summary><div><p><b>155</b>.</p></div></details>
+  <details class="reveal"><summary>B29 · <em>True or false?</em> A DODAG can contain more edges than a tree, yet the traffic at any moment still forms a tree.</summary><div><p><b>True.</b> Extra edges are backups; forwarding uses one preferred parent per node.</p></div></details>
+  <details class="reveal"><summary>B30 · <em>True or false?</em> Sink, DODAG root, 6LBR and gateway are synonyms.</summary><div><p><b>False.</b> Application, RPL, IPv6-edge and system roles; often one box, not one concept.</p></div></details>
+  <details class="reveal"><summary>B39 · Define in one line each: RPL Instance, DODAG, Rank, parent, Objective Function.</summary><div><p>Instance: one policy domain, possibly several DODAGs. DODAG: acyclic graph oriented to one root. Rank: position relative to the root under the OF. Parent: neighbour with lower Rank used as next hop. OF: rules that pick parents and compute Rank.</p></div></details>
 </section>
 
 <!-- 5 -->
-<section class="lsec" id="of" data-min="7">
+<section class="lsec" id="of" data-min="18">
   <h2>DODAG kurulumu, objective function ve hysteresis</h2>
   <div class="quiz" id="q-of-1">
     <p class="quiz__q">MRHOF'ta bir node'un mevcut parent'ı üzerinden path ETX'i 3.0. Bir komşu üzerinden 2.6 görünüyor. Önerilen ayarlarla (PARENT_SWITCH_THRESHOLD = 192, yani 1.5 ETX) ne olur?</p>
@@ -411,10 +444,32 @@ Yukarısı  → DAO-ACK   "Kaydettim." (istenirse)</code></pre>
     </ol>
   </div>
   <p><strong>İki hedef, iki RPL Instance:</strong> alarm düşük gecikme, telemetri düşük enerji istiyorsa her biri kendi OF ve metric'iyle ayrı bir Instance'ta çalışır; paketler Instance'larıyla etiketlenir.</p>
+  <div class="box box--rule">
+    <span class="box__label">Ek · hocanın rehberinden</span>
+    <ul>
+      <li>DIO, link-local multicast <code>ff02::1a</code> adresine gider (bütün RPL node'ları).</li>
+    </ul>
+  </div>
+  <h3>Hocanın soruları · 14</h3>
+  <p>Önce kendin cevapla, sonra aç. Metin hocanın rehberinden, özgün İngilizcesiyle.</p>
+  <details class="reveal"><summary>B4 · A _____ scores candidate paths; a _____ decides whether a candidate is allowed.</summary><div><p><b>metric</b>; <b>constraint</b>.</p></div></details>
+  <details class="reveal"><summary>B7 · OF0 is RFC _____; MRHOF is RFC _____.</summary><div><p><b>6552</b>; <b>6719</b>.</p></div></details>
+  <details class="reveal"><summary>B8 · The value in the DIO that names the Objective Function is the _____.</summary><div><p><b>OCP</b> (Objective Code Point): 0 for OF0, 1 for MRHOF.</p></div></details>
+  <details class="reveal"><summary>B9 · DIOs are sent to the link-local multicast address _____.</summary><div><p><b>ff02::1a</b> (all RPL nodes).</p></div></details>
+  <details class="reveal"><summary>B17 · RFC 6719 suggests a parent set size of _____ and a switch threshold of _____ ETX.</summary><div><p><b>3</b>; <b>1.5</b> (192 in ETX × 128 units).</p></div></details>
+  <details class="reveal"><summary>B24 · <em>True or false?</em> The candidate with the lowest metric always becomes the preferred parent immediately.</summary><div><p><b>False.</b> MRHOF keeps the current parent unless the improvement exceeds the switch threshold.</p></div></details>
+  <details class="reveal"><summary>B28 · <em>True or false?</em> OF0 is the same as hop-count routing.</summary><div><p><b>False.</b> Its Rank step may be stretched for poor links; it equals hop count only if every link uses the same step.</p></div></details>
+  <details class="reveal"><summary>B38 · What does hysteresis trade off? What happens with too little and too much?</summary><div><p>Stability against responsiveness. Too little: churn over noise. Too much: staying on a degrading parent too long.</p></div></details>
+  <details class="reveal"><summary>B42 · Why does RPL keep a parent set as well as a preferred parent?</summary><div><p>Backups are already validated (lower Rank, acceptable cost), so a node can switch immediately when its parent stops ACKing, without waiting for DIOs. Larger sets cost memory and link monitoring.</p></div></details>
+  <details class="reveal"><summary>B43 · Compare OF0 and MRHOF in three points.</summary><div><p>Basis: OF0 the Rank a candidate gives; MRHOF an additive path metric. Stability: MRHOF has explicit hysteresis, OF0 does not. Metric: OF0 can be link-aware via its step; MRHOF commonly uses ETX but can use other additive metrics.</p></div></details>
+  <details class="reveal"><summary>B50 · Describe how a fresh DODAG forms.</summary><div><p>Root sends a DIO; neighbours evaluate it, pick it as parent, compute Rank and start Trickle; their DIOs reach the next ring, which repeats. Each node needs only one neighbour already in the DODAG. Upward data flows immediately; downward routes follow once DAOs arrive.</p></div></details>
+  <details class="reveal"><summary>B59 · MRHOF, threshold 0.5. Current parent A: advertised 2.4, link 1.2. Candidate B: advertised 1.8, link 1.4. Switch? Then B's link improves to 1.0. With RFC 6719's 1.5 threshold?</summary><div><p>A = 3.6, B = 3.2: gap 0.4 ≤ 0.5 → <b>stay</b>. B = 2.8: gap 0.8 → <b>switch</b>. With 1.5: still <b>stay</b>.</p></div></details>
+  <details class="reveal"><summary>B67 · Candidates: A ETX 3.0 at 15 % battery, B 3.4 mains, C 2.8 at 8 %. Constraint: battery ≥ 20 %. Which parent? Without the constraint?</summary><div><p>Constraint removes A and C → <b>B</b>. Without it the metric picks <b>C</b>.</p></div></details>
+  <details class="reveal"><summary>B75 · Alarms need low latency and must avoid low-battery relays; routine telemetry wants minimum energy. How can RPL serve both?</summary><div><p>Run two RPL Instances: one with a latency metric and an energy constraint for alarms, one with MRHOF + ETX for telemetry. Packets are tagged with their Instance.</p></div></details>
 </section>
 
 <!-- 6 -->
-<section class="lsec" id="rank-loops" data-min="6">
+<section class="lsec" id="rank-loops" data-min="13">
   <h2>Rank kuralı, loop ve repair</h2>
   <div class="quiz" id="q-rank-1">
     <p class="quiz__q">Node 3'ün rank'ı 420, child'ı node 4'ün rank'ı 569. Node 3'ün parent'ı koptu ve tek komşusu node 4. Node 4'ü parent seçerse ne olur?</p>
@@ -478,10 +533,27 @@ Yukarısı  → DAO-ACK   "Kaydettim." (istenirse)</code></pre>
     <button class="quiz__opt" data-correct>Yalnızca 450<span class="why">$\lfloor 700/256 \rfloor = 2$, $\lfloor 600/256 \rfloor = 2$, $\lfloor 450/256 \rfloor = 1$. Final rehberi B65.</span></button>
     <button class="quiz__opt">Hiçbiri, fark 256'dan küçük olmamalı<span class="why">450 ile aradaki fark 250, ama DAGRank'lar 1 ve 2: ilerleme var.</span></button>
   </div>
+  <div class="box box--rule">
+    <span class="box__label">Ek · hocanın rehberinden</span>
+    <ul>
+      <li>Loop'u veri paketi de ele verir: paket, gönderenin Rank'ını bir option içinde taşır (<strong>RFC 6553</strong>). Yukarı giden bir paket daha büyük Rank'lı bir node'a varırsa ortada loop vardır; paket atılır, repair başlar.</li>
+    </ul>
+  </div>
+  <h3>Hocanın soruları · 9</h3>
+  <p>Önce kendin cevapla, sonra aç. Metin hocanın rehberinden, özgün İngilizcesiyle.</p>
+  <details class="reveal"><summary>B5 · The default MinHopRankIncrease is _____.</summary><div><p><b>256</b>.</p></div></details>
+  <details class="reveal"><summary>B6 · The root increments the DODAG _____ to order a global repair.</summary><div><p><b>Version</b>.</p></div></details>
+  <details class="reveal"><summary>B18 · Rank carried in data packets (RFC 6553) lets RPL detect _____ in the data plane.</summary><div><p><b>loops</b> (a packet going up reaching a higher Rank).</p></div></details>
+  <details class="reveal"><summary>B19 · <em>True or false?</em> Rank is the hop count to the root.</summary><div><p><b>False.</b> Rank is an ordering computed by the OF; with ETX two nodes 3 hops away can have very different Ranks.</p></div></details>
+  <details class="reveal"><summary>B25 · <em>True or false?</em> A node may choose a parent with the same Rank as its own.</summary><div><p><b>False.</b> The parent's Rank must be strictly lower; equal Rank gives no progress and can form loops.</p></div></details>
+  <details class="reveal"><summary>B40 · Explain how Rank prevents routing loops, what a node does with no legal parent, and how loops are caught in the data plane.</summary><div><p>Parents must have strictly lower Rank, so following parents always decreases Rank and cannot return to the start. With no legal parent the node detaches rather than picking a child. Data packets carry Rank (RFC 6553); a packet going up to a higher Rank reveals a loop, is dropped and triggers repair.</p></div></details>
+  <details class="reveal"><summary>B41 · Compare local repair and global repair and the cost of the latter.</summary><div><p>Local: one node switches to another parent from its parent set. Global: the root increments the Version and every node rebuilds. Global repair resets Trickle everywhere, causing a burst of DIOs and DAOs, so it is used rarely.</p></div></details>
+  <details class="reveal"><summary>B55 · Your Rank is 768. Neighbours advertise 512, 768 and 1024. Which may be your parent?</summary><div><p>Only <b>512</b>. Equal or higher Rank could create a loop.</p></div></details>
+  <details class="reveal"><summary>B65 · MinHopRankIncrease 256. You have Rank 700. Do neighbours with Rank 600 and 450 offer progress in DAGRank terms?</summary><div><p>DAGRank(700) = 2, DAGRank(600) = 2 → <b>no</b>; DAGRank(450) = 1 → <b>yes</b>.</p></div></details>
 </section>
 
 <!-- 7 -->
-<section class="lsec" id="trickle" data-min="7">
+<section class="lsec" id="trickle" data-min="17">
   <h2>Trickle timer: sakin ağda sus, değişince konuş</h2>
   <div class="quiz" id="q-tr-1">
     <p class="quiz__q">Trickle'da bir node, $c &lt; k$ olduğunda gönderir. Tek bir broadcast alanında 8 node var ve $k = 1$. Her şey tutarlıyken bir interval'de kaç DIO gönderilir (interval'ler senkronsa)?</p>
@@ -581,10 +653,25 @@ Yukarısı  → DAO-ACK   "Kaydettim." (istenirse)</code></pre>
     <button class="quiz__opt">Node hemen, beklemeden bir DIO gönderir<span class="why">Trickle tek gönderim anı olarak $t$'yi kullanır; reset'ten sonra yeni interval'in $t$'sini bekler. Hemen cevap broadcast storm'a yol açardı.</span></button>
   </div>
   <!-- Kaynak: RFC 6206 §4.1 (Imin, Imax doublings, k; 100 ms · 2^16 örneği), §4.2 (altı kural, gecikmeli cevabın gerekçesi), §5 (listen-only period) · RFC 6550 §8.3 (consistent/inconsistent listesi, unicast DIS), §8.3.1 (Imin = 2^DIOIntervalMin ms, k = 0 sonsuz), §17 (DEFAULT_DIO_INTERVAL_MIN 3 → 8 ms, DOUBLINGS 20 → 2.3 h, REDUNDANCY 10) · D&P s.295–296 (Trickle, Maté, Deluge) · örnek: 1+2+4+8+16+32 = 63 s, (3600−63)/64 = 55.27 → 6 + 55 = 61 DIO (kısmi interval'in t'si ≥ 3615 s); 8·3600 = 28 800; widget simülasyonu da 61 veriyor (node ile doğrulandı). -->
+  <h3>Hocanın soruları · 13</h3>
+  <p>Önce kendin cevapla, sonra aç. Metin hocanın rehberinden, özgün İngilizcesiyle.</p>
+  <details class="reveal"><summary>B11 · In Trickle, the send time t is random in _____ and the node sends only if _____.</summary><div><p><b>[I/2, I)</b>; <b>c &lt; k</b>.</p></div></details>
+  <details class="reveal"><summary>B12 · RPL's default DIORedundancyConstant k is _____ and DIOIntervalMin is _____ (giving Imin = 8 ms).</summary><div><p><b>10</b>; <b>3</b> (2³ ms).</p></div></details>
+  <details class="reveal"><summary>B23 · <em>True or false?</em> Trickle sends DIOs at a fixed period.</summary><div><p><b>False.</b> Intervals double while consistent, reset on inconsistency, and redundant DIOs are suppressed.</p></div></details>
+  <details class="reveal"><summary>B26 · <em>True or false?</em> Under Trickle, hearing more consistent DIOs can make a node send more.</summary><div><p><b>False.</b> Hearing more only raises c, which can only suppress.</p></div></details>
+  <details class="reveal"><summary>B27 · <em>True or false?</em> The Trickle interval doubles only if the node actually sent in that interval.</summary><div><p><b>False.</b> I doubles at the end of every interval (up to the maximum) whether or not the node sent or suppressed.</p></div></details>
+  <details class="reveal"><summary>B45 · Why does DIS exist, and why is it rate-limited?</summary><div><p>A joining or rebooted node need not wait minutes for the next DIO in a stable network. A multicast DIS makes neighbours reset Trickle, so in a dense network it causes a DIO burst; implementations send it only when needed, e.g. with no parent.</p></div></details>
+  <details class="reveal"><summary>B46 · What problem does Trickle solve, and what are its three mechanisms?</summary><div><p>A fixed DIO period is either wasteful when stable or slow to repair. Mechanisms: interval doubling while consistent, suppression when c ≥ k, and reset to Imin on inconsistency.</p></div></details>
+  <details class="reveal"><summary>B47 · Why is t chosen in the second half of the interval?</summary><div><p>The first half is listen-only: nodes that started together do not all transmit at once, and each hears others before deciding whether to suppress.</p></div></details>
+  <details class="reveal"><summary>B56 · Trickle with k = 1 hears two consistent DIOs before t. Does the node send? What happens to I?</summary><div><p>c = 2 ≥ k → <b>suppress</b>. I still <b>doubles</b> (up to the maximum).</p></div></details>
+  <details class="reveal"><summary>B60 · Trickle, Imin 1 s, max 16 s, k = 2. Heard before t in successive intervals: 3, 1, 0, 2 consistent DIOs, then a new Version. Actions and intervals?</summary><div><p>I = 1: c 3 → suppress → 2. I = 2: c 1 → send → 4. I = 4: c 0 → send → 8. I = 8: c 2 → suppress → 16. New Version → <b>reset to 1 s</b>.</p></div></details>
+  <details class="reveal"><summary>B61 · Maximum Trickle interval for RPL defaults (Imin 8 ms, 20 doublings)? For Imin 4 s with 6 doublings?</summary><div><p>8 ms × 2²⁰ ≈ 8,389 s ≈ <b>2.3 h</b>. 4 s × 2⁶ = <b>256 s</b>.</p></div></details>
+  <details class="reveal"><summary>B62 · Stable network, Imin 1 s, 6 doublings, no suppression. At most how many DIOs does a node send in the first 127 s?</summary><div><p>Intervals 1 + 2 + 4 + 8 + 16 + 32 + 64 = 127 s → <b>7 DIOs</b> at most (one per interval).</p></div></details>
+  <details class="reveal"><summary>B69 · After a battery change a node takes minutes to rejoin a stable network. Why, and what should it do?</summary><div><p>Trickle intervals have grown toward the maximum, so the next DIO may be far away. The node sends a DIS, making neighbours reset Trickle (multicast) or reply directly (unicast).</p></div></details>
 </section>
 
 <!-- 8 -->
-<section class="lsec" id="downward" data-min="7">
+<section class="lsec" id="downward" data-min="19">
   <h2>Downward route: DAO, storing ve non-storing</h2>
   <div class="quiz" id="q-down-1">
     <p class="quiz__q">Upward route'lar DIO ile kuruldu. Root, derindeki node 9'a bir komut göndermek istiyor. Neden DIO'lar yetmez?</p>
@@ -663,10 +750,36 @@ Yukarısı  → DAO-ACK   "Kaydettim." (istenirse)</code></pre>
     <button class="quiz__opt">MOP 0: downward route gerekmez<span class="why">Ancak ağa hiç komut ya da sorgu gönderilmeyecekse. Burada root komut gönderecek, yani downward route gerekiyor.</span></button>
   </div>
   <!-- Kaynak: RFC 6550 §4.2 (P2MP), §4.3 (P2P ortak ata), §6.3.1 (MOP tablosu, Şekil 15), §6.4.3 (No-Path DAO), §9.1–9.2 (DAO parent, link-local vs global adres, storing'de bütün non-root non-leaf node'lar saklar, non-storing'de root), §9.7 (non-storing: DAO root'a, transit info'da parent), §9.8 (storing) · RFC 6554 §2–3 (SRH format, CmprI/CmprE/Pad, type 3, IPv6-in-IPv6) · W1 xml slayt 14 ("Where does this state live?") · W5 (RPL control shared cell) · widget sayıları node + python ile doğrulandı. -->
+  <div class="box box--rule">
+    <span class="box__label">Ek · hocanın rehberinden</span>
+    <ul>
+      <li>Root, DIO'daki <strong>DTSN</strong>'i artırarak herkesten DAO'sunu yenilemesini ister. DAO'daki <strong>path sequence</strong> hangi bilginin daha yeni olduğunu gösterir.</li>
+      <li>Source Routing Header yolla büyür: 6 hop'luk bir yol 20–50 B ekleyebilir ve fragmentation'a yol açabilir.</li>
+      <li>Node parent değiştirip eski route silinmezse paketler eski parent'ta kaybolur (<strong>black hole</strong>). Çok P2P trafiği olan ağlar için bir seçenek de P2P-RPL'dir (RFC 6997).</li>
+    </ul>
+  </div>
+  <h3>Hocanın soruları · 16</h3>
+  <p>Önce kendin cevapla, sonra aç. Metin hocanın rehberinden, özgün İngilizcesiyle.</p>
+  <details class="reveal"><summary>B10 · A DAO with lifetime 0 that withdraws a route is a _____ DAO.</summary><div><p><b>No-Path</b>.</p></div></details>
+  <details class="reveal"><summary>B13 · MOP _____ is non-storing mode; MOP _____ is storing mode without multicast.</summary><div><p><b>1</b>; <b>2</b>.</p></div></details>
+  <details class="reveal"><summary>B14 · In non-storing mode the root carries the downward path in a _____ (RFC 6554).</summary><div><p><b>Source Routing Header</b>.</p></div></details>
+  <details class="reveal"><summary>B15 · The route used divided by the best available route is the _____.</summary><div><p><b>path stretch</b>.</p></div></details>
+  <details class="reveal"><summary>B21 · <em>True or false?</em> DIO messages build downward routes.</summary><div><p><b>False.</b> DIOs build and maintain the upward DODAG; DAOs advertise downward reachability.</p></div></details>
+  <details class="reveal"><summary>B22 · <em>True or false?</em> Non-storing mode means there is no downward routing.</summary><div><p><b>False.</b> The root source-routes downward using the topology learnt from DAOs. MOP 0 is the mode without downward routes.</p></div></details>
+  <details class="reveal"><summary>B31 · <em>True or false?</em> Upward routing state grows with the size of the network.</summary><div><p><b>False.</b> Each node needs only its preferred parent (plus a small parent set). Downward state grows.</p></div></details>
+  <details class="reveal"><summary>B44 · Give the job and direction of DIO, DIS, DAO and DAO-ACK.</summary><div><p>DIO: advertise DODAG info, multicast outward, builds upward routes. DIS: ask neighbours to advertise, multicast or unicast. DAO: advertise reachability, unicast upward to the parent (storing) or root (non-storing), builds downward routes. DAO-ACK: confirm a DAO when requested, back down.</p></div></details>
+  <details class="reveal"><summary>B48 · Compare storing and non-storing mode: where state lives, headers, pressure point, P2P.</summary><div><p>Storing: routes in every router for its subtree, small headers, RAM pressure near the root, P2P turns at the common ancestor. Non-storing: only the root keeps child–parent pairs, Source Routing Header grows with depth, root memory and header size are the pressure, P2P goes via the root.</p></div></details>
+  <details class="reveal"><summary>B49 · Why is the MOP set by the root and identical for the whole DODAG?</summary><div><p>If some routers stored routes and others did not, downward forwarding would break midway. A node that cannot support the MOP may join only as a leaf.</p></div></details>
+  <details class="reveal"><summary>B63 · Storing mode: a router has 150 descendants at 25 bytes per entry and 10 KB of RAM. Table size and share of RAM?</summary><div><p>150 × 25 = <b>3,750 B ≈ 3.75 KB</b>, about <b>37 %</b> of RAM.</p></div></details>
+  <details class="reveal"><summary>B64 · X and Y share ancestor A one hop above both; A's parent is the root. Hops for X → Y in storing and in non-storing mode?</summary><div><p>Storing: X → A → Y = <b>2</b>. Non-storing: X → A → R → A → Y = <b>4</b> (stretch 2 relative to storing).</p></div></details>
+  <details class="reveal"><summary>B70 · Node D moves from parent A to parent B in storing mode; commands to D are lost for a while. Explain and fix.</summary><div><p>A and the root still route D via A. D's new DAO via B installs the new route; a No-Path DAO via A removes the old one, and lifetimes expire it if that is lost. Until then packets for D black-hole at A.</p></div></details>
+  <details class="reveal"><summary>B71 · A meter network has routers with 10 KB RAM, a Linux border router, and mostly upward traffic with occasional commands. Which MOP?</summary><div><p><b>Non-storing (MOP 1):</b> routers keep no downward tables, the powerful root holds the map and source-routes the rare commands.</p></div></details>
+  <details class="reveal"><summary>B72 · Wireless switches control lamps on the same floor; commands take a long detour through the root. Explain and give options.</summary><div><p>Path stretch: P2P goes up to a common ancestor (the root in non-storing mode). Options: storing mode to turn at the common ancestor, root placement, P2P-RPL (RFC 6997).</p></div></details>
+  <details class="reveal"><summary>B76 · In a deep non-storing network, downward packets to far nodes start to fragment. Why, and what are the options?</summary><div><p>The Source Routing Header grows with each hop (a 6-hop path can add 20–50 B). Options: storing mode, more border routers/roots to reduce depth, shorter payloads.</p></div></details>
 </section>
 
 <!-- 9 -->
-<section class="lsec" id="churn" data-min="6">
+<section class="lsec" id="churn" data-min="10">
   <h2>Ağ kurulduktan sonra: churn, darboğaz ve repair burst</h2>
   <p>Loglarda birkaç saniyede bir DAO ve sürekli DIO reset'i görüyorsun. İki aday parent'ın ETX'i 2.10 ve 2.04. Hiçbir node bozuk değil. Ne oluyor?</p>
   <div class="box box--rule">
@@ -703,6 +816,13 @@ Yukarısı  → DAO-ACK   "Kaydettim." (istenirse)</code></pre>
     <button class="quiz__opt">2 ve 2<span class="why">Non-storing'de A'nın downward tablosu yoktur; paketi root'a kadar çıkarmak zorundadır.</span></button>
     <button class="quiz__opt">4 ve 4<span class="why">Storing'de A, Y'yi tanır ve paketi kendisinde döndürür.</span></button>
   </div>
+  <h3>Hocanın soruları · 5</h3>
+  <p>Önce kendin cevapla, sonra aç. Metin hocanın rehberinden, özgün İngilizcesiyle.</p>
+  <details class="reveal"><summary>B16 · Frequent switching of the preferred parent over tiny metric differences is _____.</summary><div><p><b>parent churn</b>.</p></div></details>
+  <details class="reveal"><summary>B51 · What does one parent switch trigger, how do you spot churn, and how do you fix it?</summary><div><p>A Rank change, Trickle reset and DIOs, children re-evaluating, new DAOs and No-Path DAOs, possibly lost queued packets. Spot it by frequent DAOs and DIO resets and candidate ETX values within a few percent. Fix: more hysteresis, smoother ETX, limit switch frequency.</p></div></details>
+  <details class="reveal"><summary>B52 · Name the four questions that separate RPL concepts.</summary><div><p>What is measured (link evidence, ETX)? What is advertised (DIO, DAO)? What is selected (parent, by the OF)? Where is state stored (parent set, neighbour table, downward routes per MOP)?</p></div></details>
+  <details class="reveal"><summary>B73 · Logs show DAOs every few seconds and constant DIO resets; candidate ETX values differ by about 3 %. Diagnosis and fix?</summary><div><p>Parent churn. Increase the switch threshold (hysteresis), smooth ETX more, and limit how often a node may switch.</p></div></details>
+  <details class="reveal"><summary>B74 · After the root incremented the Version, near-root nodes dropped data for a minute. Explain.</summary><div><p>Global repair resets Trickle everywhere: DIO bursts collide, DAOs converge on the root, and near-root queues overflow. Avoid unnecessary global repairs, use sensible Imin, rate-limit DAOs, give near-root nodes more capacity.</p></div></details>
 </section>
 
 <!-- 10 -->

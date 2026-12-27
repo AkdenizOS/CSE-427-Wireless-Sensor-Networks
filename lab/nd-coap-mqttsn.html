@@ -17,7 +17,7 @@
   .w-nd-ctl output { font-family: 'JetBrains Mono', monospace; min-width: 4.5ch; }
 </style>
 <header class="lesson-head">
-  <div class="lesson-head__meta"><span class="chip">W6 · slayt 32–60</span><span class="chip chip--final">Final · A bölümü</span><span class="src">~75 dk · 11 bölüm</span></div>
+  <div class="lesson-head__meta"><span class="chip">W6 · slayt 32–60</span><span class="chip chip--final">Final · A bölümü</span><span class="src">~130 dk · 11 bölüm</span></div>
   <h1>Neighbor Discovery, CoAP ve MQTT-SN</h1>
   <p class="lead">Yeni açılan bir sıcaklık sensörü ağa katılıyor. Önce kimsenin kullanmadığı bir adres almalı, sonra ölçümünü bir uygulamaya ulaştırmalı. Bunu pilini bitirmeden nasıl yapar?</p>
   <p>Hocanın slaytları: <a href="https://github.com/AkdenizOS/CSE-427-Wireless-Sensor-Networks/blob/main/resources/2026-2027-fall/Week_6_WSN_Naming_Addressing_6LoWPAN_Self_Study.pptx" target="_blank" rel="noopener">W6, slayt 32–60</a></p>
@@ -27,7 +27,7 @@
 
 <article class="lesson">
 
-<section class="lsec" id="nd-cost" data-min="6">
+<section class="lsec" id="nd-cost" data-min="10">
   <h2>Neighbor Discovery ne yapar, WSN'de neden pahalı?</h2>
   <p>Ev ağında yeni bir cihaz herkese birden seslenir: "Bu adresi kullanan var mı?" Kablolu ağda bu ucuzdur. Uyuyan sensörlerin olduğu ağda aynı soru kaç node'u boşuna uyandırır, kaçı soruyu hiç duymaz?</p>
   <div class="box box--rule">
@@ -59,9 +59,16 @@
     <button class="quiz__opt" data-correct>Hiçbir şeyi: sahibi uyuyor veya soruyu duymamış olabilir<span class="why">Doğru. 6LoWPAN ND bu yüzden soruyu herkese değil, kaydı tutan router'a sorar.</span></button>
     <button class="quiz__opt">Router'ın kapalı olduğunu<span class="why">DAD sorusu router'a değil, adresin olası sahiplerine yöneliktir.</span></button>
   </div>
+  <h3>Hocanın soruları · 5</h3>
+  <p>Önce kendin cevapla, sonra aç. Metin hocanın rehberinden, özgün İngilizcesiyle.</p>
+  <details class="reveal"><summary>A1 · The five ICMPv6 messages of classic ND are RS, RA, NS, NA and _____.</summary><div><p><b>Redirect</b>.</p></div></details>
+  <details class="reveal"><summary>A2 · Before using an address, IPv6 checks that nobody else uses it with _____.</summary><div><p><b>Duplicate Address Detection (DAD)</b>.</p></div></details>
+  <details class="reveal"><summary>A3 · Building an address from an advertised prefix plus your own interface identifier is called _____.</summary><div><p><b>SLAAC</b> (Stateless Address Autoconfiguration).</p></div></details>
+  <details class="reveal"><summary>A31 · List the seven jobs of IPv6 Neighbor Discovery.</summary><div><p>Router discovery, prefix discovery, address resolution, neighbour reachability detection, address autoconfiguration (SLAAC), Duplicate Address Detection, redirect.</p></div></details>
+  <details class="reveal"><summary>A32 · Give three reasons classic ND is expensive on a duty-cycled LLN.</summary><div><p>Any three: sleeping nodes miss multicasts unless repeated or flooded; one multicast wakes many uninterested nodes; links are asymmetric or non-transitive, so "the link" is ill-defined; RAM holds few neighbour entries; periodic multicast RAs drain batteries; multicast DAD may not reach the owner of the address.</p></div></details>
 </section>
 
-<section class="lsec" id="nd-register" data-min="8">
+<section class="lsec" id="nd-register" data-min="19">
   <h2>Sormak yerine kaydolmak: 6LN, 6LR, 6LBR</h2>
   <p>6LoWPAN ND'nin fikri: adresi herkese sorma, <strong>bir router'a kaydettir</strong>. Merkezde tek bir liste varsa kopya da orada yakalanır.</p>
   <div class="box box--rule">
@@ -112,9 +119,25 @@
     <button class="quiz__opt">Adı<span class="why">"Oda 301 sıcaklığı" hangi yoldan giderse gitsin aynı addır.</span></button>
     <button class="quiz__opt" data-correct>Yalnızca route'u (next hop)<span class="why">Doğru. Ad, adres ve route üç ayrı şeydir. Final rehberi A50.</span></button>
   </div>
+  <h3>Hocanın soruları · 14</h3>
+  <p>Önce kendin cevapla, sonra aç. Metin hocanın rehberinden, özgün İngilizcesiyle.</p>
+  <details class="reveal"><summary>A4 · In 6LoWPAN ND a node registers its address with an NS carrying an _____ option.</summary><div><p><b>ARO / EARO</b> (Extended Address Registration Option, RFC 8505).</p></div></details>
+  <details class="reveal"><summary>A5 · For a network-wide duplicate check the 6LR sends a _____ to the 6LBR and receives a _____.</summary><div><p><b>DAR</b> (Duplicate Address Request) and <b>DAC</b> (Duplicate Address Confirmation); EDAR/EDAC in RFC 8505.</p></div></details>
+  <details class="reveal"><summary>A6 · The 6LoWPAN ND role that connects the low-power network to another IPv6 network is the _____.</summary><div><p><b>6LBR</b> (6LoWPAN Border Router).</p></div></details>
+  <details class="reveal"><summary>A7 · A registration that is not renewed before its _____ runs out is removed automatically.</summary><div><p><b>lifetime</b>.</p></div></details>
+  <details class="reveal"><summary>A18 · <em>True or false?</em> 6LoWPAN ND keeps multicast DAD but sends it less often.</summary><div><p><b>False.</b> It replaces multicast DAD with unicast registration to a 6LR, checked network-wide at the 6LBR (DAR/DAC).</p></div></details>
+  <details class="reveal"><summary>A19 · <em>True or false?</em> 6LN, 6LR and 6LBR must be three different devices.</summary><div><p><b>False.</b> They are logical roles: a mains-powered relay can be a 6LN and a 6LR at once; in a single-hop star the 6LBR is the only router.</p></div></details>
+  <details class="reveal"><summary>A33 · Why does 6LoWPAN ND use address registration instead of multicast DAD?</summary><div><p>Multicast is expensive and unreliable when nodes sleep. Registration is unicast to a 6LR and checked once at the 6LBR, giving bounded, stateful, reliable duplicate detection; the 6LR also learns who owns which address (replacing multicast address resolution).</p></div></details>
+  <details class="reveal"><summary>A34 · Describe the four messages of a network-wide address registration and who sends each.</summary><div><p>6LN → 6LR: NS with EARO (address, unique ID, lifetime). 6LR → 6LBR: DAR. 6LBR → 6LR: DAC with success or duplicate. 6LR → 6LN: NA with the status.</p></div></details>
+  <details class="reveal"><summary>A35 · Why does a registration carry a lifetime? What is the trade-off between short and long lifetimes?</summary><div><p>Expiry bounds memory, cleans up after failed or departed nodes, allows address reuse and avoids permanent stale routes. Short lifetimes clean up quickly but cost more re-registration traffic; long lifetimes save energy but leave stale state longer.</p></div></details>
+  <details class="reveal"><summary>A36 · What is neighbour-table exhaustion? Give three defences.</summary><div><p>Spoofed addresses, stale entries, fast mobility or half-finished exchanges fill a node's small neighbour cache so legitimate nodes cannot register. Defences: bound table sizes, expire stale registrations, authenticate control messages (e.g. RFC 8928).</p></div></details>
+  <details class="reveal"><summary>A37 · What can a Router Advertisement carry, and how are RAs sent in 6LoWPAN ND?</summary><div><p>Prefixes, default-router availability, address-configuration parameters, compression contexts and lifetimes. They are sent in reply to a unicast Router Solicitation rather than as periodic multicast.</p></div></details>
+  <details class="reveal"><summary>A50 · A node switches to a new RPL parent. Which changes: its name, its IPv6 address, or its route?</summary><div><p>The route (and next hop). The name is unchanged and the IPv6 address normally stays the same while the prefix and border router stay the same.</p></div></details>
+  <details class="reveal"><summary>A68 · A 6LR's neighbour table fills with registrations for addresses no real node uses; new sensors cannot join. Diagnose and defend.</summary><div><p>Neighbour-table exhaustion via spoofed registrations. Bound table size, give registrations short lifetimes so stale entries expire, authenticate registrations (RFC 8928 address-protected ND or link-layer security), rate-limit new registrations per neighbour.</p></div></details>
+  <details class="reveal"><summary>A69 · A node's registration returns a duplicate status. What happened and what must the node do?</summary><div><p>The 6LBR's table already holds that address for a different unique ID, so the DAC says duplicate and the 6LR's NA carries the failure. The node must configure another address and register again.</p></div></details>
 </section>
 
-<section class="lsec" id="coap-model" data-min="6">
+<section class="lsec" id="coap-model" data-min="10">
   <h2>CoAP: node'un üstündeki kaynağa adres vermek</h2>
   <p><strong>CoAP</strong> (Constrained Application Protocol), HTTP'nin request/response fikrini UDP üzerine ve 4 byte'lık binary bir header'a sığdırır. Sıcaklığı okumak için:</p>
 <pre><code>GET coap://[2001:db8:1::25]/sensors/temperature
@@ -148,9 +171,16 @@
     <button class="quiz__opt">0x41<span class="why">Class'ı 16 ile çarpmışsın. Detail 5 bit, yani class $2^5 = 32$ ile çarpılır.</span></button>
     <button class="quiz__opt" data-correct>129<span class="why">$4 \times 32 + 1 = 129$ (0x81). Final rehberi A51.</span></button>
   </div>
+  <h3>Hocanın soruları · 5</h3>
+  <p>Önce kendin cevapla, sonra aç. Metin hocanın rehberinden, özgün İngilizcesiyle.</p>
+  <details class="reveal"><summary>A23 · <em>True or false?</em> POST is idempotent, so retransmitting it is always safe.</summary><div><p><b>False.</b> Two POSTs may create two records; GET, PUT and DELETE are idempotent.</p></div></details>
+  <details class="reveal"><summary>A28 · <em>True or false?</em> The path in coap://[2001:db8:1::25]/sensors/temperature is the route packets take.</summary><div><p><b>False.</b> The path names a resource on that endpoint; routing decides how to reach the endpoint.</p></div></details>
+  <details class="reveal"><summary>A51 · Compute the CoAP code byte for 2.04 Changed, 4.01 Unauthorized and 5.03 Service Unavailable.</summary><div><p>class × 32 + detail: 2 × 32 + 4 = <b>68</b>; 4 × 32 + 1 = <b>129</b>; 5 × 32 + 3 = <b>163</b>.</p></div></details>
+  <details class="reveal"><summary>A52 · A capture shows CoAP code bytes 0x45 and 0x84. Which codes are they?</summary><div><p>0x45 = 69 = 2 × 32 + 5 → <b>2.05 Content</b>. 0x84 = 132 = 4 × 32 + 4 → <b>4.04 Not Found</b>.</p></div></details>
+  <details class="reveal"><summary>A53 · What is the code byte of a PUT request?</summary><div><p>PUT = 0.03 → 0 × 32 + 3 = <b>3</b>.</p></div></details>
 </section>
 
-<section class="lsec" id="coap" data-min="9">
+<section class="lsec" id="coap" data-min="16">
   <h2>CoAP mesajı: CON, NON, Message ID ve Token</h2>
   <div class="box box--rule">
     <span class="box__label">Kural · mesaj biçimi (RFC 7252 §3)</span>
@@ -202,9 +232,20 @@ ACK  (12 B): 62 45 12 34 5a 01 c0 ff 32 33 2e 34</code></pre>
     <button class="quiz__opt">Mesajı atmalı, çünkü Message ID GET'inkiyle aynı değil<span class="why">Message ID sadece ACK/RST'yi CON/NON ile eşler. Request ile response'u Token eşler.</span></button>
     <button class="quiz__opt">GET'i yeniden göndermeli, çünkü ilk ACK boştu<span class="why">Boş ACK, GET'in vardığını söyledi; retransmission durdu. Yeniden göndermek gereksiz trafik.</span></button>
   </div>
+  <h3>Hocanın soruları · 9</h3>
+  <p>Önce kendin cevapla, sonra aç. Metin hocanın rehberinden, özgün İngilizcesiyle.</p>
+  <details class="reveal"><summary>A9 · The fixed CoAP header is _____ bytes; the Token is 0 to _____ bytes.</summary><div><p><b>4</b> bytes; <b>8</b> bytes.</p></div></details>
+  <details class="reveal"><summary>A10 · The byte that separates CoAP options from the payload is _____.</summary><div><p><b>0xFF</b> (payload marker).</p></div></details>
+  <details class="reveal"><summary>A11 · A CoAP response carried inside the ACK is a _____ response.</summary><div><p><b>piggybacked</b>.</p></div></details>
+  <details class="reveal"><summary>A20 · <em>True or false?</em> A Non-confirmable (NON) CoAP request cannot receive a response.</summary><div><p><b>False.</b> NON only means the message itself needs no ACK; the server can still answer.</p></div></details>
+  <details class="reveal"><summary>A21 · <em>True or false?</em> A retransmitted CON reuses the same Message ID.</summary><div><p><b>True.</b> That is how the server detects the duplicate and resends its reply instead of executing twice.</p></div></details>
+  <details class="reveal"><summary>A22 · <em>True or false?</em> In a separate response, the late response reuses the request's Message ID.</summary><div><p><b>False.</b> It has a new Message ID and the same Token.</p></div></details>
+  <details class="reveal"><summary>A38 · Explain the different jobs of the CoAP Message ID and Token using a separate response.</summary><div><p>Client sends CON GET (MID 0x1234, Token A1). Server sends an empty ACK with MID 0x1234: this matches and stops the retransmissions (Message ID = which exchange). Later the server sends CON 2.05 with a new MID 0x5678 but Token A1: the client matches the answer to its request by Token, and ACKs MID 0x5678.</p></div></details>
+  <details class="reveal"><summary>A39 · When does a server use a separate response, and why must it send an empty ACK first?</summary><div><p>When it cannot answer within the ACK timeout (waking a sensor, measuring, asking another device, proxying). The empty ACK stops the client retransmitting every few seconds, which would waste energy and risk duplicate processing.</p></div></details>
+  <details class="reveal"><summary>A55 · Size of GET /t with a 1-byte token and no payload? Compare with GET /sensors/temperature with the same token.</summary><div><p>/t: 4 + 1 + (1 + 1) = <b>7 bytes</b>. /sensors/temperature: 4 + 1 + (1 + 7) + (1 + 11) = <b>25 bytes</b>. Short names save 18 bytes.</p></div></details>
 </section>
 
-<section class="lsec" id="coap-retry" data-min="6">
+<section class="lsec" id="coap-retry" data-min="9">
   <h2>Kaybolan CON: ne zaman yeniden, ne zaman vazgeç?</h2>
   <p>Gateway yeniden başladı ve 100 sensörün ACK'i aynı anda kayboldu. Hepsi tam 2 saniye sonra yeniden gönderirse ne olur?</p>
     <p>100 CON aynı anda havaya çıkar, çarpışır, çoğu yine kaybolur ve 2 saniye sonra aynı sahne tekrarlanır. Gateway ayağa kalkmış olsa bile ağ kendi kendini boğar.</p>
@@ -231,9 +272,14 @@ ACK  (12 B): 62 45 12 34 5a 01 c0 ff 32 33 2e 34</code></pre>
     <span class="box__label">Tuzak · her ölçümü CON yapmak</span>
     <p>CON, kesinti sırasında yükü katlar. Sık ve kaybı önemsiz ölçümler NON, komut ve alarmlar CON olsun.</p>
   </div>
+  <h3>Hocanın soruları · 3</h3>
+  <p>Önce kendin cevapla, sonra aç. Metin hocanın rehberinden, özgün İngilizcesiyle.</p>
+  <details class="reveal"><summary>A40 · Why is the initial CoAP retransmission timeout randomised?</summary><div><p>So nodes that lost their ACKs at the same moment (e.g. a gateway restart) do not all retry at the same instant and collide again. T₀ is random in [2, 3] s.</p></div></details>
+  <details class="reveal"><summary>A54 · A CON is sent with T₀ = 2.5 s and never acknowledged. When are the retries sent and when does the sender give up?</summary><div><p>Timeouts 2.5, 5, 10, 20, 40 s. Retries at <b>2.5, 7.5, 17.5 and 37.5 s</b>; give up at 2.5 × (1 + 2 + 4 + 8 + 16) = <b>77.5 s</b>.</p></div></details>
+  <details class="reveal"><summary>A66 · A gateway reboots; 100 sensors lose their ACKs at the same moment and their CON retries collide repeatedly. Explain and fix.</summary><div><p>Identical timers would retry in lock-step. CoAP randomises T₀ in [2, 3] s and doubles it, spreading retries. Also send routine readings as NON so only commands and alarms are confirmable, reducing outage load.</p></div></details>
 </section>
 
-<section class="lsec" id="coap-observe" data-min="8">
+<section class="lsec" id="coap-observe" data-min="16">
   <h2>Observe, Block-Wise ve discovery</h2>
   <p>Sıcaklık iki saatte 10 kez değişiyor ama client 30 saniyede bir soruyor. Kaç mesaj boşa gidiyor?</p>
   <div class="box box--example">
@@ -282,9 +328,29 @@ PUT /fw  Block1: num 11, more 0,  92 B  →   ← 2.04 Changed</code></pre>
     <button class="quiz__opt" data-correct>≈ 0.15<span class="why">$0.9^{18} \approx 0.15$. Block-Wise bu yüzden var. Final rehberi A62.</span></button>
     <button class="quiz__opt">0<span class="why">$1 - 18 \times 0.1$ gibi bir çıkarma yapılmaz; olasılıklar çarpılır.</span></button>
   </div>
+  <div class="box box--rule">
+    <span class="box__label">Ek · hocanın rehberinden</span>
+    <ul>
+      <li><strong>Observe'dan çıkmak:</strong> kayıt <code>Observe = 0</code> ile açılır, <code>Observe = 1</code> ya da bir RST ile kapanır. Server arada bir CON bildirim yollar; ACK gelmezse client'ın gittiğini anlar.</li>
+      <li><strong>Discovery'nin adları:</strong> CoRE Link Format RFC 6690'dır. <code>ct</code> içerik biçimini, <code>sz</code> boyutu söyler; <code>?rt=temperature</code> ile süzersin. Büyük sistemlerde node'lar tek tek sorulmaz, kaynaklar bir <strong>Resource Directory</strong>'de toplanır (RFC 9176).</li>
+      <li>Bütün CoAP node'larının multicast adresi <code>ff02::fd</code>'dir. Cevaplardan önceki rastgele beklemenin adı <strong>leisure</strong>.</li>
+    </ul>
+  </div>
+  <h3>Hocanın soruları · 10</h3>
+  <p>Önce kendin cevapla, sonra aç. Metin hocanın rehberinden, özgün İngilizcesiyle.</p>
+  <details class="reveal"><summary>A12 · CoAP's default discovery resource is _____.</summary><div><p><b>/.well-known/core</b> (CoRE Link Format, RFC 6690).</p></div></details>
+  <details class="reveal"><summary>A13 · The Block-Wise option for a large response body is _____; for a large request body it is _____.</summary><div><p><b>Block2</b>; <b>Block1</b>.</p></div></details>
+  <details class="reveal"><summary>A24 · <em>True or false?</em> Observe guarantees the client receives every intermediate value.</summary><div><p><b>False.</b> Notifications are best effort; the client ends with the latest value (eventual consistency).</p></div></details>
+  <details class="reveal"><summary>A29 · <em>True or false?</em> Multicast CoAP requests are normally Confirmable.</summary><div><p><b>False.</b> They are NON: a group cannot usefully ACK.</p></div></details>
+  <details class="reveal"><summary>A41 · Compare polling with Observe. When is polling still the better choice?</summary><div><p>Polling repeats a request and response each time, waking both ends, wasteful when the value rarely changes. Observe registers once and the server pushes changes, but best effort. Polling suits a client that needs strict control of sampling times or every sample at fixed instants.</p></div></details>
+  <details class="reveal"><summary>A42 · Why is Block-Wise Transfer better than sending one large fragmented datagram?</summary><div><p>Each block is its own exchange that fits one frame; a lost block is resent alone. In one fragmented datagram any lost fragment kills the whole datagram (pᴺ), and payloads above 1280 bytes cannot be one IPv6 datagram anyway.</p></div></details>
+  <details class="reveal"><summary>A43 · What is response implosion and how is it mitigated?</summary><div><p>Many servers answering a multicast request simultaneously, colliding and congesting the network. Mitigation: random response delay (leisure period) and suppressing responses that carry nothing relevant.</p></div></details>
+  <details class="reveal"><summary>A56 · A 1,500-byte firmware image is uploaded with SZX = 3. Which option, what block size, how many blocks, and how big is the last one?</summary><div><p>Block1 (request body). Size 2<sup>3+4</sup> = 128 bytes. ⌈1500/128⌉ = <b>12 blocks</b>; last = 1500 − 11 × 128 = <b>92 bytes</b>.</p></div></details>
+  <details class="reveal"><summary>A57 · A client polls a temperature every 30 s for 2 hours; the value changes 10 times. Count messages for polling and for Observe.</summary><div><p>Polling: 240 requests + 240 responses = <b>480</b>. Observe: 1 registration + 1 initial response + 10 notifications = <b>12</b>.</p></div></details>
+  <details class="reveal"><summary>A62 · A 1,280-byte datagram needs about 18 fragments. Probability it arrives at p = 0.95 and p = 0.9 per fragment?</summary><div><p>0.95¹⁸ ≈ <b>0.40</b>; 0.9¹⁸ ≈ <b>0.15</b>.</p></div></details>
 </section>
 
-<section class="lsec" id="security-budget" data-min="7">
+<section class="lsec" id="security-budget" data-min="13">
   <h2>DTLS, OSCORE ve 80 byte'lık bütçe</h2>
   <div class="table-wrap"><table>
     <tr><th></th><th>DTLS</th><th>OSCORE</th></tr>
@@ -327,9 +393,24 @@ PUT /fw  Block1: num 11, more 0,  92 B  →   ← 2.04 Changed</code></pre>
     <button class="quiz__opt" data-correct>OSCORE'a geçmek, kaynak adını ve token'ı kısaltmak<span class="why">Doğru: $66 + 13 = 79 \le 80$. Header compression açık kalsın ve gerçek güvenlik ayarıyla ölç. Final rehberi A67.</span></button>
     <button class="quiz__opt">Bütün mesajları CON yapmak<span class="why">Retry, parçalanmış datagram'ı yeniden ve yine parçalanmış gönderir; yük artar.</span></button>
   </div>
+  <div class="box box--rule">
+    <span class="box__label">Ek · hocanın rehberinden</span>
+    <ul>
+      <li>OSCORE'un korumayı koyduğu biçimin adı <strong>COSE</strong>'dir; şifreli nesne, CoAP mesajının OSCORE option'ıyla birlikte taşınır.</li>
+    </ul>
+  </div>
+  <h3>Hocanın soruları · 7</h3>
+  <p>Önce kendin cevapla, sonra aç. Metin hocanın rehberinden, özgün İngilizcesiyle.</p>
+  <details class="reveal"><summary>A8 · CoAP over DTLS uses the scheme _____ and UDP port _____.</summary><div><p><b>coaps</b> and <b>5684</b> (plain coap: 5683).</p></div></details>
+  <details class="reveal"><summary>A17 · OSCORE protects the CoAP _____ itself, while DTLS protects the transport _____.</summary><div><p><b>message</b> (object); <b>channel</b> (connection between endpoints).</p></div></details>
+  <details class="reveal"><summary>A27 · <em>True or false?</em> DTLS protection survives a CoAP–HTTP proxy.</summary><div><p><b>False.</b> DTLS ends at the proxy, which sees plaintext. OSCORE survives proxies.</p></div></details>
+  <details class="reveal"><summary>A30 · <em>True or false?</em> Turning on OSCORE can bring a 66-byte CoAP message right to the limit of an 80-byte frame.</summary><div><p><b>True.</b> OSCORE adds about 11–14 bytes (tag ≈ 8 plus option and sequence data): ≈ 78–80 bytes.</p></div></details>
+  <details class="reveal"><summary>A44 · Compare DTLS and OSCORE in three points.</summary><div><p>Scope: DTLS secures the transport channel between two endpoints; OSCORE secures the CoAP message. Proxies: DTLS ends at a proxy (plaintext there); OSCORE survives proxies and CoAP–HTTP translation. Setup: DTLS needs a multi-round-trip handshake; OSCORE uses a pre-established context. Both add bytes.</p></div></details>
+  <details class="reveal"><summary>A60 · Payload 40 B, CoAP 12 B, compressed UDP 4 B, compressed IPv6 2 B, frame budget 80 B. Does it fit? With OSCORE (+13 B)? With DTLS 1.2 (+29 B)? Uncompressed?</summary><div><p>58 B fits. OSCORE 71 B fits. DTLS 87 B > 80 → <b>fragmented</b>. Uncompressed 40 + 12 + 48 = <b>100 B</b>, fragmented.</p></div></details>
+  <details class="reveal"><summary>A67 · After enabling DTLS, requests that used to fit one frame are fragmented and delivery falls. Why, and what can you do?</summary><div><p>The DTLS record header plus nonce and tag (≈ 21–29 B) pushes ≈ 66 B past 80 B, and fragmented datagrams succeed with pᴺ. Options: OSCORE (smaller overhead, no handshake), shorter resource names and tokens, keep header compression, and measure with the real security configuration.</p></div></details>
 </section>
 
-<section class="lsec" id="mqttsn" data-min="7">
+<section class="lsec" id="mqttsn" data-min="10">
   <h2>MQTT-SN: adrese değil konuya yayınla</h2>
   <div class="box box--intuition">
     <span class="box__label">Sezgi · veri isimle yayınlanır</span>
@@ -375,9 +456,21 @@ Client → PUBLISH   ID 0x0025, 22.8</code></pre>
     <div id="ms-step"></div>
     <p class="src">Byte'lar sadece CoAP ya da MQTT-SN mesajının kendisi; altındaki UDP, IPv6/6LoWPAN ve MAC header'ları dahil değil. "Radyo" sütunu LoWPAN içinden geçen mesajları sayar: CoAP'ta node ile border router arası, MQTT-SN'de client ile gateway arası. Gateway–broker MQTT/TCP trafiği sayılmadı.</p>
   </div>
+  <div class="box box--rule">
+    <span class="box__label">Ek · hocanın rehberinden</span>
+    <ul>
+      <li>Topic'ler hiyerarşiktir ve MQTT aboneliğinde wildcard kullanılabilir: <code>+</code> tek seviye, <code>#</code> alttaki her şey. <code>building3/+/temperature</code> binanın bütün oda sıcaklıklarını verir.</li>
+    </ul>
+  </div>
+  <h3>Hocanın soruları · 4</h3>
+  <p>Önce kendin cevapla, sonra aç. Metin hocanın rehberinden, özgün İngilizcesiyle.</p>
+  <details class="reveal"><summary>A25 · <em>True or false?</em> MQTT-SN Topic ID 0x0025 means the same topic at every gateway.</summary><div><p><b>False.</b> A Topic ID is local to its gateway session or predefined configuration.</p></div></details>
+  <details class="reveal"><summary>A45 · Describe the three MQTT-SN topic representations and one cost of each.</summary><div><p>Normal name: REGISTER/REGACK gives an ID; costs one exchange per topic per session and is lost with the session. Predefined ID: configured on both sides; needs coordinated configuration. Short name: two characters sent directly; tiny name space.</p></div></details>
+  <details class="reveal"><summary>A48 · MQTT-SN is not just "MQTT over UDP". Name its three main additions.</summary><div><p>Compact topics (Topic IDs, predefined IDs, short names), gateway discovery (ADVERTISE, SEARCHGW, GWINFO) and explicit sleeping-client support.</p></div></details>
+  <details class="reveal"><summary>A58 · A sensor publishes on farm/zone4/soil/moisture every 5 minutes. How many bytes per day does a Topic ID save?</summary><div><p>Topic = 24 bytes; ID = 2 → 22 bytes per message × 288 messages/day = <b>6,336 bytes/day</b>.</p></div></details>
 </section>
 
-<section class="lsec" id="mqttsn-sleep" data-min="7">
+<section class="lsec" id="mqttsn-sleep" data-min="13">
   <h2>Gateway'i bulmak, QoS ve uyuyan client</h2>
   <p><strong>Keşif:</strong> gateway <strong>ADVERTISE</strong> yayar; bilmeyen client <strong>SEARCHGW</strong> broadcast eder ve <strong>GWINFO</strong> alır.</p>
     <p>Gateway adresini baştan yazdıysan keşfe gerek yoktur. Yazmadıysan iki yol var: dinleyip ADVERTISE beklemek (gönderim yok ama radyo açık) ya da SEARCHGW ile sormak. 100 node elektrik kesintisinden sonra aynı anda sormasın diye SEARCHGW'den önce rastgele beklenir.</p>
@@ -420,9 +513,26 @@ Client → PUBLISH   ID 0x0025, 22.8</code></pre>
     <button class="quiz__opt">SEARCHGW ve GWINFO<span class="why">Bunlar gateway keşfi içindir.</span></button>
     <button class="quiz__opt">PUBREL ve PUBCOMP<span class="why">Bunlar QoS 2 el sıkışmasının son iki mesajı.</span></button>
   </div>
+  <div class="box box--rule">
+    <span class="box__label">Ek · hocanın rehberinden</span>
+    <ul>
+      <li><strong>CONNECT</strong> client ID, keep-alive süresi ve clean-session bayrağı taşır; cevabı <strong>CONNACK</strong>'tir. PINGREQ/PINGRESP session'ı canlı tutar. Söylediği saatte uyanmayan client kayıp sayılır.</li>
+      <li>Protokolün gateway'e bıraktığı kararlar: client başına kaç mesaj saklanır, yer dolunca en eski mi en yeni mi atılır, session ne kadar tutulur, geç uyanan client'a ne yapılır.</li>
+    </ul>
+  </div>
+  <h3>Hocanın soruları · 8</h3>
+  <p>Önce kendin cevapla, sonra aç. Metin hocanın rehberinden, özgün İngilizcesiyle.</p>
+  <details class="reveal"><summary>A14 · An MQTT-SN client that does not know the gateway's address broadcasts _____ and receives _____.</summary><div><p><b>SEARCHGW</b>; <b>GWINFO</b>.</p></div></details>
+  <details class="reveal"><summary>A15 · An MQTT-SN client announces it will sleep by sending _____ with a duration, and on waking sends _____.</summary><div><p><b>DISCONNECT</b>; <b>PINGREQ</b>.</p></div></details>
+  <details class="reveal"><summary>A16 · MQTT-SN QoS 2 uses the four messages PUBLISH, _____, PUBREL and PUBCOMP.</summary><div><p><b>PUBREC</b>.</p></div></details>
+  <details class="reveal"><summary>A26 · <em>True or false?</em> MQTT-SN QoS 2 guarantees an actuator performs a command exactly once.</summary><div><p><b>False.</b> The protocol delivers once, but a crash or reboot without persistent state can still repeat or skip the physical action.</p></div></details>
+  <details class="reveal"><summary>A46 · Describe the sleep and wake sequence of an MQTT-SN client, and three buffering decisions left to the gateway.</summary><div><p>DISCONNECT(duration) → gateway acknowledges → client sleeps while the gateway buffers → client wakes, sends PINGREQ → gateway delivers buffered publications → PINGRESP → sleep again. Decisions: how many messages per client, drop oldest or newest when full, how long session state is kept, what to do if the client wakes late, which QoS applies to buffered traffic.</p></div></details>
+  <details class="reveal"><summary>A47 · Compare a transparent and an aggregating MQTT-SN gateway.</summary><div><p>Transparent: one broker connection per client; clear identities, independent sessions, simple access control, but many connections. Aggregating: many clients share broker connections; fewer relationships and central adaptation, but more mapping complexity and a failure affects all its clients.</p></div></details>
+  <details class="reveal"><summary>A59 · A sensor publishes once a minute. How many radio messages per day at QoS 0, 1 and 2 (no retries)?</summary><div><p>1,440 readings: QoS 0 <b>1,440</b>; QoS 1 <b>2,880</b>; QoS 2 <b>5,760</b>.</p></div></details>
+  <details class="reveal"><summary>A61 · A valve controller sleeps 15 minutes; a command is published 4 minutes after it fell asleep. How long does the command wait? Worst case?</summary><div><p><b>11 minutes</b> (until the wake-up PINGREQ). Worst case ≈ the full <b>15 minutes</b>.</p></div></details>
 </section>
 
-<section class="lsec" id="choose" data-min="6">
+<section class="lsec" id="choose" data-min="9">
   <h2>CoAP mı, MQTT-SN mi?</h2>
   <p>Soru "hangisi daha hafif?" değil, "veri kimden kime akıyor?" olmalı.</p>
   <div class="table-wrap"><table>
@@ -463,6 +573,18 @@ Client → PUBLISH   ID 0x0025, 22.8</code></pre>
     <button class="quiz__opt">CoAP: her uygulama node'a ayrı ayrı GET gönderir<span class="why">Node beş request'i ayrı ayrı cevaplamak için uyanık olmalı ve her birine ayrı mesaj gönderir. Observe ile bile her kayıtlı client'a ayrı notification gider.</span></button>
     <button class="quiz__opt">İkisi aynı, çünkü ikisi de UDP kullanır<span class="why">Transport aynı olabilir, model farklı: request/response ile publish/subscribe enerji ve çoğaltma açısından çok farklı davranır.</span></button>
   </div>
+  <div class="box box--rule">
+    <span class="box__label">Ek · hocanın rehberinden</span>
+    <ul>
+      <li>Uyuyan node CoAP ile de çalışabilir: Resource Directory ve <strong>queue mode</strong> gerekir. MQTT-SN'de bu destek protokolün içindedir.</li>
+    </ul>
+  </div>
+  <h3>Hocanın soruları · 4</h3>
+  <p>Önce kendin cevapla, sonra aç. Metin hocanın rehberinden, özgün İngilizcesiyle.</p>
+  <details class="reveal"><summary>A49 · Name the identifier of one temperature sensor at five layers.</summary><div><p>Label "Room 301 temperature sensor"; CoAP path /sensors/temperature; MQTT-SN topic building3/room301/temperature; IPv6 address 2001:db8:1::25; 802.15.4 short address 0x0025.</p></div></details>
+  <details class="reveal"><summary>A63 · A utility reads 300 smart meters individually and occasionally pushes 120 KB firmware. CoAP or MQTT-SN? Which options?</summary><div><p><b>CoAP</b>: resources on individual devices, direct access, GET for readings, PUT/POST for configuration, <b>Block1</b> for the firmware upload so a lost block is resent alone. CON for configuration commands.</p></div></details>
+  <details class="reveal"><summary>A64 · 500 vibration sensors stream to three analytics services; occasional fault alarms. Protocol and QoS?</summary><div><p><b>MQTT-SN</b>: publish–subscribe fans one publication out to all subscribers via the broker. QoS 0 for routine telemetry, QoS 1 for alarms with application-level duplicate handling.</p></div></details>
+  <details class="reveal"><summary>A65 · Battery door sensors sleep for hours and several dashboards consume their data; configuration changes must still reach them. CoAP or MQTT-SN?</summary><div><p><b>MQTT-SN</b>: native fan-out to several dashboards, and sleeping-client support with gateway buffering delivers configuration at the next wake-up. CoAP could work with a Resource Directory and queue mode, but MQTT-SN supports it in the protocol.</p></div></details>
 </section>
 
 <section class="lsec" id="son-kontrol" data-min="5">

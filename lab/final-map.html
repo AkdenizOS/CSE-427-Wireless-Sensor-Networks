@@ -1,5 +1,5 @@
 <header class="lesson-head">
-  <div class="lesson-head__meta"><span class="chip chip--final">Final · 2026–2027 güz</span><span class="src">~36 dk · 6 bölüm</span></div>
+  <div class="lesson-head__meta"><span class="chip chip--final">Final · 2026–2027 güz</span><span class="src">~45 dk · 6 bölüm</span></div>
   <h1>Final haritası</h1>
   <p class="lead">Hocanın final rehberinde 309 soru var. Hepsini aynı ağırlıkta çalışmak yerine, önce hangi dersin hangi soruları karşıladığını gör, sonra kendini karma sorularla dene.</p>
   <!-- Kaynak: https://manolya.github.io/CSE427_Final_Exam_Guide/index.html (resources/2026-2027-fall/WSN-Final-Exam-Guide.html). Soru numaraları rehberin numaraları. Sayılar python ile yeniden hesaplandı. -->
@@ -29,7 +29,7 @@
     <span class="box__label">Çalışma sırası</span>
     <ol>
       <li>Bir dersi aç, her bölümün sorusunu cevabı görmeden çöz.</li>
-      <li>Ders bitince rehberin o harfli hesap sorularını kâğıtta yap.</li>
+      <li>Bölümün sonundaki <strong>hocanın soruları</strong>nı çöz. Rehberin 309 sorusunun hepsi derslerin içinde; başka siteye gitmen gerekmez.</li>
       <li>Dört ders bitince aşağıdaki karma sorulara geç. Yanlışların tekrar kuyruğuna düşer.</li>
     </ol>
   </div>
@@ -87,7 +87,7 @@
   </div>
 </section>
 
-<section class="lsec" id="mixed" data-min="8">
+<section class="lsec" id="mixed" data-min="17">
   <h2>Haftaları birleştiren sorular</h2>
   <div class="quiz" id="q-map-x1">
     <p class="quiz__q">Coverage scheduler, birçok node'un preferred RPL parent'ı olan bir node'u uyuttu. Routing katmanında ilk ne görülür?</p>
@@ -120,6 +120,20 @@
   <details class="reveal"><summary>X12 · 6 kat fazla node bırakılmış, ContikiMAC çalışan bir alan: iki uyku katmanı ömrü nasıl çarpar?</summary><div><p>Coverage scheduler her round'da node'ların ≈ 1/6'sını uyanık tutar (≈ 6 kata kadar ömür). Uyanık olanlar da radyoyu yalnızca ≈ %1 dinletir. Ortalama akım iki çarpanla birden düşer.</p></div></details>
   <details class="reveal"><summary>X6 · Funnelling için iki haftadan ikişer çare söyle.</summary><div><p>W7: daha çok root / border router, root komşularını şebekeden beslemek ya da onlara daha çok TSCH cell'i. W10: aggregation (TAG), batching ya da olay tabanlı rapor.</p></div></details>
   <details class="reveal"><summary>X3 · Bağın don alarmı sensörden çiftçiye nasıl ulaşmalı?</summary><div><p>Hysteresis, persistence ve zone head'de 2-of-3. Tek öncelikli paket, güvenilir gönderim (CoAP CON ya da MQTT-SN QoS 1, duplicate kontrolüyle), RPL ile yukarı. Rutin veri NON / QoS 0 saatlik özet. Gateway yakınındaki relay'lere güneş paneli.</p></div></details>
+  <h3>Hocanın soruları · 12</h3>
+  <p>Önce kendin cevapla, sonra aç. Metin hocanın rehberinden, özgün İngilizcesiyle.</p>
+  <details class="reveal"><summary>X1 · A coverage scheduler sleeps a node that is a preferred RPL parent. Trace the consequences through the routing layer.</summary><div><p>Children see missing ACKs, raise ETX or mark it unreachable, switch to a backup parent (or detach and send DIS); Ranks change, Trickle resets, new DAOs and No-Path DAOs follow; queued packets may be lost. Schedulers should check routing roles before sleeping a node.</p></div></details>
+  <details class="reveal"><summary>X2 · Lowering TX power raises link ETX and MRHOF chooses paths with more hops. Why might total energy rise?</summary><div><p>Each extra hop pays the RX cost (226 nJ/bit) and the transmit cost barely fell; higher ETX means more retries. On CC2420-class radios more short hops cost more than fewer long ones (720 vs 435 nJ/bit for 60 m).</p></div></details>
+  <details class="reveal"><summary>X3 · Design the vineyard frost-alarm message path from sensor to grower: which application protocol, reliability and routing considerations?</summary><div><p>Detector with hysteresis, persistence and 2-of-3 at the zone head; one high-priority packet sent reliably (CoAP CON or MQTT-SN QoS 1, with duplicate handling), upward over RPL toward the gateway; routine data as NON/QoS 0 hourly aggregates; relays near the gateway on solar.</p></div></details>
+  <details class="reveal"><summary>X4 · 6LoWPAN ND registrations and RPL DAOs are both soft state. Compare them.</summary><div><p>Both carry lifetimes, must be refreshed, and expire to clean up failed or moved nodes. Registration binds an address to a node at a 6LR/6LBR (duplicates, address resolution); a DAO advertises downward reachability to parents or the root. Both trade refresh traffic against staleness.</p></div></details>
+  <details class="reveal"><summary>X5 · Randomisation appears in CoAP T₀, MQTT-SN SEARCHGW, CoAP multicast responses, Trickle's t and the LEACH election. What common problem does it solve?</summary><div><p>Breaking synchronisation: nodes that react to the same event would otherwise transmit together and collide (or all become heads together). Random delays spread transmissions and roles.</p></div></details>
+  <details class="reveal"><summary>X6 · Funnelling appears in RPL collection and in Week 10. Name two remedies from each week.</summary><div><p>Week 7: more roots/border routers, mains-powered near-root nodes, more capacity (TSCH cells). Week 10: aggregation (TAG), batching or summaries, event-driven reporting.</p></div></details>
+  <details class="reveal"><summary>X7 · List three places where one inner node holds the trust or fate of many others, and a countermeasure for each.</summary><div><p>6LR/6LBR neighbour tables (bound, expire, authenticate registrations); TAG aggregators (secure aggregation, SIA); DTLS-terminating proxies (OSCORE end-to-end); cluster heads (rotation, LEACH).</p></div></details>
+  <details class="reveal"><summary>X8 · How should Lab 9's result feed into Lab 10's set-up?</summary><div><p>Lab 10 uses the lowest PA_LEVEL that kept the network fully connected in Lab 9 plus one level of margin, with the same layout and seed, so only the reporting mode changes.</p></div></details>
+  <details class="reveal"><summary>X9 · A building dashboard needs the average temperature per floor every minute. Compare CoAP Observe on every sensor with TAG aggregation.</summary><div><p>Observe: one registration per sensor, every change delivered individually through the funnel, cost grows with sensors × changes. TAG: one record per node per epoch and one answer per floor at the sink. TAG is far cheaper for an aggregate; Observe suits per-device values.</p></div></details>
+  <details class="reveal"><summary>X10 · A sensor message: 30-byte payload, CoAP 10 B, compressed headers 6 B, OSCORE 13 B, 80-byte frame budget. Then the RPL root adds a 30-byte Source Routing Header for downward delivery. Does the downward message fit?</summary><div><p>Upward: 30 + 10 + 6 + 13 = 59 B fits. Downward: 59 + 30 = 89 B > 80 → <b>fragmented</b>. Shorter payload, storing mode or shallower depth avoid it.</p></div></details>
+  <details class="reveal"><summary>X11 · Why do both MRHOF parent selection and frost-alarm detection use hysteresis?</summary><div><p>Both turn a noisy measurement into a decision. Hysteresis requires a clear margin before changing state, preventing oscillation (parent churn, repeated alarms) at the cost of slower reaction.</p></div></details>
+  <details class="reveal"><summary>X12 · A dense field is over-deployed 6× and runs ContikiMAC. Explain how the two sleep layers multiply lifetime.</summary><div><p>Coverage scheduling keeps about 1/6 of nodes awake per round (up to ≈ 6× lifetime); each awake node still duty-cycles its radio (≈ 1 % listening), so average current falls by both factors.</p></div></details>
 </section>
 
 <section class="lsec" id="drill" data-min="7">

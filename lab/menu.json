@@ -174,7 +174,7 @@
      "slug": "nd-coap-mqttsn",
      "title": "Neighbor Discovery, CoAP ve MQTT-SN",
      "lecture": "W6",
-     "min": 75,
+     "min": 130,
      "desc": "Adres kaydı, CoAP mesajları, Observe ve Block-Wise, DTLS ve OSCORE, MQTT-SN topic'leri ve uyuyan client.",
      "tags": [
       "Final A"
@@ -191,7 +191,7 @@
      "slug": "collection-rpl",
      "title": "Collection tree, ETX ve RPL",
      "lecture": "W7",
-     "min": 75,
+     "min": 135,
      "desc": "Collection traffic, ETX, RPL DODAG ve rank kuralı, MRHOF, Trickle timer, storing ve non-storing, parent churn.",
      "tags": [
       "Final B"
@@ -208,7 +208,7 @@
      "slug": "coverage-topology",
      "title": "Coverage ve topology control",
      "lecture": "W9",
-     "min": 82,
+     "min": 151,
      "desc": "Rs ve Rc, k-coverage, node yoğunluğu, sleep scheduling, TX power, LEACH, Lab 9 ve bağ planı.",
      "tags": [
       "Final C"
@@ -218,7 +218,7 @@
      "slug": "in-network-processing",
      "title": "In-network processing",
      "lecture": "W10",
-     "min": 68,
+     "min": 120,
      "desc": "Bir bitin bedeli, TAG ve PSR, compression, event detection, TinyML, Lab 10 ve otonom araçlar.",
      "tags": [
       "Final D"
@@ -235,11 +235,11 @@
      "slug": "final-map",
      "title": "Final haritası",
      "lecture": "Final",
-     "min": 36,
+     "min": 45,
      "desc": "Rehberin A–D bölümleri hangi derste, formül sayfası, karışan çiftler, karma sorular ve hesap provası."
     },
     {
-     "title": "Final Exam Guide",
+     "title": "Final Exam Guide (hocanın sayfası)",
      "page": "https://manolya.github.io/CSE427_Final_Exam_Guide/index.html"
     },
     {

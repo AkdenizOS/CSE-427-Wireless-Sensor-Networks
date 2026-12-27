@@ -16,7 +16,7 @@
   .w-cov-nodes .out { background: var(--stone-100); color: var(--fg-subtle); text-decoration: line-through; }
 </style>
 <header class="lesson-head">
-  <div class="lesson-head__meta"><span class="chip">W9</span><span class="chip chip--final">Final · C bölümü</span><span class="src">~82 dk · 12 bölüm</span></div>
+  <div class="lesson-head__meta"><span class="chip">W9</span><span class="chip chip--final">Final · C bölümü</span><span class="src">~151 dk · 12 bölüm</span></div>
   <h1>Coverage ve topology control</h1>
   <p class="lead">100 m × 100 m bir tarlaya sensör bırakıyorsun. Kaç tane gerekir, kaçı aynı anda uyuyabilir ve hangi güçte konuşmalılar ki tarla hem izlensin hem de veri sink'e ulaşsın?</p>
   <p>Hocanın slaytları: <a href="https://github.com/AkdenizOS/CSE-427-Wireless-Sensor-Networks/blob/main/resources/2026-2027-fall/WSN_Weeks9-10_Coverage_InNetwork_Processing_Self_Study.pptx" target="_blank" rel="noopener">W9–10, slayt 1–31</a></p>
@@ -25,7 +25,7 @@
 
 <article class="lesson">
 
-<section class="lsec" id="ranges" data-min="6">
+<section class="lsec" id="ranges" data-min="11">
   <h2>İki menzil: Rs ve Rc</h2>
   <p>Bir PIR sensörü 8 m ötedeki insanı fark ediyor. Aynı node'un radyosu 30 m öteye paket ulaştırıyor. Yani tek bir "menzil" yok, iki ayrı menzil var ve bunları farklı donanım belirliyor.</p>
   <div class="box box--rule">
@@ -62,9 +62,17 @@
     <button class="quiz__opt" data-correct>Connectivity zayıflar, sensing coverage aynı kalır<span class="why">Doğru. TX power $R_c$'yi değiştirir. Coverage $R_s$'ye bağlıdır.</span></button>
     <button class="quiz__opt">İkisi de aynı oranda küçülür<span class="why">İki menzil farklı donanımdan gelir; birlikte ölçeklenmezler.</span></button>
   </div>
+  <h3>Hocanın soruları · 6</h3>
+  <p>Önce kendin cevapla, sonra aç. Metin hocanın rehberinden, özgün İngilizcesiyle.</p>
+  <details class="reveal"><summary>C1 · Coverage depends on the _____ range; connectivity depends on the _____ range.</summary><div><p><b>sensing (Rs)</b>; <b>communication (Rc)</b>.</p></div></details>
+  <details class="reveal"><summary>C3 · For a point sensor such as a soil probe, the useful range is the spatial _____ length of the quantity.</summary><div><p><b>correlation</b>.</p></div></details>
+  <details class="reveal"><summary>C26 · <em>True or false?</em> TX power strongly changes sensing coverage.</summary><div><p><b>False.</b> Coverage depends on Rs; TX power strongly changes connectivity.</p></div></details>
+  <details class="reveal"><summary>C35 · Define coverage, connectivity and topology control, and give a covered-but-useless example.</summary><div><p>Coverage: how well the phenomenon is observed. Connectivity: usable paths for the data, above all to the sink. Topology control: deliberately choosing active nodes, links, powers, clusters and sleep states. Example: every point sensed but a field section has no route to the gateway.</p></div></details>
+  <details class="reveal"><summary>C36 · Name the four sensing models and when each fits.</summary><div><p>Binary disk (simple detectors, theory); probabilistic Elfes (noise and terrain near the edge); attenuation S₀/d^k (sound, vibration, threshold or fusion); point sensor with correlation length (soil, leaf wetness, thermistors).</p></div></details>
+  <details class="reveal"><summary>C37 · Why design with the reliable range instead of the maximum range?</summary><div><p>Beyond the connected region lies the transitional region where PRR varies widely and links are asymmetric. A design on maximum range relies on unstable links; use the connected range with a 10–20 dB fade margin.</p></div></details>
 </section>
 
-<section class="lsec" id="rc-2rs" data-min="5">
+<section class="lsec" id="rc-2rs" data-min="10">
   <h2>Rc ≥ 2Rs olunca ne kazanırsın?</h2>
   <p>İki node'un algılama daireleri birbirine değiyorsa merkezleri en fazla $R_s + R_s = 2R_s$ uzaktadır. Radyo $2R_s$'ye yetişiyorsa bu iki node konuşabilir.</p>
   <div class="box box--rule">
@@ -93,9 +101,17 @@
   <details class="reveal"><summary>Dene: gücü 10 dB kısınca menzil $n = 2$ ve $n = 4$ için kaçta kaça iner? (C67)</summary><div>
     <p>$n = 2$: $10^{-0.5} \approx 0.32$. $n = 4$: $10^{-0.25} \approx 0.56$. Üs büyükken menzil zaten zor kazanılır, bu yüzden güç kısmak da onu daha az değiştirir.</p>
   </div></details>
+  <h3>Hocanın soruları · 6</h3>
+  <p>Önce kendin cevapla, sonra aç. Metin hocanın rehberinden, özgün İngilizcesiyle.</p>
+  <details class="reveal"><summary>C2 · If Rc ≥ _____, full coverage of a convex area implies connectivity.</summary><div><p><b>2Rs</b>.</p></div></details>
+  <details class="reveal"><summary>C20 · <em>True or false?</em> A fully covered network is always connected.</summary><div><p><b>False.</b> Only if Rc ≥ 2Rs (convex area). Otherwise a covering set may be disconnected.</p></div></details>
+  <details class="reveal"><summary>C21 · <em>True or false?</em> A connected network has no sensing holes.</summary><div><p><b>False.</b> Packets can flow while the phenomenon is under-observed.</p></div></details>
+  <details class="reveal"><summary>C38 · Explain why Rc ≥ 2Rs makes coverage imply connectivity.</summary><div><p>If a convex area is fully covered, the sensing disks of neighbouring active nodes overlap or touch, so their centres are at most 2Rs apart. A radio reaching 2Rs links every such pair, so the active set is connected (and k-coverage gives k-connectivity).</p></div></details>
+  <details class="reveal"><summary>C66 · Rc = 40 m at 0 dBm, n = 3. What is Rc at −6 dBm? Is Rc ≥ 2Rs for Rs = 12 m?</summary><div><p>Factor 10^(−6/30) ≈ 0.63 → Rc ≈ <b>25.2 m</b>; 25.2 ≥ 24 → <b>yes</b>, just.</p></div></details>
+  <details class="reveal"><summary>C67 · Reducing power by 10 dB: range factor for n = 2 and n = 4?</summary><div><p>n = 2: 10^(−0.5) ≈ <b>0.32</b>. n = 4: 10^(−0.25) ≈ <b>0.56</b>.</p></div></details>
 </section>
 
-<section class="lsec" id="k-coverage" data-min="7">
+<section class="lsec" id="k-coverage" data-min="15">
   <h2>Coverage türleri, k-coverage ve k-connectivity</h2>
   <p>Depo çitinden giren birini yakalamak için deponun her noktasını izlemen gerekmez. İlk karar, neyin izleneceğidir. Node sayısını en çok bu belirler.</p>
   <div class="table-wrap"><table>
@@ -134,9 +150,21 @@
     <button class="quiz__opt" data-correct>Yanlış: k-coverage algılama yedeğidir, yol yedeği k-connectivity'dir<span class="why">Doğru. Biri diğerinden ancak $R_c \ge 2R_s$ (convex alan) sağlanınca çıkar.</span></button>
     <button class="quiz__opt">Yanlış: 3-coverage yalnızca iki ayrık yol verir<span class="why">Tek başına coverage hiçbir yol garantisi vermez; böyle bir "k − 1" kuralı yok.</span></button>
   </div>
+  <h3>Hocanın soruları · 10</h3>
+  <p>Önce kendin cevapla, sonra aç. Metin hocanın rehberinden, özgün İngilizcesiyle.</p>
+  <details class="reveal"><summary>C4 · Coverage that must detect every path crossing a region is _____ coverage.</summary><div><p><b>barrier</b>.</p></div></details>
+  <details class="reveal"><summary>C5 · Mobile nodes visiting points periodically provide _____ coverage.</summary><div><p><b>sweep</b>.</p></div></details>
+  <details class="reveal"><summary>C6 · A node whose removal disconnects a connected graph is an _____.</summary><div><p><b>articulation point</b>.</p></div></details>
+  <details class="reveal"><summary>C7 · A graph is k-connected iff every pair has k node-disjoint paths (_____'s theorem).</summary><div><p><b>Menger</b>.</p></div></details>
+  <details class="reveal"><summary>C22 · <em>True or false?</em> k-coverage means k disjoint routes to the sink.</summary><div><p><b>False.</b> k-coverage is sensing redundancy at a point; k-connectivity is path redundancy.</p></div></details>
+  <details class="reveal"><summary>C34 · <em>True or false?</em> Barrier coverage needs fewer nodes than area coverage of the same region.</summary><div><p><b>True.</b> It needs a belt that detects every crossing somewhere, not every point.</p></div></details>
+  <details class="reveal"><summary>C39 · Name the four coverage types with a use, and distinguish weak and strong barrier coverage.</summary><div><p>Area (environmental field), point/target (machines, vines), barrier (perimeter), sweep (drones, patrols). Weak barrier: catches intruders on known straight paths; strong: catches every path.</p></div></details>
+  <details class="reveal"><summary>C40 · Give four reasons to require k > 1.</summary><div><p>Fault tolerance, more accurate fused readings and fewer false alarms, localization (trilateration needs k ≥ 3), and spare nodes that can sleep in rotation.</p></div></details>
+  <details class="reveal"><summary>C41 · What is the boundary effect, and how does the Huang–Tseng perimeter test check k-coverage?</summary><div><p>Edge nodes have only part of their disk in the field, so edge points get fewer sensors; add a boundary row or deploy a slightly larger area. Test: the region is k-covered iff every point on every sensor's disk perimeter is k-covered by other sensors; each node checks its own perimeter.</p></div></details>
+  <details class="reveal"><summary>C79 · A warehouse wants intruder detection with PIR sensors around its fence. Area or barrier coverage, and why?</summary><div><p><b>Barrier coverage:</b> every crossing path must be detected somewhere, which needs a belt, not every point inside. Strong barrier coverage if intruders may take any path.</p></div></details>
 </section>
 
-<section class="lsec" id="density" data-min="8">
+<section class="lsec" id="density" data-min="15">
   <h2>Kaç node? Rastgele bırakmak ve lattice</h2>
   <p>Tarlamız 100 m × 100 m (1 ha) ve $R_s = 10$ m. Uçaktan rastgele atarsak kaç node gerekir? Bir noktayı ortalama kaç sensörün gördüğüyle başla.</p>
   <div class="box box--rule">
@@ -190,9 +218,20 @@
   <details class="reveal"><summary>Dene: 1 ha, $R_s = 10$ m, yalnızca %95 1-coverage isteniyor (C61)</summary><div>
     <p>$\mu = \ln 20 = 3.0$; $\lambda = 3.0/(\pi \times 100) = 0.00954$; $N \approx 95$. Son dört puanlık coverage için 52 node fazladan ödüyorsun.</p>
   </div></details>
+  <h3>Hocanın soruları · 9</h3>
+  <p>Önce kendin cevapla, sonra aç. Metin hocanın rehberinden, özgün İngilizcesiyle.</p>
+  <details class="reveal"><summary>C8 · A random drop needs about _____ times the nodes of a planned lattice.</summary><div><p><b>4</b>.</p></div></details>
+  <details class="reveal"><summary>C9 · For a triangular lattice the node spacing is _____.</summary><div><p><b>√3 · Rs</b>.</p></div></details>
+  <details class="reveal"><summary>C58 · 200 m × 200 m field, Rs = 15 m. Nodes for 99 % 1-coverage with a random drop?</summary><div><p>μ = ln 100 = 4.61; λ = 4.61/(π × 225) = 0.00652 m⁻²; N = 0.00652 × 40,000 ≈ <b>261</b>.</p></div></details>
+  <details class="reveal"><summary>C60 · 1 ha, Rs = 15 m, 99 % 1-coverage. Nodes? How does N scale with Rs?</summary><div><p>λ = 4.61/(π × 225) = 0.00652 → N ≈ <b>65</b>. N ∝ 1/Rs².</p></div></details>
+  <details class="reveal"><summary>C61 · 1 ha, Rs = 10 m, only 95 % 1-coverage required. Nodes?</summary><div><p>μ = ln 20 = 3.0; λ = 3.0/(π × 100) = 0.00954 → N ≈ <b>95</b>.</p></div></details>
+  <details class="reveal"><summary>C62 · Random density λ = 0.01 m⁻², Rs = 10 m. Fraction of points 1-covered?</summary><div><p>μ = 0.01 × π × 100 = π → 1 − e^(−π) ≈ <b>95.7 %</b>.</p></div></details>
+  <details class="reveal"><summary>C63 · 1 ha, Rs = 10 m, 99 % 2-coverage: solve e^(−μ)(1 + μ) = 0.01 (μ ≈ 6.64). Nodes?</summary><div><p>λ = 6.64/(π × 100) = 0.0211 → N ≈ <b>211</b> (vs 147 for 1-coverage, 268 for 3-coverage).</p></div></details>
+  <details class="reveal"><summary>C64 · Triangular lattice, Rs = 15 m, 1 ha. Spacing and approximate node count?</summary><div><p>Spacing √3 × 15 ≈ <b>26 m</b>; density 2/(3√3 × 225) ≈ 0.00171 → ≈ <b>17 nodes</b> plus edges.</p></div></details>
+  <details class="reveal"><summary>C65 · Square grid with Rs = 10 m: maximum spacing for 1-coverage of each cell?</summary><div><p>s ≤ √2 × 10 ≈ <b>14.1 m</b>.</p></div></details>
 </section>
 
-<section class="lsec" id="sleep" data-min="9">
+<section class="lsec" id="sleep" data-min="17">
   <h2>Sleep scheduling: fazla node'u ömre çevirmek</h2>
   <p>Tarlaya 300 node bıraktın ama 147'si yetiyor. Gerisi boşuna mı? Hayır: sırayla uyurlarsa fazlalık, ömre dönüşür.</p>
   <div class="box box--rule">
@@ -244,9 +283,27 @@
   <details class="reveal"><summary>Dene: 400 node, 1 ha, $R_s = 10$ m, random sleeping, %99 (C75)</summary><div>
     <p>$\mu = 400\pi \times 100/10{,}000 = 12.57$. $p = 4.61/12.57 \approx 0.37$. $I \approx 0.37 + 0.63 \times 0.005 \approx 0.37$ mA. $2500/0.37 \approx 6{,}760$ h ≈ 282 gün.</p>
   </div></details>
+  <div class="box box--rule">
+    <span class="box__label">Ek · hocanın rehberinden</span>
+    <ul>
+      <li>Uyutmadan önce bakılacak ölçünün adı <strong>sink reachability</strong>: sink'e route'u olan aktif kaynakların oranı.</li>
+    </ul>
+  </div>
+  <h3>Hocanın soruları · 10</h3>
+  <p>Önce kendin cevapla, sonra aç. Metin hocanın rehberinden, özgün İngilizcesiyle.</p>
+  <details class="reveal"><summary>C10 · In PEAS a waking node sends a _____ within the probing range Rp.</summary><div><p><b>PROBE</b>.</p></div></details>
+  <details class="reveal"><summary>C11 · CCP's node states are SLEEP, LISTEN and _____.</summary><div><p><b>ACTIVE</b>.</p></div></details>
+  <details class="reveal"><summary>C25 · <em>True or false?</em> A node whose area is covered by others can always sleep.</summary><div><p><b>False.</b> It may be a relay or articulation point; sleeping it can partition the network.</p></div></details>
+  <details class="reveal"><summary>C42 · Distinguish the two layers of sleeping.</summary><div><p>MAC duty cycling turns the radio off between packets (milliseconds; ContikiMAC, X-MAC). Coverage scheduling turns whole nodes off for rounds of minutes to hours. An awake node still duty-cycles; the savings multiply.</p></div></details>
+  <details class="reveal"><summary>C43 · What must a scheduler check before a node sleeps?</summary><div><p>Coverage: every required point keeps C(x) ≥ k without it (boundaries included). Connectivity: it is not a relay or articulation point whose sleep cuts sources from the sink.</p></div></details>
+  <details class="reveal"><summary>C44 · Compare random, PEAS, sponsored-area, OGDC and CCP scheduling by what they need to know.</summary><div><p>Random: nothing, no messages, wastes most redundancy. PEAS: no location, probes and replies. Sponsored area: neighbour positions/sectors. OGDC and CCP: location; least waste but sensitive to position error.</p></div></details>
+  <details class="reveal"><summary>C45 · Name four costs every sleep scheduler pays.</summary><div><p>Any four: holes or duplicates at round changes, wake-up latency (events seen only by awake nodes), control traffic, clock drift, coverage churn (changing calibration context), routing churn, dependence on correct positions.</p></div></details>
+  <details class="reveal"><summary>C75 · 400 nodes on 1 ha, Rs = 10 m, random sleeping for 99 % 1-coverage; awake 1 mA, asleep 5 µA, 2,500 mAh. p and lifetime?</summary><div><p>Deployed μ = 400π × 100/10,000 = 12.57; p = 4.61/12.57 ≈ 0.37; I ≈ 0.37 + 0.63 × 0.005 ≈ 0.37 mA → ≈ 6,760 h ≈ <b>282 days</b>.</p></div></details>
+  <details class="reveal"><summary>C80 · Sensors must be dropped from the air over a forest. How do you plan density and lifetime?</summary><div><p>Placement is random, so over-deploy (≈ 4× a lattice for 1-coverage, more for k) and use a scheduler that needs no location, e.g. PEAS, to rotate awake nodes and turn redundancy into lifetime.</p></div></details>
+  <details class="reveal"><summary>C81 · A coverage scheduler put a sensing-redundant node to sleep and half the field stopped reporting. Explain and prevent.</summary><div><p>The node was an articulation point (only relay between two halves). Check sink reachability before each sleep decision, never sleep articulation relays without an alternate path, keep 2-connectivity near junctions.</p></div></details>
 </section>
 
-<section class="lsec" id="tx-power" data-min="8">
+<section class="lsec" id="tx-power" data-min="19">
   <h2>TX power: en az ne kadar bağırmalı?</h2>
   <p>Komşun 15 m ötede. En düşük yeterli gücü link budget'ı tersten okuyarak bulursun: alıcının duyması gereken güç, artı pay, artı yolda kaybolan.</p>
   <div class="box box--rule">
@@ -297,9 +354,25 @@ int p = cc2420_get_txpower();</code></pre>
     <button class="quiz__opt" data-correct>PA_LEVEL 27 (−1 dBm)<span class="why">$PL = 40 + 39.0 = 79.0$ dB; $-95 + 15 + 79.0 = -1.0$ dBm. Final rehberi C68.</span></button>
     <button class="quiz__opt">PA_LEVEL 3 (−25 dBm)<span class="why">Margin ve path loss'un toplamı hesaba katılmamış. −25 dBm'de alınan güç $-25 - 79 = -104$ dBm olur, sensitivity'nin altında.</span></button>
   </div>
+  <h3>Hocanın soruları · 14</h3>
+  <p>Önce kendin cevapla, sonra aç. Metin hocanın rehberinden, özgün İngilizcesiyle.</p>
+  <details class="reveal"><summary>C12 · The CC2420's receiver sensitivity is about _____ dBm; its RX current is _____ mA.</summary><div><p><b>−95</b> dBm; <b>18.8</b> mA.</p></div></details>
+  <details class="reveal"><summary>C13 · PA_LEVEL 23 gives _____ dBm and PA_LEVEL 3 gives _____ dBm.</summary><div><p><b>−3</b>; <b>−25</b>.</p></div></details>
+  <details class="reveal"><summary>C24 · <em>True or false?</em> Lower TX power always saves energy.</summary><div><p><b>False.</b> Retries, longer routes and route repair can erase the saving, and receiving dominates on the CC2420.</p></div></details>
+  <details class="reveal"><summary>C27 · <em>True or false?</em> On the CC2420, receiving a bit costs more than transmitting it at 0 dBm.</summary><div><p><b>True.</b> 226 nJ vs 209 nJ per bit.</p></div></details>
+  <details class="reveal"><summary>C28 · <em>True or false?</em> Cutting CC2420 output power by 25 dB cuts TX current about 300×.</summary><div><p><b>False.</b> Radiated power falls ≈ 300×, but current only halves (17.4 → 8.5 mA).</p></div></details>
+  <details class="reveal"><summary>C29 · <em>True or false?</em> Multi-hop always saves energy compared with one long hop.</summary><div><p><b>False.</b> Only when the amplifier term grows fast with distance; on the CC2420 the RX cost per hop dominates (435 vs 720 nJ/bit for 60 m).</p></div></details>
+  <details class="reveal"><summary>C46 · Why does lowering TX power give little per-packet saving on the CC2420, yet still help network-wide?</summary><div><p>Electronics dominate: TX current only halves over 25 dB and RX costs more than any TX level. But fewer nodes overhear each frame, so less RX energy is spent network-wide, with less interference and more spatial reuse.</p></div></details>
+  <details class="reveal"><summary>C47 · Describe the too-low, moderate and too-high power regimes.</summary><div><p>Too low: weak links, retries, longer routes, partitions. Moderate: enough reliable alternatives with a controlled footprint (the goal). Too high: dense graph, overhearing, contention, reduced spatial reuse.</p></div></details>
+  <details class="reveal"><summary>C59 · Energy per bit at −7 dBm on the CC2420?</summary><div><p>12.5 mA × 3 V = 37.5 mW; / 250 kbit/s = <b>150 nJ/bit</b>.</p></div></details>
+  <details class="reveal"><summary>C68 · Neighbour at 20 m, n = 3, PL(1 m) = 40 dB, 15 dB margin, sensitivity −95 dBm. Minimum CC2420 level?</summary><div><p>PL = 40 + 30 × 1.301 = 79.0 dB; Pt ≥ −95 + 15 + 79.0 = −1.0 dBm → <b>PA_LEVEL 27 (−1 dBm)</b>.</p></div></details>
+  <details class="reveal"><summary>C69 · Same model, neighbour at 10 m?</summary><div><p>PL = 70 dB; Pt ≥ −10 dBm → <b>PA_LEVEL 11 (−10 dBm)</b> exactly.</p></div></details>
+  <details class="reveal"><summary>C70 · Energy per bit at −15 dBm and −5 dBm?</summary><div><p>9.9 × 3 / 250k = <b>118.8 nJ</b>; 13.9 × 3 / 250k = <b>166.8 nJ</b>.</p></div></details>
+  <details class="reveal"><summary>C71 · Send one bit 60 m: one hop at 0 dBm vs three hops at −25 dBm?</summary><div><p>One hop 209 + 226 = <b>435 nJ</b>; three hops 3 × (102 + 226) = <b>984 nJ</b>.</p></div></details>
+  <details class="reveal"><summary>C82 · An engineer drops every node to −25 dBm to save energy. PDR collapses and energy per delivered packet rises. Why?</summary><div><p>Links fall into the transitional region or vanish: retries, longer routes and route repair rise, while TX current only fell to about half and RX/listening dominates. Choose the lowest level with margin, from a link budget and measurements.</p></div></details>
 </section>
 
-<section class="lsec" id="topology" data-min="6">
+<section class="lsec" id="topology" data-min="9">
   <h2>Komşuyu kim seçiyor?</h2>
   <p>Güç çok düşükse link'ler zayıflar, retry artar, yollar uzar, ağ kopar. Çok yüksekse herkes herkesi duyar: contention ve overhearing artar. Hedef ortası: yeterince güvenilir seçenek, sınırlı bir ayak izi.</p>
     <p><strong>Topology control</strong> bu ortayı bulmanın yöntemidir: her node, duyduğu bütün komşulardan hangilerini <em>gerçekten</em> kullanacağına karar verir ve gücünü en uzaktaki seçilmiş komşuya yetecek kadar kısar. Algoritmaların farkı, kararı hangi bilgiyle verdikleridir.</p>
@@ -330,9 +403,15 @@ int p = cc2420_get_txpower();</code></pre>
     <button class="quiz__opt" data-correct>Link'ler transitional region'a düştü: retry ve uzun yollar arttı, TX akımı ise ancak yarıya indi<span class="why">Doğru. RX/listen zaten baskın. Seviyeyi link budget ve ölçümle, pay bırakarak seç. Final rehberi C82.</span></button>
     <button class="quiz__opt">Sensing range küçüldüğü için daha az ölçüm üretildi<span class="why">TX power $R_s$'yi etkilemez.</span></button>
   </div>
+  <h3>Hocanın soruları · 4</h3>
+  <p>Önce kendin cevapla, sonra aç. Metin hocanın rehberinden, özgün İngilizcesiyle.</p>
+  <details class="reveal"><summary>C15 · LMST keeps the network connected and bounds node degree at _____.</summary><div><p><b>6</b>.</p></div></details>
+  <details class="reveal"><summary>C23 · <em>True or false?</em> More neighbours are always better.</summary><div><p><b>False.</b> Dense neighbourhoods add contention, overhearing and control overhead.</p></div></details>
+  <details class="reveal"><summary>C48 · How can power control create asymmetric links, and what follows for routing?</summary><div><p>A may reach B at A's power while B's ACK at B's lower power does not reach A. Link selection must use bidirectional evidence (e.g. ETX), not broadcast reception alone.</p></div></details>
+  <details class="reveal"><summary>C49 · Give the rule of LMST, CBTC, k-NEIGH and ATPC in one line each.</summary><div><p>LMST: local MST over 1-hop neighbours, power to reach the farthest tree neighbour. CBTC: raise power until there is a neighbour in every cone of angle ≤ 5π/6. k-NEIGH: keep the k nearest neighbours (k ≈ 9). ATPC: adapt power per link from RSSI/LQI feedback.</p></div></details>
 </section>
 
-<section class="lsec" id="leach" data-min="7">
+<section class="lsec" id="leach" data-min="13">
   <h2>LEACH: cluster head rolü neden döner?</h2>
   <p>100 node'un hepsi uzaktaki base station'a (BS) kendi paketini göndersin mi? <strong>LEACH</strong>'te node'lar cluster'lara ayrılır, <strong>cluster head (CH)</strong> üyelerini dinler, veriyi birleştirir ve BS'ye tek paket yollar. CH'nin işi çok pahalıdır, bu yüzden rol her round'da el değiştirir.</p>
   <div class="box box--rule">
@@ -362,9 +441,18 @@ int p = cc2420_get_txpower();</code></pre>
     <button class="quiz__opt" data-correct>0.20<span class="why">$0.05/(1 - 0.05 \times 15) = 0.05/0.25 = 0.2$. Final rehberi C72.</span></button>
     <button class="quiz__opt">0.75<span class="why">Bu $p \times 15$. Paydadan çıkarılan terim, eşik değil.</span></button>
   </div>
+  <h3>Hocanın soruları · 7</h3>
+  <p>Önce kendin cevapla, sonra aç. Metin hocanın rehberinden, özgün İngilizcesiyle.</p>
+  <details class="reveal"><summary>C17 · In LEACH, new heads advertise using _____, and members send data in _____ slots.</summary><div><p><b>CSMA</b>; <b>TDMA</b>.</p></div></details>
+  <details class="reveal"><summary>C32 · <em>True or false?</em> The LEACH election requires messages between nodes.</summary><div><p><b>False.</b> Each node draws a random number locally; only ADV, JOIN and the schedule are messages.</p></div></details>
+  <details class="reveal"><summary>C33 · <em>True or false?</em> With p = 0.05, a node can be cluster head twice in one 20-round cycle.</summary><div><p><b>False.</b> Only nodes in G (not head in the last 1/p rounds) are eligible; each serves exactly once per cycle.</p></div></details>
+  <details class="reveal"><summary>C50 · Describe a LEACH round.</summary><div><p>Set-up: local election (u &lt; T(n)), new heads broadcast ADV with CSMA, others join the strongest ADV, heads send TDMA schedules. Steady state: members send in their slots and sleep, heads stay awake, aggregate and send one packet per frame to the BS. Then a new round.</p></div></details>
+  <details class="reveal"><summary>C51 · Why does T(n) reach 1, and why does the threshold rise during a cycle?</summary><div><p>As heads serve, G shrinks; the threshold rises to keep about p·N heads per round, and in the last round every node still in G must become head, so each serves exactly once per 1/p rounds.</p></div></details>
+  <details class="reveal"><summary>C52 · Why must the cluster-head role rotate?</summary><div><p>A head receives from all members, aggregates and makes the long transmission to the BS: about 23× a member's energy in the worked example. Fixed heads would die first and cut off their clusters.</p></div></details>
+  <details class="reveal"><summary>C72 · LEACH with p = 0.1: T(n) at r mod 10 = 0, 5, 8, 9? And p = 0.05 at r mod 20 = 15?</summary><div><p>0.1, 0.1/0.5 = <b>0.2</b>, 0.1/0.2 = <b>0.5</b>, <b>1.0</b>. p = 0.05: 0.05/(1 − 0.75) = <b>0.2</b>.</p></div></details>
 </section>
 
-<section class="lsec" id="leach-energy" data-min="8">
+<section class="lsec" id="leach-energy" data-min="15">
   <h2>LEACH ne zaman kazandırır?</h2>
     <p>Bir biti göndermenin iki ücreti var. <strong>Sabit ücret</strong> $E_{elec}$: devreleri çalıştırmak. Alıcı 1 m'de de olsa 100 m'de de olsa aynıdır ve <em>iki taraf da</em> öder. <strong>Bağırma ücreti</strong>: amplifier. Uzağa ulaşmak için daha yüksek sesle bağırırsın ve bu mesafeyle hızla pahalanır.</p>
   <p>≈ 88 m'ye kadar bağırma ücreti $d^2$ ile büyür: iki kat uzak, 4 kat pahalı. Daha uzakta yerden yansıyan sinyal doğrudan gelenin bir kısmını söndürür ve ücret $d^4$ ile büyür: iki kat uzak, 16 kat pahalı.</p>
@@ -422,9 +510,20 @@ int p = cc2420_get_txpower();</code></pre>
   <details class="reveal"><summary>Dene: 4,000 biti 50 m'ye, 100 m'ye göndermek ve almak kaç mJ? (C73)</summary><div>
     <p>50 m ($&lt; d_0$): $0.2 + 4000 \times 10\text{ pJ} \times 2500 = 0.2 + 0.1 = 0.3$ mJ. 100 m ($\ge d_0$): $0.2 + 4000 \times 0.0013\text{ pJ} \times 10^8 = 0.2 + 0.52 = 0.72$ mJ. Almak: 0.2 mJ.</p>
   </div></details>
+  <h3>Hocanın soruları · 9</h3>
+  <p>Önce kendin cevapla, sonra aç. Metin hocanın rehberinden, özgün İngilizcesiyle.</p>
+  <details class="reveal"><summary>C16 · The LEACH crossover distance d₀ = √(ε_fs/ε_mp) ≈ _____ m.</summary><div><p><b>87.7</b>.</p></div></details>
+  <details class="reveal"><summary>C18 · The LEACH successor in which the base station picks heads centrally is _____.</summary><div><p><b>LEACH-C</b>.</p></div></details>
+  <details class="reveal"><summary>C19 · HEED makes the cluster-head probability grow with _____.</summary><div><p><b>residual energy</b>.</p></div></details>
+  <details class="reveal"><summary>C30 · <em>True or false?</em> LEACH always extends network lifetime.</summary><div><p><b>False.</b> It depends on geometry, BS distance, traffic, radio model and whether aggregation is meaningful.</p></div></details>
+  <details class="reveal"><summary>C53 · List LEACH's main weaknesses and the successor that addresses each.</summary><div><p>Random number and placement of heads → LEACH-C (BS chooses centrally). Ignores residual energy, single hop to BS → HEED. Periodic reports when nothing changes → TEEN/APTEEN. Cluster overhead → PEGASIS chain.</p></div></details>
+  <details class="reveal"><summary>C73 · LEACH model: energy to send 4,000 bits over 50 m, over 100 m, and to receive them?</summary><div><p>50 m: 0.2 mJ + 4,000 × 10 pJ × 2,500 = 0.2 + 0.1 = <b>0.3 mJ</b>. 100 m (≥ d₀): 0.2 + 4,000 × 0.0013 pJ × 10⁸ = 0.2 + 0.52 = <b>0.72 mJ</b>. RX: <b>0.2 mJ</b>.</p></div></details>
+  <details class="reveal"><summary>C74 · Redo the LEACH frame with the BS 150 m away.</summary><div><p>Direct: 0.1 + 2,000 × 0.0013 pJ × 150⁴ = 0.1 + 1.32 = 1.42 mJ × 100 = <b>142 mJ</b>. One head: 1.90 + 0.20 + 1.42 = 3.52 mJ; LEACH = 5 × 3.52 + 95 × 0.106 ≈ <b>27.7 mJ</b>.</p></div></details>
+  <details class="reveal"><summary>C84 · The base station is 20 m from every node. Is LEACH still attractive?</summary><div><p>Much less: all distances are below d₀, so the d⁴ amplifier term disappears and the heads' extra receive and aggregation costs dominate. Direct or simple multi-hop may cost about the same with less overhead.</p></div></details>
+  <details class="reveal"><summary>C85 · Half the nodes are mains-powered. Do LEACH's assumptions still hold?</summary><div><p>No: LEACH assumes homogeneous nodes. Fix heads on mains nodes (or weight the election by energy, as in HEED/LEACH-C) instead of rotating the role to battery nodes.</p></div></details>
 </section>
 
-<section class="lsec" id="lab9-vineyard" data-min="8">
+<section class="lsec" id="lab9-vineyard" data-min="14">
   <h2>Lab 9: güç, connectivity ve enerji</h2>
     <p>Dersin üç iddiası var: güç düşünce menzil daralır, menzil daralınca ağ bir noktada kopar, enerji ise beklediğin kadar düşmez. Lab 9 bunları ölçerek sınar.</p>
   <p><strong>Lab 9:</strong> Cooja'da 25 Sky mote, 100 m × 100 m, UDGM (50 m TX, 100 m interference). Aynı yerleşim ve seed ile PA_LEVEL 31, 23, 15, 11, 7, 3 denenir. Menziller sırayla 50, 37, 24, 18, 11, 5 m olur.</p>
@@ -478,9 +577,25 @@ while(1) {
     <p>PA 31: $3 \times (0.1 \times 1.8 + 9.9 \times 0.0545 + 0.05 \times 17.4 + 0.2 \times 18.8) = 16.0$ mJ. PA 7'de TX terimi $0.05 \times 9.9$ olur: 14.9 mJ. Güç 15 dB düştü, enerji yalnızca %7.</p>
     <p class="src">Not: Rehberin cevabı burada "25 dB less power" diyor. PA 7 −15 dBm'dir, fark 15 dB'dir (25 dB olan PA 3'tür). Enerji sonuçları doğru.</p>
   </div></details>
+  <div class="box box--rule">
+    <span class="box__label">Ek · hocanın rehberinden</span>
+    <ul>
+      <li>Powertrace sayaçları <strong>kümülatiftir</strong>. İki okumanın farkını al ve eşit pencereleri karşılaştır.</li>
+      <li>Pil dışında ölçülecekler: coverage oranı ve en küçük $C(x)$, connected component sayısı, sink reachability, degree, PDR ya da ETX, TX/RX/listen süresi, control overhead ve hizmet bozulana kadar geçen süre.</li>
+    </ul>
+  </div>
+  <h3>Hocanın soruları · 7</h3>
+  <p>Önce kendin cevapla, sonra aç. Metin hocanın rehberinden, özgün İngilizcesiyle.</p>
+  <details class="reveal"><summary>C14 · Cooja's UDGM scales TX and interference ranges by PA_LEVEL / _____.</summary><div><p><b>31</b>.</p></div></details>
+  <details class="reveal"><summary>C31 · <em>True or false?</em> The UDGM range in Cooja is the physical range of a Sky mote.</summary><div><p><b>False.</b> It is a model parameter; it also scales linearly with PA_LEVEL, unlike hardware.</p></div></details>
+  <details class="reveal"><summary>C56 · What is the most common energy mistake in Lab 9, and what result should you expect?</summary><div><p>Using one fixed TX current for every PA_LEVEL (and comparing cumulative counters). Expect hops to rise first, then PDR to collapse at partition, and energy to fall much less than TX current because listening dominates.</p></div></details>
+  <details class="reveal"><summary>C57 · List five metrics for a topology-control experiment beyond battery level.</summary><div><p>Any five: coverage ratio, minimum coverage count, connected components, sink reachability, average/minimum degree, PDR/PRR/ETX, TX/RX/listen time and duty cycle, lifetime until service failure, control overhead.</p></div></details>
+  <details class="reveal"><summary>C76 · Powertrace over 10 s: CPU 1 %, LPM 99 %, TX 0.5 %, listen 2 %, 3 V. Energy at PA 31 and at PA 7?</summary><div><p>PA 31: 3 × (0.1 × 1.8 + 9.9 × 0.0545 + 0.05 × 17.4 + 0.2 × 18.8) = <b>16.0 mJ</b>. PA 7: TX term 0.05 × 9.9 → <b>14.9 mJ</b>. Only ≈ 7 % less despite 25 dB less power.</p></div></details>
+  <details class="reveal"><summary>C77 · UDGM range at PA_LEVEL 19 with a 50 m base range?</summary><div><p>50 × 19/31 ≈ <b>30.6 m</b>.</p></div></details>
+  <details class="reveal"><summary>C86 · A student plots Cooja range against PA_LEVEL, finds a straight line, and concludes real hardware behaves the same. Comment.</summary><div><p>UDGM multiplies ranges by PA_LEVEL/31 by construction; real range scales with dBm through path loss and shadowing. Use MRM or a testbed when the curve's shape matters, and state the radio model.</p></div></details>
 </section>
 
-<section class="lsec" id="vineyard" data-min="5">
+<section class="lsec" id="vineyard" data-min="8">
   <h2>Bağ (vineyard): plan, karardan başlar</h2>
   <p>10 ha bağda sorulan soru "her metrekare kaplı mı?" değil, "çiftçi hangi kararı verecek?" sorusudur: don, külleme, sulama, hasat.</p>
   <div class="table-wrap"><table>
@@ -514,6 +629,12 @@ while(1) {
     <button class="quiz__opt">Node'lar daha sık örneklemeli<span class="why">Daha çok paket, kötü link'te daha çok kayıp ve retry demek.</span></button>
     <button class="quiz__opt" data-correct>Radyolar canopy'nin üstüne alınmalı, relay eklenmeli ve ölçüm tam yapraklıyken yapılmalı<span class="why">Doğru. Yapraklar link'i zayıflatır; plan en kötü mevsime göre yapılır. Final rehberi C83.</span></button>
   </div>
+  <h3>Hocanın soruları · 4</h3>
+  <p>Önce kendin cevapla, sonra aç. Metin hocanın rehberinden, özgün İngilizcesiyle.</p>
+  <details class="reveal"><summary>C54 · Why is target coverage of zones more useful than area coverage in a vineyard, and what changes in the radio plan between winter and summer?</summary><div><p>Most sensors are point sensors and the grower decides per management zone, so each zone's microclimate must be watched, not every square metre. In summer the canopy attenuates links lower down, so radios go at ≈ 2.2 m and links are surveyed in full canopy.</p></div></details>
+  <details class="reveal"><summary>C55 · Give two reasons for three canopy nodes per vineyard zone.</summary><div><p>Fault tolerance (one failure does not blind the zone) and better estimates by fusing three readings; it also allows rotation (sleep).</p></div></details>
+  <details class="reveal"><summary>C78 · A canopy node listens 2 % instead of 1 %. With MCU 0.05 mA and sensors 0.02 mA on 2,500 mAh, lifetime?</summary><div><p>0.02 × 18.8 = 0.376 → total 0.446 mA → 5,605 h ≈ <b>234 days</b> (vs ≈ 400 days at 1 %).</p></div></details>
+  <details class="reveal"><summary>C83 · A vineyard link survey in March showed good links; in July many links fail. Why, and what should change?</summary><div><p>Foliage attenuates links in full canopy. Mount radios above the canopy (≈ 2.2 m), survey in summer, add relays at row ends and mid-row, keep ≥ 15 dB margin and 2-connectivity.</p></div></details>
 </section>
 
 <section class="lsec" id="son-kontrol" data-min="5">
