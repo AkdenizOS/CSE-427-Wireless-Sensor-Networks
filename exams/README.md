@@ -21,6 +21,9 @@ No past papers yet. Add any you find here as `<year>-<type>.pdf`
 
 ## Final
 
+### What came up
+In Fall 2026-2027 the final repeated the questions of the instructor's guide, including earlier-week (midterm) topics. The paper held 250 points of questions. Study the guide's questions first.
+
 ### Preparation
 - [ ] **[Instructor's final exam guide](https://manolya.github.io/CSE427_Final_Exam_Guide/index.html)** (Dr. Manolya Atalay, updated 27 Dec 2026) — the main source: one explanation per idea, a formula sheet, 72 questions with answers and 213 revision questions on weeks 1–6. Snapshot: [WSN-Final-Exam-Guide.html](../resources/2026-2027-fall/WSN-Final-Exam-Guide.html).
 
@@ -33,6 +36,8 @@ No past papers yet. Add any you find here as `<year>-<type>.pdf`
 
   Coverage, topology control and in-network processing have no questions in the guide.
 
+- [ ] [72 questions with short answers and Turkish explanations](practice-final/final-72-questions-tr.pdf) — read this first.
+- [ ] [Practice final 1](practice-final/practice-final-1.pdf) (the guide's 72 questions word for word) and [practice final 2](practice-final/practice-final-2.pdf) (72 similar questions with other numbers), each with its answer key at the end. Practice papers, not issued by the instructor; HTML sources next to the PDFs.
 - [ ] The instructor exempted the class from the final topic whose recording was not shared; the announcement does not name the topic.
 - [ ] The instructor also asks you to go over the existing lecture notes, so use the [recitation sheet with answers](../resources/2026-2027-fall/27G%20427%20WSN%20Recitation.pdf) to refresh weeks 1–6.
 - [ ] The instructor's [slides](../resources/2026-2027-fall/)
