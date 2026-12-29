@@ -1,0 +1,32 @@
+{
+ "$schema": "https://raw.githubusercontent.com/AkdenizOS/.github/main/schemas/questions.schema.json",
+ "version": 2,
+ "papers": [
+  {
+   "id": "practice-final-final-72-questions-tr",
+   "title": "practice final · final 72 questions tr",
+   "exam": "final",
+   "file": "exams/archive/practice-final/final-72-questions-tr.pdf"
+  },
+  {
+   "id": "practice-final-practice-final-1",
+   "title": "practice final · practice final 1",
+   "exam": "final",
+   "file": "exams/archive/practice-final/practice-final-1.pdf"
+  },
+  {
+   "id": "practice-final-practice-final-2",
+   "title": "practice final · practice final 2",
+   "exam": "final",
+   "file": "exams/archive/practice-final/practice-final-2.pdf"
+  },
+  {
+   "id": "practice-midterm-practice-midterm",
+   "title": "practice midterm · practice midterm",
+   "exam": "vize",
+   "file": "exams/archive/practice-midterm/practice-midterm.pdf",
+   "solutionFile": "exams/archive/practice-midterm/practice-midterm-answers.pdf"
+  }
+ ],
+ "questions": []
+}

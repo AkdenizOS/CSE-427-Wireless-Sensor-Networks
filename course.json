@@ -1,17 +1,21 @@
 {
+ "$schema": "https://raw.githubusercontent.com/AkdenizOS/.github/main/schemas/course.schema.json",
+ "version": 2,
+ "code": "CSE 427",
+ "slug": "cse-427",
+ "repo": "CSE-427-Wireless-Sensor-Networks",
+ "title": "Wireless Sensor Networks",
+ "program": "cse",
+ "year": 4,
  "lead": "Radio'dan in-network processing'e kablosuz sensör ağları: etkileşimli dersler, hocanın slaytları ve sınav hazırlığı.",
- "start": {
-  "title": "İlk dersten başla",
-  "page": "?konu=intro-hardware"
- },
  "parts": [
   {
    "title": "Temeller",
-   "note": "WSN, constraint'ler ve mote anatomy",
-   "exam": "vize",
    "items": [
     {
+     "kind": "lesson",
      "slug": "intro-hardware",
+     "file": "lessons/intro-hardware.html",
      "title": "WSN nedir, constraint'ler ve mote anatomy",
      "lecture": "W1",
      "min": 74,
@@ -20,15 +24,17 @@
       "W1 lab"
      ]
     }
-   ]
+   ],
+   "note": "WSN, constraint'ler ve mote anatomy",
+   "exam": "vize"
   },
   {
    "title": "Radio ve link",
-   "note": "Link budget, RSSI, LQI ve PRR",
-   "exam": "vize",
    "items": [
     {
+     "kind": "lesson",
      "slug": "radio-propagation",
+     "file": "lessons/radio-propagation.html",
      "title": "dBm, link budget ve propagation",
      "lecture": "W2",
      "min": 67,
@@ -39,7 +45,9 @@
      ]
     },
     {
+     "kind": "lesson",
      "slug": "link-metrics-802154",
+     "file": "lessons/link-metrics-802154.html",
      "title": "RSSI, LQI, PRR ve IEEE 802.15.4 PHY",
      "lecture": "W2",
      "min": 83,
@@ -48,15 +56,17 @@
       "W2 lab"
      ]
     }
-   ]
+   ],
+   "note": "Link budget, RSSI, LQI ve PRR",
+   "exam": "vize"
   },
   {
    "title": "Enerji",
-   "note": "Duty cycle, batarya ömrü ve energy harvesting",
-   "exam": "vize",
    "items": [
     {
+     "kind": "lesson",
      "slug": "energy-accounting",
+     "file": "lessons/energy-accounting.html",
      "title": "Energy accounting ve duty cycle",
      "lecture": "W3",
      "min": 74,
@@ -67,7 +77,9 @@
      ]
     },
     {
+     "kind": "lesson",
      "slug": "battery-lifetime-harvesting",
+     "file": "lessons/battery-lifetime-harvesting.html",
      "title": "Battery lifetime ve energy harvesting",
      "lecture": "W3",
      "min": 70,
@@ -76,15 +88,17 @@
       "Hesap"
      ]
     }
-   ]
+   ],
+   "note": "Duty cycle, batarya ömrü ve energy harvesting",
+   "exam": "vize"
   },
   {
    "title": "MAC",
-   "note": "CSMA/CA, duty-cycled MAC'ler, TDMA ve TSCH",
-   "exam": "vize",
    "items": [
     {
+     "kind": "lesson",
      "slug": "mac-contention-hidden-exposed",
+     "file": "lessons/mac-contention-hidden-exposed.html",
      "title": "MAC temelleri: CSMA/CA, hidden ve exposed terminal",
      "lecture": "W4",
      "min": 76,
@@ -94,7 +108,9 @@
      ]
     },
     {
+     "kind": "lesson",
      "slug": "lpl-mac-protocols",
+     "file": "lessons/lpl-mac-protocols.html",
      "title": "Duty-cycled MAC'ler: B-MAC, X-MAC, ContikiMAC, RI-MAC",
      "lecture": "W4",
      "min": 80,
@@ -104,7 +120,9 @@
      ]
     },
     {
+     "kind": "lesson",
      "slug": "tdma-scheduling",
+     "file": "lessons/tdma-scheduling.html",
      "title": "TDMA, slotframe ve graph coloring",
      "lecture": "W5",
      "min": 70,
@@ -114,7 +132,9 @@
      ]
     },
     {
+     "kind": "lesson",
      "slug": "tsch-6tisch-industrial",
+     "file": "lessons/tsch-6tisch-industrial.html",
      "title": "TSCH, channel hopping ve 6TiSCH",
      "lecture": "W5",
      "min": 75,
@@ -123,15 +143,17 @@
       "Hesap"
      ]
     }
-   ]
+   ],
+   "note": "CSMA/CA, duty-cycled MAC'ler, TDMA ve TSCH",
+   "exam": "vize"
   },
   {
    "title": "Addressing ve 6LoWPAN",
-   "note": "IPv6'yı 127 byte'lık frame'e sığdırmak",
-   "exam": "vize",
    "items": [
     {
+     "kind": "lesson",
      "slug": "naming-6lowpan",
+     "file": "lessons/naming-6lowpan.html",
      "title": "Addressing ve 6LoWPAN",
      "lecture": "W6",
      "min": 80,
@@ -140,38 +162,39 @@
       "Slayt 1–31"
      ]
     }
-   ]
+   ],
+   "note": "IPv6'yı 127 byte'lık frame'e sığdırmak",
+   "exam": "vize"
   },
   {
    "title": "Vize sınavı",
-   "note": "Hocanın çalışma rehberi, recitation ve deneme vizesi",
-   "exam": "vize",
    "items": [
     {
-     "title": "Recitation soruları ve cevapları",
-     "file": "resources/2026-2027-fall/27G 427 WSN Recitation.pdf"
+     "kind": "file",
+     "file": "resources/2026-2027-fall/27G 427 WSN Recitation.pdf",
+     "title": "Recitation soruları ve cevapları"
     },
     {
-     "title": "Exam Study Guide",
-     "page": "https://manolya.github.io/WSNMidtermStudyGuide/"
+     "kind": "file",
+     "file": "exams/archive/practice-midterm/practice-midterm.pdf",
+     "title": "Deneme vizesi"
     },
     {
-     "title": "Deneme vizesi",
-     "file": "exams/practice-midterm/practice-midterm.pdf"
-    },
-    {
-     "title": "Deneme vizesi cevapları",
-     "file": "exams/practice-midterm/practice-midterm-answers.pdf"
+     "kind": "file",
+     "file": "exams/archive/practice-midterm/practice-midterm-answers.pdf",
+     "title": "Deneme vizesi cevapları"
     }
-   ]
+   ],
+   "note": "Hocanın çalışma rehberi, recitation ve deneme vizesi",
+   "exam": "vize"
   },
   {
    "title": "CoAP ve MQTT-SN",
-   "note": "Neighbor Discovery ve iki uygulama protokolü",
-   "exam": "final",
    "items": [
     {
+     "kind": "lesson",
      "slug": "nd-coap-mqttsn",
+     "file": "lessons/nd-coap-mqttsn.html",
      "title": "Neighbor Discovery, CoAP ve MQTT-SN",
      "lecture": "W6",
      "min": 107,
@@ -180,15 +203,17 @@
       "Final A"
      ]
     }
-   ]
+   ],
+   "note": "Neighbor Discovery ve iki uygulama protokolü",
+   "exam": "final"
   },
   {
    "title": "Routing",
-   "note": "Collection tree, ETX ve RPL",
-   "exam": "final",
    "items": [
     {
+     "kind": "lesson",
      "slug": "collection-rpl",
+     "file": "lessons/collection-rpl.html",
      "title": "Collection tree, ETX ve RPL",
      "lecture": "W7",
      "min": 96,
@@ -197,59 +222,83 @@
       "Final B"
      ]
     }
-   ]
+   ],
+   "note": "Collection tree, ETX ve RPL",
+   "exam": "final"
   },
   {
    "title": "Final sınavı",
-   "note": "Hocanın 72 sorusu ve Week 1–6 tekrarı",
-   "exam": "final",
    "items": [
     {
+     "kind": "lesson",
      "slug": "final-map",
+     "file": "lessons/final-map.html",
      "title": "Final: 72 soru, tek sayfa",
      "lecture": "Final",
      "min": 101,
      "desc": "Hocanın final rehberindeki 72 soru: kağıda yazılacak kısa cevap, Türkçe ipucu, formüller."
     },
     {
+     "kind": "lesson",
      "slug": "weeks-1-6-questions",
+     "file": "lessons/weeks-1-6-questions.html",
      "title": "Week 1–6 tekrar soruları",
      "lecture": "W1–W6",
      "min": 128,
      "desc": "Hocanın final rehberine tekrar için koyduğu 213 vize dönemi sorusu, haftalara göre."
-    },
-    {
-     "title": "Final Exam Guide (hocanın sayfası)",
-     "page": "https://manolya.github.io/CSE427_Final_Exam_Guide/index.html"
     }
-   ]
+   ],
+   "note": "Hocanın 72 sorusu ve Week 1–6 tekrarı",
+   "exam": "final"
   },
   {
    "title": "Rehber dışı konular",
-   "note": "Coverage, LEACH, TAG ve genel tekrar",
    "items": [
     {
+     "kind": "lesson",
      "slug": "coverage-topology",
+     "file": "lessons/coverage-topology.html",
      "title": "Coverage ve topology control",
      "lecture": "W9",
      "min": 159,
      "desc": "Rs ve Rc, k-coverage, node yoğunluğu, sleep scheduling, TX power, LEACH, Lab 9 ve bağ planı."
     },
     {
+     "kind": "lesson",
      "slug": "in-network-processing",
+     "file": "lessons/in-network-processing.html",
      "title": "In-network processing",
      "lecture": "W10",
      "min": 120,
      "desc": "Bir bitin bedeli, TAG ve PSR, compression, event detection, TinyML, Lab 10 ve otonom araçlar."
     },
     {
+     "kind": "lesson",
      "slug": "final-review",
+     "file": "lessons/final-review.html",
      "title": "Genel tekrar: bir ağ, on bir soru",
      "lecture": "W1–W11",
      "min": 63,
      "desc": "Radyo, enerji, MAC, yönlendirme, güvenilirlik, zaman ve güvenliği aynı sensör ağı üzerinde bağla."
     }
+   ],
+   "note": "Coverage, LEACH, TAG ve genel tekrar"
+  },
+  {
+   "id": "sinav-arsivi",
+   "title": "Sınav arşivi & çıkmışlar",
+   "note": "Kırpılmış çıkmış sorular ve ham sınav PDF arşivi",
+   "items": [
+    {
+     "kind": "questions",
+     "title": "Soru bankası ve sınav arşivi"
+    }
    ]
   }
- ]
+ ],
+ "start": {
+  "title": "İlk dersten başla",
+  "page": "?konu=intro-hardware"
+ },
+ "questions": "exams/questions.json"
 }

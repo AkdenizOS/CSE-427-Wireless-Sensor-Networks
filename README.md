@@ -45,14 +45,14 @@ The table is what was taught in Fall 2026-2027.
 
 | Week | Topic | Slides | Lab lessons (Turkish) |
 |---|-------|--------|------|
-| 1 | Introduction & Hardware Anatomy | [slides](resources/2026-2027-fall/Week_1_WSN_Introduction_Hardware_Anatomy.pptm) | [mote anatomy](https://akdenizos.org/lab/cse-427/?konu=intro-hardware) |
-| 2 | Radio & Physical Layer | [slides](resources/2026-2027-fall/Week_2_WSN_Radio_PHY_60slides_Contiki3.pptx) | [link budget](https://akdenizos.org/lab/cse-427/?konu=radio-propagation) · [RSSI, LQI, PRR](https://akdenizos.org/lab/cse-427/?konu=link-metrics-802154) |
-| 3 | Energy | [slides](resources/2026-2027-fall/Week_3_WSN_Energy_60slides_InstantContiki3_Cooja.pptx) | [energy accounting](https://akdenizos.org/lab/cse-427/?konu=energy-accounting) · [battery lifetime](https://akdenizos.org/lab/cse-427/?konu=battery-lifetime-harvesting) |
-| 4 | MAC I: Contention-Based | [slides](resources/2026-2027-fall/Week_4_WSN_MAC_I_Contention_theo.pptx) | [CSMA/CA](https://akdenizos.org/lab/cse-427/?konu=mac-contention-hidden-exposed) · [duty-cycled MACs](https://akdenizos.org/lab/cse-427/?konu=lpl-mac-protocols) |
-| 5 | MAC II: Scheduled & Hybrid | [slides](resources/2026-2027-fall/Week_5_WSN_MAC_II_Self_Study.pptx) | [TDMA](https://akdenizos.org/lab/cse-427/?konu=tdma-scheduling) · [TSCH](https://akdenizos.org/lab/cse-427/?konu=tsch-6tisch-industrial) |
-| 6 | Naming, Addressing & 6LoWPAN | [slides](resources/2026-2027-fall/Week_6_WSN_Naming_Addressing_6LoWPAN_Self_Study.pptx) | [6LoWPAN](https://akdenizos.org/lab/cse-427/?konu=naming-6lowpan) · [ND, CoAP, MQTT-SN](https://akdenizos.org/lab/cse-427/?konu=nd-coap-mqttsn) |
-| 7 | Routing I: Collection & RPL | [slides](resources/2026-2027-fall/Week_7_WSN_Routing_I_Collection_RPL_Self_Study.pptx) | [ETX and RPL](https://akdenizos.org/lab/cse-427/?konu=collection-rpl) |
-| 8–10 | Coverage & Topology Control, In-Network Processing | [slides](resources/2026-2027-fall/WSN_Weeks9-10_Coverage_InNetwork_Processing_Self_Study.pptx) | [coverage](https://akdenizos.org/lab/cse-427/?konu=coverage-topology) · [in-network processing](https://akdenizos.org/lab/cse-427/?konu=in-network-processing) |
+| 1 | Introduction & Hardware Anatomy | [slides](resources/2026-2027-fall/Week_1_WSN_Introduction_Hardware_Anatomy.pptm) | [mote anatomy](https://akdenizos.org/lec/cse-427/?konu=intro-hardware) |
+| 2 | Radio & Physical Layer | [slides](resources/2026-2027-fall/Week_2_WSN_Radio_PHY_60slides_Contiki3.pptx) | [link budget](https://akdenizos.org/lec/cse-427/?konu=radio-propagation) · [RSSI, LQI, PRR](https://akdenizos.org/lec/cse-427/?konu=link-metrics-802154) |
+| 3 | Energy | [slides](resources/2026-2027-fall/Week_3_WSN_Energy_60slides_InstantContiki3_Cooja.pptx) | [energy accounting](https://akdenizos.org/lec/cse-427/?konu=energy-accounting) · [battery lifetime](https://akdenizos.org/lec/cse-427/?konu=battery-lifetime-harvesting) |
+| 4 | MAC I: Contention-Based | [slides](resources/2026-2027-fall/Week_4_WSN_MAC_I_Contention_theo.pptx) | [CSMA/CA](https://akdenizos.org/lec/cse-427/?konu=mac-contention-hidden-exposed) · [duty-cycled MACs](https://akdenizos.org/lec/cse-427/?konu=lpl-mac-protocols) |
+| 5 | MAC II: Scheduled & Hybrid | [slides](resources/2026-2027-fall/Week_5_WSN_MAC_II_Self_Study.pptx) | [TDMA](https://akdenizos.org/lec/cse-427/?konu=tdma-scheduling) · [TSCH](https://akdenizos.org/lec/cse-427/?konu=tsch-6tisch-industrial) |
+| 6 | Naming, Addressing & 6LoWPAN | [slides](resources/2026-2027-fall/Week_6_WSN_Naming_Addressing_6LoWPAN_Self_Study.pptx) | [6LoWPAN](https://akdenizos.org/lec/cse-427/?konu=naming-6lowpan) · [ND, CoAP, MQTT-SN](https://akdenizos.org/lec/cse-427/?konu=nd-coap-mqttsn) |
+| 7 | Routing I: Collection & RPL | [slides](resources/2026-2027-fall/Week_7_WSN_Routing_I_Collection_RPL_Self_Study.pptx) | [ETX and RPL](https://akdenizos.org/lec/cse-427/?konu=collection-rpl) |
+| 8–10 | Coverage & Topology Control, In-Network Processing | [slides](resources/2026-2027-fall/WSN_Weeks9-10_Coverage_InNetwork_Processing_Self_Study.pptx) | [coverage](https://akdenizos.org/lec/cse-427/?konu=coverage-topology) · [in-network processing](https://akdenizos.org/lec/cse-427/?konu=in-network-processing) |
 
 Workflow every week: **theory → simulation → evidence** — name the mechanism, build a
 controlled case in Cooja, measure logs/packets/timing, explain what changed and why.
@@ -68,7 +68,7 @@ Details in [course-info.md](course-info.md#lab-environment).
 ```
 README.md        This page
 course-info.md   Syllabus, textbooks, lab environment, glossary
-lab/             Lessons, menu and search index of akdenizos.org/lab/cse-427
+lessons/         Interactive lessons (course.json + search.json at root) of akdenizos.org/lec/cse-427
 assignments/     <term>-<you>/weekN/: simulations, code, results and notes
 exams/           Midterm and final: papers, patterns, preparation
 resources/       books/ (two WSN textbooks); resources/<term>/ for slides and handouts the instructor issued that term
